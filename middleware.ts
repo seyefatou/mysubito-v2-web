@@ -27,6 +27,9 @@ export function middleware(request: NextRequest) {
   return NextResponse.next();
 }
 
+// Matcher : toutes les routes sauf fichiers statiques (_next, images, favicon, etc.)
 export const config = {
-  matcher: ["/admin/:path*", "/me/:path*"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|logo.svg|robots.txt).*)",
+  ],
 };
