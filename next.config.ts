@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  env: {
+    PORT: "3100",
+    NEXT_PUBLIC_API_URL: "https://api.mysubito.net/v1",
+  },
 };
 
 export default nextConfig;
