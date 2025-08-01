@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const resend = new Resend(process.env.RESEND_API_KEY || "re_123");
 
 export async function POST(req: Request) {
   try {
@@ -16,10 +16,9 @@ export async function POST(req: Request) {
       html,
     });
     return NextResponse.json({ success: true, data });
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message || "Erreur d'envoi" },
-      { status: 500 }
-    );
+  } catch (error: unknown) {
+    const errorMessage =
+      error instanceof Error ? error.message : "Erreur d'envoi";
+    return NextResponse.json({ error: errorMessage }, { status: 500 });
   }
 }
