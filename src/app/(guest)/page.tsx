@@ -1,6 +1,10 @@
 "use client";
 
+import React from "react";
 import { useRouter } from "next/navigation";
+import HeroSection from "@/components/HeroSection";
+import TestimonialSection from "@/components/TestimonialSection";
+import Header from "@/components/Header";
 
 export default function HomePage() {
   const router = useRouter();
@@ -11,8 +15,9 @@ export default function HomePage() {
   }
 
   return (
-    <div>
-      <h1>Home</h1>
+    <div className="min-h-screen bg-white">
+      <HeroSection />
+      {/* <TestimonialSection /> */}
     </div>
   );
 }
