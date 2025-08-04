@@ -15,33 +15,32 @@ import { EyeIcon, EyeOffIcon, Loader2Icon } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
+import { loginFormSchema } from "@/lib/validation-schemas";
 
-const formSchema = z.object({
-  email: z.string().email("Adresse email invalide"),
-  password: z.string().nonempty("Mot de passe obligatoire"),
-});
-
-type FormValues = z.infer<typeof formSchema>;
+const formSchema = loginFormSchema;
 
 export default function LoginForm() {
+  const { login, loading } = useAuth();
+
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const form = useForm<FormValues>({
+
+  const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: "",
       password: "",
     },
   });
-  const onSubmit = (data: FormValues) => {
-    console.log("Données soumises :", data);
-    setLoading(true);
-    toast.success("Connexion réussie");
-    setTimeout(() => {
-      setLoading(false);
-    }, 2000);
-  };
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    try {
+      await login(values);
+    } catch (error) {
+      console.error("Form submission error", error);
+    }
+  }
+
   return (
     <Form {...form}>
       <form
@@ -55,7 +54,12 @@ export default function LoginForm() {
             <FormItem>
               <FormLabel>Adresse email</FormLabel>
               <FormControl>
-                <Input placeholder="Adresse email" type="email" {...field} />
+                <Input
+                  placeholder="Adresse email"
+                  type="email"
+                  {...field}
+                  disabled={loading}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -73,11 +77,13 @@ export default function LoginForm() {
                     placeholder="Mot de passe"
                     type={showPassword ? "text" : "password"}
                     {...field}
+                    disabled={loading}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     className="absolute inset-y-0 right-3 flex items-center text-muted-foreground"
+                    disabled={loading}
                   >
                     {showPassword ? (
                       <EyeOffIcon size={18} />
@@ -100,6 +106,13 @@ export default function LoginForm() {
             "Connexion"
           )}
         </Button>
+
+        {/* Informations de test */}
+        <div className="text-xs text-gray-500 text-center mt-4">
+          <p>Pour tester :</p>
+          <p>Email: izthia@gmail.com</p>
+          <p>Mot de passe: 1234556</p>
+        </div>
       </form>
     </Form>
   );

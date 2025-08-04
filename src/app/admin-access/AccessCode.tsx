@@ -18,7 +18,7 @@ export default function AccessCode() {
     setLoading(true);
     console.log("Code soumis :", code);
 
-    // Code d'accès admin fictif : 'ADMIN123'
+    // Code d'accès admin fictif : '141224'
     if (code === "141224") {
       // Pose le cookie admin_code côté client
       document.cookie = "admin_code=ok; path=/; max-age=600";
