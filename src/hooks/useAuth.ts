@@ -7,10 +7,10 @@ import {
   ResetPasswordRequest,
   UpdateProfileRequest,
 } from "@/lib/api";
-import { Admin } from "@/lib/auth";
+import { User } from "@/lib/api";
 
 export function useAuth() {
-  const [admin, setAdmin] = useState<Admin | null>(null);
+  const [admin, setAdmin] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const router = useRouter();
@@ -52,7 +52,7 @@ export function useAuth() {
         toast.success(response.message || "Connexion réussie");
 
         // Rediriger vers le dashboard
-        router.push("/dashboard");
+        router.push("/admin/dashboard");
 
         return response;
       } catch (error) {

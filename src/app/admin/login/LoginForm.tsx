@@ -110,7 +110,7 @@ export default function LoginForm() {
         {/* Informations de test */}
         <div className="text-xs text-gray-500 text-center mt-4">
           <p>Pour tester :</p>
-          <p>Email: izthia@gmail.com</p>
+          <p>Email: izthiaka@gmail.com</p>
           <p>Mot de passe: 1234556</p>
         </div>
       </form>
