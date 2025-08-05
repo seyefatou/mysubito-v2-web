@@ -40,7 +40,6 @@ export function useAuth() {
       try {
         setLoading(true);
         const response = await apiService.login(credentials);
-        console.log(response);
 
         if (response.status !== 200) {
           throw new Error(response.message || "Erreur lors de la connexion");
@@ -96,6 +95,13 @@ export function useAuth() {
       setLoading(true);
       const response = await apiService.resetPassword(passwords);
 
+      console.log(`resetPassword: ${JSON.stringify(response)}`);
+      if (response.status !== 200) {
+        throw new Error(
+          response.message || "Erreur lors de la réinitialisation"
+        );
+      }
+
       toast.success(
         response.message || "Mot de passe réinitialisé avec succès"
       );
@@ -120,7 +126,7 @@ export function useAuth() {
       const response = await apiService.updateProfile(profile);
 
       // Mettre à jour l'état local
-      setAdmin(response.data.user);
+      setAdmin(response.data);
 
       toast.success(response.message || "Profil mis à jour avec succès");
 

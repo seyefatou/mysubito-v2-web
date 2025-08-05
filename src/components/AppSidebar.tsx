@@ -52,45 +52,45 @@ const usersItems = [
     icon: ShieldUser,
   },
   {
-    title: "Organisations",
-    url: "/organisations",
+    title: "Entreprises",
+    url: "/admin/entreprises",
     icon: Building2,
   },
   {
     title: "Clients",
-    url: "/clients",
+    url: "/admin/clients",
     icon: Users,
-  },
-];
-
-const menuSettingsItems = [
-  {
-    title: "Paramètres",
-    url: "/settings",
-    icon: Settings,
-  },
-  {
-    title: "Logs d'audit",
-    url: "/logs",
-    icon: Logs,
   },
 ];
 
 const bookingsItems = [
   {
     title: "Réservations",
-    url: "/bookings",
+    url: "/admin/bookings",
     icon: Calendar,
   },
   {
     title: "Réservations en attente",
-    url: "/bookings/pending",
+    url: "/admin/bookings/pending",
     icon: Clock,
   },
   {
     title: "Réservations du jour",
-    url: "/bookings/today",
+    url: "/admin/bookings/today",
     icon: CalendarCheck,
+  },
+];
+
+const menuSettingsItems = [
+  {
+    title: "Paramètres",
+    url: "/admin/parametres",
+    icon: Settings,
+  },
+  {
+    title: "Logs d'audit",
+    url: "/admin/logs",
+    icon: Logs,
   },
 ];
 
