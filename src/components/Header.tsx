@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ChevronDown,
   Globe,
@@ -19,6 +19,17 @@ export default function Header() {
   const [currency] = useState("XOF");
   const [isAuth] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+
+  useEffect(() => {
+  const handleScroll = () => {
+    setIsScrolled(window.scrollY > 10);
+  };
+
+  window.addEventListener("scroll", handleScroll);
+  return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const menu = [
     {
@@ -56,7 +67,9 @@ export default function Header() {
   ];
 
   return (
-    <header className="fixed top-0 left-0 w-full z-50">
+    <header className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
+        isScrolled ? 'bg-white shadow-md lg:bg-transparent' : 'bg-transparent'
+      }`}>
       <div className="flex items-center justify-between px-4 sm:px-6 lg:px-10 py-0 max-w-screen-2xl mx-auto h-[64px]">
         {/* Logo */}
         <div className="text-xl font-semibold text-black flex items-center gap-1">
@@ -73,7 +86,7 @@ export default function Header() {
                 href={item.link}
                 className={`flex items-center gap-1 px-4 py-2 rounded-full text-sm ${
                   item.isActive
-                    ? "bg-[#f24c74] text-white font-medium"
+                    ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white font-medium"
                     : "text-black hover:bg-[#f24c74] hover:text-white"
                 } transition`}
               >
@@ -122,7 +135,11 @@ export default function Header() {
 
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden bg-white shadow-md px-4 py-4 space-y-2">
+        <div
+          className={`lg:hidden px-4 py-4 space-y-2 transition-all duration-300 ${
+            isScrolled ? "bg-white shadow-md" : "bg-transparent"
+          }`}
+        >
           <nav className="flex flex-col gap-2">
             {menu.map((item, index) => (
               <Link
@@ -170,6 +187,8 @@ export default function Header() {
           </div>
         </div>
       )}
+
+
     </header>
   );
 }
