@@ -3,18 +3,24 @@
 import React from "react";
 import Header from "./Header";
 import BookingForm from "./BookingForm";
+import TestimonialsAndDownload from "./TestimonialsAndDownload";
 
 export default function HeroSection() {
   return (
     <section
-      className="relative min-h-screen bg-no-repeat bg-right-top bg-cover"
+      className="relative min-h-screen bg-no-repeat bg-right-top bg-cover mt-auto"
       style={{
         backgroundImage: "url('/assets/images/header.jpg')",
         backgroundSize: "cover",
       }}
     >
       {/* Overlay clair */}
-      <div className="absolute inset-0 bg-white opacity-85 z-0" />
+      {/* <div className="absolute inset-0 z-0 bg-gradient-to-b from-white/60 via-white/60 to-white/90" /> */}
+      <div className="absolute inset-0 z-0 bg-gradient-to-b from-transparent to-white/95 backdrop-blur-sm" />
+
+      
+
+
 
       {/* Contenu principal */}
       <div className="relative z-10">
@@ -61,6 +67,9 @@ export default function HeroSection() {
         {/* Formulaire en bas */}
         <div className="px-2 sm:px-4 md:px-6 lg:px-8 mt-10">
           <BookingForm />
+        </div>
+        <div>
+          <TestimonialsAndDownload />
         </div>
       </div>
     </section>

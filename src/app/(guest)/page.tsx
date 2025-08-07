@@ -3,8 +3,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import HeroSection from "@/components/HeroSection";
-import TestimonialSection from "@/components/TestimonialSection";
-import Header from "@/components/Header";
+import Villes from "@/components/Villes";
 
 export default function HomePage() {
   const router = useRouter();
@@ -17,7 +16,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-white">
       <HeroSection />
-      {/* <TestimonialSection /> */}
+      <Villes />
     </div>
   );
 }
