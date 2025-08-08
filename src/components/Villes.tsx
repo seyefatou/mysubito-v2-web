@@ -52,7 +52,7 @@ const villes = [
 
 export default function Villes() {
   return (
-    <section className="bg-[#fefefe] py-16">
+    <section className="bg-gray-200 py-16">
       {/* Titre & description */}
       <div className="text-center max-w-3xl mx-auto px-4">
         <div className="flex justify-center items-center gap-2 mb-4">
