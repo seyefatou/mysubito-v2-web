@@ -40,6 +40,16 @@ export default function TrajetAeroportTab() {
   const [filterVilleArrivee, setFilterVilleArrivee] = useState<string>("");
   const [filterVehicule, setFilterVehicule] = useState<string>("");
 
+  // Debounce pour la recherche
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   // Formulaire
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState<TrajetAeroport>({
@@ -72,7 +82,7 @@ export default function TrajetAeroportTab() {
     try {
       setLoading(true);
       const response = await trajetAeroportService.getTrajets({
-        search,
+        search: debouncedSearch,
         page: currentPage,
         pageSize: itemsPerPage,
         statut: filterStatut || undefined,
@@ -94,7 +104,7 @@ export default function TrajetAeroportTab() {
   }, [
     currentPage,
     itemsPerPage,
-    search,
+    debouncedSearch,
     filterStatut,
     filterVilleDepart,
     filterVilleArrivee,
@@ -103,11 +113,24 @@ export default function TrajetAeroportTab() {
 
   useEffect(() => {
     fetchOptions();
-  }, [fetchOptions]);
+  }, []);
 
   useEffect(() => {
     fetchTrajets();
-  }, [fetchTrajets]);
+  }, [
+    currentPage,
+    itemsPerPage,
+    debouncedSearch,
+    filterStatut,
+    filterVilleDepart,
+    filterVilleArrivee,
+    filterVehicule,
+  ]);
+
+  // Reset page quand les filtres changent
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filterStatut, filterVilleDepart, filterVilleArrivee, filterVehicule]);
 
   const handleInputChange = (
     field: keyof TrajetAeroport,
@@ -214,7 +237,6 @@ export default function TrajetAeroportTab() {
     setFilterVilleArrivee("");
     setFilterVehicule("");
     setCurrentPage(1);
-    fetchTrajets();
   };
 
   return (
@@ -238,7 +260,6 @@ export default function TrajetAeroportTab() {
                   value={search}
                   onChange={(e) => {
                     setSearch(e.target.value);
-                    setCurrentPage(1);
                   }}
                   placeholder="Rechercher"
                 />
@@ -249,7 +270,6 @@ export default function TrajetAeroportTab() {
                   value={filterStatut === "" ? "all" : filterStatut}
                   onValueChange={(v) => {
                     setFilterStatut(v === "all" ? "" : v);
-                    setCurrentPage(1);
                   }}
                 >
                   <SelectTrigger>
@@ -268,7 +288,6 @@ export default function TrajetAeroportTab() {
                   value={filterVilleDepart === "" ? "all" : filterVilleDepart}
                   onValueChange={(v) => {
                     setFilterVilleDepart(v === "all" ? "" : v);
-                    setCurrentPage(1);
                   }}
                 >
                   <SelectTrigger>
@@ -290,7 +309,6 @@ export default function TrajetAeroportTab() {
                   value={filterVilleArrivee === "" ? "all" : filterVilleArrivee}
                   onValueChange={(v) => {
                     setFilterVilleArrivee(v === "all" ? "" : v);
-                    setCurrentPage(1);
                   }}
                 >
                   <SelectTrigger>
@@ -312,7 +330,6 @@ export default function TrajetAeroportTab() {
                   value={filterVehicule === "" ? "all" : filterVehicule}
                   onValueChange={(v) => {
                     setFilterVehicule(v === "all" ? "" : v);
-                    setCurrentPage(1);
                   }}
                 >
                   <SelectTrigger>
