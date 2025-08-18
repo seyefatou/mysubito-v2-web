@@ -74,6 +74,7 @@ export default function TrajetInterVilleTab() {
       setVilles(villesRes.data.list);
       setVehicules(vehiculesRes.data.list);
     } catch (e) {
+      console.log(e);
       toast.error("Erreur de chargement des options");
     }
   }, []);
@@ -97,6 +98,7 @@ export default function TrajetInterVilleTab() {
       setTrajets(response.data.list);
       setTotal(response.data.total);
     } catch (e) {
+      console.log(e);
       toast.error("Erreur lors du chargement des trajets");
     } finally {
       setLoading(false);
@@ -112,12 +114,18 @@ export default function TrajetInterVilleTab() {
   ]);
 
   useEffect(() => {
-    fetchOptions();
-  }, []);
-
-  useEffect(() => {
     fetchTrajets();
-  }, [fetchTrajets]);
+  }, [
+    currentPage,
+    itemsPerPage,
+    debouncedSearch,
+    filterStatut,
+    filterVilleDepart,
+    filterVilleArrivee,
+    filterVehicule,
+    fetchOptions,
+    fetchTrajets,
+  ]);
 
   // Reset page quand les filtres changent
   useEffect(() => {

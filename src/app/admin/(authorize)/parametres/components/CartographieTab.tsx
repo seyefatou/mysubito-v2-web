@@ -31,6 +31,7 @@ import {
 import { FiltersBar } from "./FiltersBar";
 import { VilleItem } from "./VilleItem";
 import { Pagination } from "./Pagination";
+import Image from "next/image";
 
 const pays = [
   { value: "Sénégal", label: "Sénégal", code: "SN" },
@@ -656,7 +657,7 @@ export default function CartographieTab() {
                     {uploadedImages.map((img, index) => (
                       <div key={index} className="relative">
                         <div className="w-full h-20 bg-gray-200 rounded-lg flex items-center justify-center overflow-hidden">
-                          <img
+                          <Image
                             src={img}
                             alt={`Image ${index + 1}`}
                             className="w-full h-full object-cover"
@@ -667,6 +668,8 @@ export default function CartographieTab() {
                                 "hidden"
                               );
                             }}
+                            width={100}
+                            height={100}
                           />
                           <span className="text-xs text-gray-500 hidden">
                             IMG {index + 1}

@@ -1,34 +1,24 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import {
-  ChevronDown,
-  Globe,
-  ChevronRight,
-  Menu,
-  X,
-  User,
-} from "lucide-react";
+import { ChevronDown, Globe, Menu, X, User } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 
 export default function Header() {
-  const router = useRouter();
   const [language] = useState("FR");
   const [currency] = useState("XOF");
   const [isAuth] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
-
   useEffect(() => {
-  const handleScroll = () => {
-    setIsScrolled(window.scrollY > 10);
-  };
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 10);
+    };
 
-  window.addEventListener("scroll", handleScroll);
-  return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const menu = [
@@ -54,12 +44,7 @@ export default function Header() {
     {
       name: "Inter-Villes",
       icon: (
-        <Image
-          src="/assets/icons/car.png"
-          alt="car"
-          width={18}
-          height={18}
-        />
+        <Image src="/assets/icons/car.png" alt="car" width={18} height={18} />
       ),
       link: "/inter-villes",
       isActive: false,
@@ -67,9 +52,11 @@ export default function Header() {
   ];
 
   return (
-    <header className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
-        isScrolled ? 'bg-white shadow-md lg:bg-transparent' : 'bg-transparent'
-      }`}>
+    <header
+      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
+        isScrolled ? "bg-white shadow-md lg:bg-transparent" : "bg-transparent"
+      }`}
+    >
       <div className="flex items-center justify-between px-4 sm:px-6 lg:px-10 py-0 max-w-screen-2xl mx-auto h-[64px]">
         {/* Logo */}
         <div className="text-xl font-semibold text-black flex items-center gap-1">
@@ -187,8 +174,6 @@ export default function Header() {
           </div>
         </div>
       )}
-
-
     </header>
   );
 }

@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import Image from "next/image";
 
 const categories = [
   { value: "Berline", label: "Berline" },
@@ -496,10 +497,12 @@ export default function VehiculeTab() {
                               key={index}
                               className="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center overflow-hidden relative group"
                             >
-                              <img
+                              <Image
                                 src={img}
                                 alt={`Image ${index + 1}`}
                                 className="w-full h-full object-cover"
+                                width={100}
+                                height={100}
                               />
                               <button
                                 type="button"
@@ -795,10 +798,12 @@ export default function VehiculeTab() {
                     {uploadedImages.map((img, index) => (
                       <div key={index} className="relative">
                         <div className="w-full h-20 bg-gray-200 rounded-lg flex items-center justify-center overflow-hidden">
-                          <img
+                          <Image
                             src={img}
                             alt={`Image ${index + 1}`}
                             className="w-full h-full object-cover"
+                            width={100}
+                            height={100}
                           />
                         </div>
                         <button

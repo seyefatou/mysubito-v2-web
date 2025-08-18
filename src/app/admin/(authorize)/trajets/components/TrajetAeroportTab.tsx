@@ -74,6 +74,7 @@ export default function TrajetAeroportTab() {
       setVilles(villesRes.data.list);
       setVehicules(vehiculesRes.data.list);
     } catch (e) {
+      console.log(e);
       toast.error("Erreur de chargement des options");
     }
   }, []);
@@ -97,6 +98,7 @@ export default function TrajetAeroportTab() {
       setTrajets(response.data.list);
       setTotal(response.data.total);
     } catch (e) {
+      console.log(e);
       toast.error("Erreur lors du chargement des trajets");
     } finally {
       setLoading(false);
@@ -113,9 +115,6 @@ export default function TrajetAeroportTab() {
 
   useEffect(() => {
     fetchOptions();
-  }, []);
-
-  useEffect(() => {
     fetchTrajets();
   }, [
     currentPage,
@@ -125,6 +124,8 @@ export default function TrajetAeroportTab() {
     filterVilleDepart,
     filterVilleArrivee,
     filterVehicule,
+    fetchOptions,
+    fetchTrajets,
   ]);
 
   // Reset page quand les filtres changent
