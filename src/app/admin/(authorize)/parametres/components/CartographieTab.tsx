@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,29 +18,39 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {
-  Map,
-  Plus,
-  Edit,
-  Upload,
-  X,
-  Save,
-  ChevronLeft,
-  ChevronRight,
-  AlertTriangle,
-  CheckCircle,
-} from "lucide-react";
+import { Map, Plus, Edit, Upload, X, Save, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { cartographieService, Ville } from "@/lib/catographieService";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { FiltersBar } from "./FiltersBar";
+import { VilleItem } from "./VilleItem";
+import { Pagination } from "./Pagination";
+
+const pays = [
+  { value: "Sénégal", label: "Sénégal", code: "SN" },
+  { value: "Côte d'Ivoire", label: "Côte d'Ivoire", code: "CI" },
+];
 
 export default function CartographieTab() {
   const [loading, setLoading] = useState(false);
+  const [selectedPays, setSelectedPays] = useState<string>("");
   const [isEditing, setIsEditing] = useState(false);
   const [selectedVille, setSelectedVille] = useState<Ville | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(5);
   const [search, setSearch] = useState("");
-  const [scope, setScope] = useState<string>("");
+  // Filtres
+  const [filterPays, setFilterPays] = useState<string>("");
+  const [filterStatut, setFilterStatut] = useState<string>("");
+  const [filterIsAeroport, setFilterIsAeroport] = useState<boolean | null>(
+    null
+  );
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [statusToUpdate, setStatusToUpdate] = useState<{
     villeId: number;
@@ -53,14 +63,17 @@ export default function CartographieTab() {
   const [totalVilles, setTotalVilles] = useState(0);
   const [totalActiveVilles, setTotalActiveVilles] = useState(0);
 
-  const fetchVilles = async () => {
+  const fetchVilles = useCallback(async () => {
     try {
       setLoading(true);
       const response = await cartographieService.getVilles({
         search,
-        scope: scope === "all" ? undefined : scope || undefined,
+        // scope supprimé
         page: currentPage,
         pageSize: itemsPerPage,
+        pays: filterPays || undefined,
+        statut: filterStatut || undefined,
+        isAeroport: filterIsAeroport ?? undefined,
       });
 
       setVilles(response.data.list);
@@ -76,17 +89,43 @@ export default function CartographieTab() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [
+    currentPage,
+    itemsPerPage,
+    search,
+    filterPays,
+    filterStatut,
+    filterIsAeroport,
+  ]);
 
   useEffect(() => {
     fetchVilles();
-  }, [currentPage, itemsPerPage, search, scope]);
+  }, [
+    currentPage,
+    itemsPerPage,
+    search,
+    filterPays,
+    filterStatut,
+    filterIsAeroport,
+    fetchVilles,
+  ]);
+
+  const handleResetFilters = () => {
+    setFilterPays("");
+    setSelectedPays("");
+    setFilterStatut("");
+    setSearch("");
+    setFilterIsAeroport(null);
+    setCurrentPage(1);
+    fetchVilles();
+  };
 
   const [formData, setFormData] = useState({
     name: "",
     description: "",
     isAeroport: false,
     statut: "ACTIVE",
+    pays: "",
   });
 
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
@@ -97,6 +136,9 @@ export default function CartographieTab() {
       [field]: value,
     }));
   };
+  useEffect(() => {
+    setSelectedPays(formData.pays);
+  }, [formData.pays]);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -276,11 +318,12 @@ export default function CartographieTab() {
         description: "",
         isAeroport: false,
         statut: "ACTIVE",
+        pays: "",
       });
       setUploadedImages([]);
       setIsEditing(false);
       setSelectedVille(null);
-    } catch (error) {
+    } catch {
       toast.error("Erreur lors de l'opération");
     } finally {
       setLoading(false);
@@ -294,6 +337,7 @@ export default function CartographieTab() {
       description: ville.description || "",
       isAeroport: ville.isAeroport,
       statut: ville.statut,
+      pays: ville.pays,
     });
     setUploadedImages(ville.image);
     setIsEditing(true);
@@ -330,12 +374,41 @@ export default function CartographieTab() {
       description: "",
       isAeroport: false,
       statut: "ACTIVE",
+      pays: "",
     });
     setUploadedImages([]);
   };
 
-  // Calculs de pagination
-  const totalPages = Math.ceil(totalVilles / itemsPerPage);
+  // Filtrage côté client pour garantir un comportement immédiat
+  const filteredVilles = useMemo(() => {
+    const lowerSearch = search.trim().toLowerCase();
+    let result = villes;
+    if (lowerSearch) {
+      result = result.filter(
+        (v) =>
+          v.name.toLowerCase().includes(lowerSearch) ||
+          (v.description || "").toLowerCase().includes(lowerSearch)
+      );
+    }
+    if (filterPays) {
+      result = result.filter((v) => v.pays === filterPays);
+    }
+    if (filterStatut) {
+      result = result.filter((v) => v.statut === filterStatut);
+    }
+    if (filterIsAeroport !== null) {
+      result = result.filter((v) => v.isAeroport === filterIsAeroport);
+    }
+    return result;
+  }, [villes, search, filterPays, filterStatut, filterIsAeroport]);
+
+  // Pagination basée sur la liste filtrée
+  const totalPages = Math.ceil(filteredVilles.length / itemsPerPage) || 1;
+  const paginatedVilles = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    const end = start + itemsPerPage;
+    return filteredVilles.slice(start, end);
+  }, [filteredVilles, currentPage, itemsPerPage]);
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -424,157 +497,50 @@ export default function CartographieTab() {
             </CardTitle>
           </CardHeader>
           <CardContent>
+            <FiltersBar
+              search={search}
+              onSearchChange={(value) => {
+                setSearch(value);
+                setCurrentPage(1);
+              }}
+              filterPays={filterPays}
+              onFilterPaysChange={(value) => {
+                setFilterPays(value);
+                setCurrentPage(1);
+              }}
+              filterStatut={filterStatut}
+              onFilterStatutChange={(value) => {
+                setFilterStatut(value);
+                setCurrentPage(1);
+              }}
+              filterIsAeroport={filterIsAeroport}
+              onFilterIsAeroportChange={(value) => {
+                setFilterIsAeroport(value);
+                setCurrentPage(1);
+              }}
+              paysOptions={pays}
+              onResetFilters={handleResetFilters}
+            />
             <div className="space-y-4">
-              {villes.map((ville) => (
-                <div
+              {paginatedVilles.map((ville) => (
+                <VilleItem
                   key={ville.id}
-                  className="flex items-center justify-between p-4 border rounded-lg"
-                >
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      <h3 className="font-medium">{ville.name}</h3>
-                      <Badge
-                        variant={
-                          ville.statut === "ACTIVE" ? "default" : "secondary"
-                        }
-                      >
-                        {ville.statut === "ACTIVE" ? "Inactif" : "Actif"}
-                      </Badge>
-                      {ville.isAeroport && (
-                        <Badge
-                          variant="outline"
-                          className="bg-blue-50 text-blue-700"
-                        >
-                          Aéroport
-                        </Badge>
-                      )}
-                    </div>
-                    <p className="text-sm text-gray-500 mb-2">
-                      {ville.description}
-                    </p>
-                    {ville.image.length > 0 && (
-                      <div className="flex gap-2">
-                        {ville.image.slice(0, 3).map((img, index) => (
-                          <div
-                            key={index}
-                            className="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center overflow-hidden relative group"
-                          >
-                            <img
-                              src={img}
-                              alt={`Image ${index + 1}`}
-                              className="w-full h-full object-cover"
-                              onError={(e) => {
-                                const target = e.target as HTMLImageElement;
-                                target.style.display = "none";
-                                target.nextElementSibling?.classList.remove(
-                                  "hidden"
-                                );
-                              }}
-                            />
-                            <span className="text-xs text-gray-500 hidden">
-                              IMG
-                            </span>
-                            {/* Bouton de suppression */}
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteImage(ville.id, img)}
-                              disabled={loading}
-                              className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-xs"
-                              title="Supprimer cette image"
-                            >
-                              ×
-                            </button>
-                          </div>
-                        ))}
-                        {ville.image.length > 3 && (
-                          <div className="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center">
-                            <span className="text-xs text-gray-500">
-                              +{ville.image.length - 3}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleEdit(ville)}
-                      disabled={loading}
-                    >
-                      <Edit className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        handleStatusChange(
-                          ville,
-                          ville.statut === "ACTIVE" ? "DEACTIVATED" : "ACTIVE"
-                        )
-                      }
-                      disabled={loading}
-                      className={
-                        ville.statut === "ACTIVE"
-                          ? "text-red-600 border-red-600"
-                          : "text-green-600 border-green-600"
-                      }
-                    >
-                      {ville.statut === "ACTIVE" ? (
-                        <X className="w-4 h-4" />
-                      ) : (
-                        <CheckCircle className="w-4 h-4" />
-                      )}
-                    </Button>
-                  </div>
-                </div>
+                  ville={ville}
+                  loading={loading}
+                  onEdit={handleEdit}
+                  onDeleteImage={handleDeleteImage}
+                  onToggleStatus={handleStatusChange}
+                />
               ))}
             </div>
 
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between mt-6 pt-4 border-t">
-                <div className="text-sm text-gray-500">
-                  Affichage {(currentPage - 1) * itemsPerPage + 1}-
-                  {Math.min(currentPage * itemsPerPage, totalVilles)} sur{" "}
-                  {totalVilles} villes
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handlePreviousPage}
-                    disabled={currentPage === 1}
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </Button>
-
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                    (page) => (
-                      <Button
-                        key={page}
-                        variant={currentPage === page ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => handlePageChange(page)}
-                        className="w-8 h-8 p-0"
-                      >
-                        {page}
-                      </Button>
-                    )
-                  )}
-
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleNextPage}
-                    disabled={currentPage === totalPages}
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </Button>
-                </div>
-              </div>
-            )}
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+              onPrevious={handlePreviousPage}
+              onNext={handleNextPage}
+            />
           </CardContent>
         </Card>
       </div>
@@ -594,6 +560,26 @@ export default function CartographieTab() {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="pays">Pays</Label>
+                <Select
+                  value={selectedPays}
+                  onValueChange={(value) => handleInputChange("pays", value)}
+                  required
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Choisir un pays" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {pays.map((p) => (
+                      <SelectItem key={p.value} value={p.value}>
+                        {p.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
               <div className="space-y-2">
                 <Label htmlFor="name">Nom de la ville</Label>
                 <Input
@@ -755,14 +741,14 @@ export default function CartographieTab() {
 
               <div className="text-center p-4 bg-red-50 rounded-lg">
                 <div className="text-2xl font-bold text-red-600">
-                  {villes.filter((v) => v.isAeroport).length}
+                  {villes.filter((v) => v.pays === "Sénégal").length}
                 </div>
                 <div className="text-sm text-gray-600">Sénégal</div>
               </div>
 
-              <div className="text-center p-4 bg-yellow-50 rounded-lg">
-                <div className="text-2xl font-bold text-yellow-600">
-                  {villes.filter((v) => v.isAeroport).length}
+              <div className="text-center p-4 bg-orange-50 rounded-lg">
+                <div className="text-2xl font-bold text-orange-600">
+                  {villes.filter((v) => v.pays === "Côte d'Ivoire").length}
                 </div>
                 <div className="text-sm text-gray-600">Côte d&apos;Ivoire</div>
               </div>
