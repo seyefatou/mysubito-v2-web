@@ -10,6 +10,7 @@ export interface Ville {
   image: string[];
   isAeroport: boolean;
   statut: string;
+  pays: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -33,6 +34,7 @@ export interface VilleForm {
   image?: string[];
   isAeroport: boolean;
   statut: string;
+  pays: string;
 }
 
 export interface VilleResponse {
@@ -54,6 +56,9 @@ class CartographieService {
     scope?: string;
     page?: number;
     pageSize?: number;
+    pays?: string;
+    statut?: string;
+    isAeroport?: boolean;
   }): Promise<CartographieResponse> {
     const searchParams = new URLSearchParams();
 
@@ -62,6 +67,10 @@ class CartographieService {
     if (params?.page) searchParams.append("page", params.page.toString());
     if (params?.pageSize)
       searchParams.append("pageSize", params.pageSize.toString());
+    if (params?.pays) searchParams.append("pays", params.pays);
+    if (params?.statut) searchParams.append("statut", params.statut);
+    if (typeof params?.isAeroport === "boolean")
+      searchParams.append("isAeroport", String(params.isAeroport));
 
     const url = `${API_BASE_URL}/villes${
       searchParams.toString() ? `?${searchParams.toString()}` : ""
