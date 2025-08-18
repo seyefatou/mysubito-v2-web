@@ -11,24 +11,24 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 
 export default function Header() {
   const router = useRouter();
+  const pathname = usePathname(); // Pour obtenir l'URL actuelle
   const [language] = useState("FR");
   const [currency] = useState("XOF");
   const [isAuth] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
-
   useEffect(() => {
-  const handleScroll = () => {
-    setIsScrolled(window.scrollY > 10);
-  };
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 10);
+    };
 
-  window.addEventListener("scroll", handleScroll);
-  return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const menu = [
@@ -36,7 +36,6 @@ export default function Header() {
       name: "Accueil",
       icon: null,
       link: "/",
-      isActive: true,
     },
     {
       name: "Transfert-Aeroport",
@@ -49,7 +48,6 @@ export default function Header() {
         />
       ),
       link: "/transfert-aeroport",
-      isActive: false,
     },
     {
       name: "Inter-Villes",
@@ -62,7 +60,6 @@ export default function Header() {
         />
       ),
       link: "/inter-villes",
-      isActive: false,
     },
   ];
 
@@ -77,18 +74,18 @@ export default function Header() {
         </div>
 
         {/* Desktop Menu */}
-        <div className="hidden lg:flex items-center bg-white rounded-[40px] px-6 py-2 shadow-lg   ml-8 w-full max-w-4xl">
+        <div className="hidden lg:flex items-center bg-white rounded-[40px] px-6 py-2 shadow-lg ml-8 w-full max-w-4xl">
           {/* Menu à gauche */}
           <nav className="flex gap-4">
             {menu.map((item, index) => (
               <Link
                 key={index}
                 href={item.link}
-                className={`flex items-center gap-1 px-4 py-2 rounded-full text-sm ${
-                  item.isActive
+                className={`flex items-center gap-1 px-4 py-2 rounded-full text-sm transition ${
+                  pathname === item.link
                     ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white font-medium"
                     : "text-black hover:bg-[#f24c74] hover:text-white"
-                } transition`}
+                }`}
               >
                 {item.icon}
                 <span>{item.name}</span>
@@ -147,7 +144,7 @@ export default function Header() {
                 href={item.link}
                 onClick={() => setIsMobileMenuOpen(false)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-md text-base font-medium ${
-                  item.isActive
+                  pathname === item.link
                     ? "bg-[#f24c74] text-white"
                     : "text-black hover:bg-gray-100"
                 }`}
@@ -187,8 +184,6 @@ export default function Header() {
           </div>
         </div>
       )}
-
-
     </header>
   );
 }

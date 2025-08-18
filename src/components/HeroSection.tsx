@@ -3,9 +3,10 @@
 import React from "react";
 import Header from "./Header";
 import BookingForm from "./BookingForm";
+import FlightSearchComponent from "./ui/transfert-aeroport-search";
 import TestimonialsAndDownload from "./TestimonialsAndDownload";
 
-export default function HeroSection() {
+export default function HeroSection({ typeSearch = "" }) {
   return (
     <section
       className="relative min-h-screen bg-no-repeat bg-right-top bg-cover mt-auto"
@@ -17,10 +18,6 @@ export default function HeroSection() {
       {/* Overlay clair */}
       {/* <div className="absolute inset-0 z-0 bg-gradient-to-b from-white/60 via-white/60 to-white/90" /> */}
       <div className="absolute inset-0 z-0 bg-gradient-to-b from-transparent to-white/95 backdrop-blur-sm" />
-
-      
-
-
 
       {/* Contenu principal */}
       <div className="relative z-10">
@@ -42,9 +39,9 @@ export default function HeroSection() {
             destination <span className="text-black">de confort</span>
           </span>
 
-          {/* Texte d’intro */}
+          {/* Texte d'intro */}
           <p className="mt-6 text-base sm:text-lg text-gray-700 max-w-3xl leading-relaxed">
-            Voyagez l’esprit tranquille vers la ville de votre choix. Nous mettons à
+            Voyagez l'esprit tranquille vers la ville de votre choix. Nous mettons à
             votre disposition un service de transfert haut de gamme, alliant confort,
             sécurité et ponctualité. Que ce soit pour un trajet court ou longue
             distance, laissez-vous conduire vers votre destination en toute sérénité.
@@ -64,13 +61,15 @@ export default function HeroSection() {
           </div>
         </div>
 
-        {/* Formulaire en bas */}
+        {/* Formulaire conditionnel */}
         <div className="px-2 sm:px-4 md:px-6 lg:px-8 mt-10">
-          <BookingForm />
+          {typeSearch === "" ? <BookingForm /> : <FlightSearchComponent />}
         </div>
+         {typeSearch === "" ?
         <div>
           <TestimonialsAndDownload />
-        </div>
+        </div> : null}
+
       </div>
     </section>
   );
