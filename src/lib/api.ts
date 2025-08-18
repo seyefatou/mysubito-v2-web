@@ -172,6 +172,8 @@ class ApiService {
       body: JSON.stringify(credentials),
     });
 
+    console.log(`response : ${JSON.stringify(response)}`);
+
     const data = await this.handleResponse<LoginResponse>(response);
     if (data.data?.access_token) {
       sessionStorage.setItem("access_token", data.data.access_token);
