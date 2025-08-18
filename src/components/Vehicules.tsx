@@ -9,73 +9,81 @@ import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 
 const vehicleTypes = [
-  { name: 'Berline', image: '/assets/images/berline.png' }, 
-  { name: 'Van / Minivan', image: '/assets/images/van.png' },
-  { name: 'SUV', image: '/assets/images/suv.png' },
-  { name: 'Minibus', image: '/assets/images/mini_bus.png' },
-  { name: 'Taxi standard', image: '/assets/images/taxi.png' },
+  { name: 'Berline', image: '/assets/images/berline.png', seats: 4, luggage: '2 petits' }, 
+  { name: 'Van / Minivan', image: '/assets/images/van.png', seats: 7, luggage: '3 grands' },
+  { name: 'SUV', image: '/assets/images/suv.png', seats: 5, luggage: '2 grands + 1 petit' },
+  { name: 'Minibus', image: '/assets/images/mini_bus.png', seats: 15, luggage: '8 grands' },
+  { name: 'Taxi standard', image: '/assets/images/taxi.png', seats: 4, luggage: '2 petits' },
 ];
 
 export default function Vehicule() {
   return (
-    <section className="bg-gray-200 py-16 px-4 sm:px-8">
-      <div className="max-w-6xl mx-auto flex flex-col items-center gap-12">
+    <section className="bg-gray-50 py-20 px-4 sm:px-8">
+      <div className="max-w-7xl mx-auto flex flex-col items-center gap-14">
         
         {/* Bloc 1 : Titre + Texte */}
-        <div className="flex flex-col md:flex-row items-center justify-center gap-8 text-center md:text-left">
-          <div className="max-w-lg">
-            <h2 className="text-4xl font-bold text-gray-800 mb-4">
-              Parcourez selon le type de véhicule
-            </h2>
-            <p className="text-gray-600">
-              Vous pouvez facilement parcourir et filtrer votre recherche par type de véhicule.
-              Cette fonctionnalité vous permet de choisir entre berlines, vans, SUV ou autres options,
-              selon vos préférences, le nombre de passagers et vos besoins spécifiques pour chaque trajet.
-            </p>
-          </div>
-          <div className="text-center hidden md:block">
-            <p
-              className="font-serif text-5xl italic text-gray-700 -mb-2"
-              style={{ fontFamily: '"Dancing Script", cursive' }}
-            >
-              Depuis
-            </p>
-            <p className="text-6xl font-extrabold text-[#d1c0c0]">
-              2016
-            </p>
-          </div>
+        <div className="flex flex-col items-center text-center max-w-2xl">
+          <h2 className="text-4xl font-extrabold text-gray-900 mb-4">
+            Parcourez nos types de véhicules
+          </h2>
+          <p className="text-gray-600">
+            Choisissez le véhicule adapté à vos besoins : confort, espace ou capacité. 
+            Nos options variées couvrent vos trajets professionnels, touristiques ou aéroportuaires.
+          </p>
         </div>
 
         {/* Bloc 2 : Swiper */}
         <div className="w-full">
           <Swiper
             modules={[Navigation, Pagination]}
-            spaceBetween={5}
-            slidesPerView={5}
+            spaceBetween={20}
+            slidesPerView={4}
             navigation
             pagination={{ clickable: true }}
             loop={true}
             breakpoints={{
-              320: { slidesPerView: 1.5, spaceBetween: 10 },
-              640: { slidesPerView: 2.5, spaceBetween: 10 },
-              768: { slidesPerView: 3.5, spaceBetween: 7 },
-              1024: { slidesPerView: 5, spaceBetween: 5 },
+              320: { slidesPerView: 1.2, spaceBetween: 12 },
+              640: { slidesPerView: 2, spaceBetween: 14 },
+              768: { slidesPerView: 2.5, spaceBetween: 18 },
+              1024: { slidesPerView: 4, spaceBetween: 5 },
             }}
-            className="!pb-12"
+            className="!pb-14"
           >
             {vehicleTypes.map((vehicle, index) => (
               <SwiperSlide key={index}>
-                <div className="flex flex-col items-center">
-                  <h3 className="font-semibold text-gray-700 text-lg mb-3">
+                <div className="bg-white rounded-xl shadow-md hover:shadow-xl transition p-5 flex flex-col h-full">
+                  
+                  {/* Image bien visible */}
+                  <div className="relative w-full h-40 mb-4">
+                    <Image
+                        src={vehicle.image}
+                        alt={`Image de ${vehicle.name}`}
+                        fill
+                        className="object-cover rounded-lg" // <-- cover au lieu de contain
+                      />
+                  </div>
+
+                  {/* Nom véhicule */}
+                  <h3 className="text-lg font-semibold text-gray-800 text-center mb-3">
                     {vehicle.name}
                   </h3>
-                  <div className="w-[220px] h-[270px] relative">
-                    <Image
-                      src={vehicle.image}
-                      alt={`Image de ${vehicle.name}`}
-                      fill
-                    />
+
+                  {/* Infos en ligne */}
+                  <div className="flex justify-around text-sm text-gray-600 mb-5">
+                    <div className="flex items-center gap-1">
+                      <span>🚘</span>
+                      <span>{vehicle.seats} places</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <span>🧳</span>
+                      <span>{vehicle.luggage}</span>
+                    </div>
                   </div>
+
+                  {/* Bouton réserver */}
+                  <button className="mt-auto  bg-gradient-to-r from-[#f24c74] to-[#f67773] hover:bg-[#d83b60] text-white font-medium py-2 rounded-full transition">
+                    Réserver
+                  </button>
                 </div>
               </SwiperSlide>
             ))}
@@ -83,26 +91,29 @@ export default function Vehicule() {
         </div>
       </div>
 
-      {/* Styles personnalisés */}
+      {/* Styles personnalisés Swiper */}
       <style jsx global>{`
         .swiper-pagination-bullet {
-          background-color: #a0aec0;
+          background-color: #d1d5db;
+          opacity: 1;
         }
         .swiper-pagination-bullet-active {
-          background-color: #2d3748;
+          background-color: #f24c74;
+          width: 10px;
+          height: 10px;
         }
         .swiper-button-next,
         .swiper-button-prev {
-          color: #000; /* flèches noires */
+          color: #f24c74;
           background-color: white;
           border-radius: 50%;
-          width: 25px; /* plus petit */
-          height: 25px; /* plus petit */
-          box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+          width: 38px;
+          height: 38px;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.15);
         }
         .swiper-button-next:after,
         .swiper-button-prev:after {
-          font-size: 12px; /* icône plus petite */
+          font-size: 16px;
           font-weight: bold;
         }
       `}</style>

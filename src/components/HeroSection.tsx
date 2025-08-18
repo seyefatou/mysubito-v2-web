@@ -4,6 +4,7 @@ import React from "react";
 import Header from "./Header";
 import BookingForm from "./BookingForm";
 import TestimonialsAndDownload from "./TestimonialsAndDownload";
+import InterVillesForme from "./inter-villes-form";
 
 export default function HeroSection() {
   return (
@@ -66,7 +67,7 @@ export default function HeroSection() {
 
         {/* Formulaire en bas */}
         <div className="px-2 sm:px-4 md:px-6 lg:px-8 mt-10">
-          <BookingForm />
+          <InterVillesForme />
         </div>
         <div>
           <TestimonialsAndDownload />

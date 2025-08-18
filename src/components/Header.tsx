@@ -61,7 +61,7 @@ export default function Header() {
           height={18}
         />
       ),
-      link: "/inter-villes",
+      link: "/inter_villes",
       isActive: false,
     },
   ];
