@@ -105,6 +105,7 @@ export default function AdminList() {
         });
         doc.save("admins.pdf");
     };
+    const isFilterActive = searchNom || (searchRole && searchRole !== "All") || searchTelephone;
 
     return (
         <div className="grid grid-cols-12 gap-6">
