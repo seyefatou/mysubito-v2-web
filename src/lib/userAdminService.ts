@@ -78,7 +78,7 @@ class AdminService {
 
     // Modification d'un admin
     async updateAdmin(id: number, admin: AdminForm): Promise<AdminResponse> {
-        const response = await fetch(`${API_BASE_URL}/admins/${id}`, {
+        const response = await fetch(`${API_BASE_URL}/admins/${id}/update`, {
             method: "PUT",
             headers: this.getAuthHeaders(),
             body: JSON.stringify(admin),
