@@ -364,9 +364,11 @@ export default function BookingForm() {
         >
           {/* Première ligne - Aller */}
           <div className="flex flex-col   md:flex-row items-center justify-between gap-y-3 md:gap-y-0 md:gap-x-6">
-            {fieldLabels.map((label, idx) =>
-              renderField(label, fieldKeys[idx], fieldIcons[idx], idx)
-            )}
+            {fieldLabels.map((label, idx) => (
+              <div key={`field-${idx}`}>
+                {renderField(label, fieldKeys[idx], fieldIcons[idx], idx)}
+              </div>
+            ))}
             {/* Bouton de recherche */}
             <div className="flex justify-center md:justify-end ">
               <button
@@ -381,15 +383,17 @@ export default function BookingForm() {
           {/* Deuxième ligne - Retour (si Aller-Retour sélectionné) */}
           {roundTrip === "round_trip" && (
             <div className="flex flex-col border-t border-gray-200 pt-4 md:flex-row gap-y-3 md:gap-y-0 md:gap-x-6">
-              {returnFieldLabels.map((label, idx) =>
-                renderField(
-                  label,
-                  returnFieldKeys[idx],
-                  returnFieldIcons[idx],
-                  idx,
-                  true
-                )
-              )}
+              {returnFieldLabels.map((label, idx) => (
+                <div key={`return-field-${idx}`}>
+                  {renderField(
+                    label,
+                    returnFieldKeys[idx],
+                    returnFieldIcons[idx],
+                    idx,
+                    true
+                  )}
+                </div>
+              ))}
             </div>
           )}
         </form>

@@ -150,13 +150,27 @@ export default function Header() {
     },
     {
       name: "Transfert-Aeroport",
-      icon: <Icon icon="mdi:airport-shuttle" width="24" height="24" />,
+      icon: (
+        <Icon
+          icon="mdi:airport-shuttle"
+          width="20"
+          height="20"
+          className="sm:w-6 sm:h-6"
+        />
+      ),
       link: "/transfert-aeroport",
       isActive: false,
     },
     {
       name: "Inter-Villes",
-      icon: <Icon icon="lets-icons:road-fill" width="24" height="24" />,
+      icon: (
+        <Icon
+          icon="lets-icons:road-fill"
+          width="20"
+          height="20"
+          className="sm:w-6 sm:h-6"
+        />
+      ),
       link: "/inter-villes",
       isActive: false,
     },
@@ -164,22 +178,32 @@ export default function Header() {
 
   return (
     <header
-      className={`fixed top-0 left-0 w-full z-10 transition-all duration-300 ${
-        isScrolled ? "    " : "bg-transparent"
+      className={`fixed top-0 left-0 w-full h-44 z-50 transition-all duration-300 ${
+        isScrolled ? "bg- " : "bg-"
       }`}
     >
-      <div className="flex items-center justify-between lg:pl-10 py-0 mx-auto h-[64px]">
+      <div className="flex items-center justify-between lg:pl-10 py-2 sm:py-0  h-16 sm:h-[64px]">
         {/* Logo */}
-        <div className="text-xl font-semibold text-black flex items-center gap-1">
-          Mysubito<span className="text-sm font-normal">.net</span>
+        <div className="text-lg sm:text-xl  font-semibold text-black flex items-center gap-1">
+          <Image
+            src="/assets/logo/logo_subito.png"
+            alt="Mysubito"
+            width={100}
+            height={32}
+            // className="sm:w-8 sm:h-8"
+          />
+          <span className="hidden sm:inline">Mysubito</span>
+          <span className="text-xs sm:text-sm font-normal hidden sm:inline">
+            .net
+          </span>
         </div>
 
         {/* Desktop Menu */}
-        <div className="hidden lg:flex items-center w-full max-w-6xl relative">
+        <div className="hidden lg:flex items-center  w-full max-w-6xl relative">
           {/* SVG Background avec la vraie forme */}
-          <div className="relative w-full h-22 overflow-">
+          <div className="relative w-full h-22 ">
             <svg
-              className="absolute inset-0 drop-shadow-[] w-full h-full"
+              className="absolute inset-0 drop-shadow-lg w-full h-full"
               viewBox="0 0 1463 104"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
@@ -192,41 +216,53 @@ export default function Header() {
             </svg>
 
             {/* Menu content par-dessus le SVG */}
-            <div className="relative z-10 flex items-center ml-20 h-full p-12 ">
+            <div className="relative z-10 flex items-center ml-16 sm:ml-20 h-full p-8 sm:p-12">
               {/* Menu à gauche */}
-              <nav className="flex gap-4">
+              <nav className="flex gap-2 sm:gap-4">
                 {menu.map((item, index) => (
                   <Link
                     key={index}
                     href={item.link}
-                    className={`flex items-center gap-1 px-4 py-2 rounded-full text-sm ${
+                    className={`flex items-center gap-1 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm ${
                       item.isActive
                         ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white font-medium"
                         : "text-black hover:bg-gradient-to-r hover:from-[#f24c74] hover:to-[#f67773] hover:text-white"
-                    } transition`}
+                    } transition-all duration-200`}
                   >
                     {item.icon}
-                    <span>{item.name}</span>
+                    <span className="hidden sm:inline">{item.name}</span>
+                    <span className="sm:hidden">
+                      {item.name === "Transfert-Aeroport"
+                        ? "Transfert"
+                        : item.name === "Inter-Villes"
+                          ? "Inter-Villes"
+                          : item.name}
+                    </span>
                   </Link>
                 ))}
               </nav>
 
               {/* Zone droite */}
-              <div className="flex items-center gap-4 ml-auto">
+              <div className="flex items-center gap-2 sm:gap-4 ml-auto">
                 {/* Sélecteur de région */}
                 <div className="relative">
                   <div
-                    className="flex items-center gap-1 text-sm text-black cursor-pointer hover:text-[#f24c74] transition-colors"
+                    className="flex items-center gap-1 text-xs sm:text-sm text-black cursor-pointer hover:text-[#f24c74] transition-colors"
                     onClick={() => setShowRegionDropdown(!showRegionDropdown)}
                   >
-                    <MapPin className="w-4 h-4" />
-                    <span>{isLoadingLocation ? "Détection..." : region}</span>
-                    <ChevronDown className="w-4 h-4" />
+                    <MapPin className="w-3 h-3 sm:w-4 sm:h-4" />
+                    <span className="hidden sm:inline">
+                      {isLoadingLocation ? "Détection..." : region}
+                    </span>
+                    <span className="sm:hidden">
+                      {isLoadingLocation ? "..." : region.substring(0, 3)}
+                    </span>
+                    <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4" />
                   </div>
 
                   {/* Dropdown des régions */}
                   {showRegionDropdown && (
-                    <div className="absolute top-full z-50 left-0 mt-2 bg-white rounded-lg shadow-lg border border-gray-200  rounded-t-xl min-w-[200px] ">
+                    <div className="absolute top-full z-50 left-0 mt-2 bg-white rounded-lg shadow-lg border border-gray-200 rounded-t-xl min-w-[180px] sm:min-w-[200px]">
                       {regions.map((reg) => (
                         <button
                           key={reg.code}
@@ -234,13 +270,15 @@ export default function Header() {
                             setRegion(reg.name);
                             setShowRegionDropdown(false);
                           }}
-                          className={`w-full px-4 py-2 rounded-xl text-left text-sm hover:bg-gray-50 flex items-center gap-2 ${
+                          className={`w-full px-3 sm:px-4 py-2 rounded-xl text-left text-xs sm:text-sm hover:bg-gray-50 flex items-center gap-2 ${
                             region === reg.name
                               ? "bg-[#f24c74] text-white"
                               : "text-gray-700"
                           }`}
                         >
-                          <span className="text-lg">{reg.flag}</span>
+                          <span className="text-base sm:text-lg">
+                            {reg.flag}
+                          </span>
                           <span>{reg.name}</span>
                         </button>
                       ))}
@@ -248,27 +286,28 @@ export default function Header() {
                   )}
                 </div>
 
-                <div className="flex items-center gap-1 text-sm text-black cursor-pointer">
-                  <Globe className="w-4 h-4" />
-                  <span>{language}</span>
-                  <ChevronDown className="w-4 h-4" />
+                <div className="flex items-center gap-1 text-xs sm:text-sm text-black cursor-pointer">
+                  <Globe className="w-3 h-3 sm:w-4 sm:h-4" />
+                  <span className="hidden sm:inline">{language}</span>
+                  <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4" />
                 </div>
-                <div className="flex items-center gap-1 text-sm text-black cursor-pointer">
-                  <span>{currency}</span>
-                  <ChevronDown className="w-4 h-4" />
+                <div className="flex items-center gap-1 text-xs sm:text-sm text-black cursor-pointer">
+                  <span className="hidden sm:inline">{currency}</span>
+                  <span className="sm:hidden">XOF</span>
+                  <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4" />
                 </div>
                 {isAuth && (
-                  <div className="flex items-center px-4 py-2 rounded-full bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white ml-4">
-                    <User className="w-5 h-5 mr-2" />
-                    <div className="flex flex-col text-left leading-tight max-w-[120px] overflow-hidden">
-                      <span className="text-sm font-bold truncate">
+                  <div className="flex items-center px-3 sm:px-4 py-2 rounded-full bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white ml-2 sm:ml-4">
+                    <User className="w-4 h-4 sm:w-5 sm:h-5 mr-1 sm:mr-2" />
+                    <div className="flex flex-col text-left leading-tight max-w-[80px] sm:max-w-[120px] overflow-hidden">
+                      <span className="text-xs sm:text-sm font-bold truncate">
                         Fatou...
                       </span>
-                      <span className="text-xs truncate">
+                      <span className="text-xs truncate hidden sm:inline">
                         fatouseye@gmail.com
                       </span>
                     </div>
-                    <ChevronDown className="ml-2 w-4 h-4" />
+                    <ChevronDown className="ml-1 sm:ml-2 w-3 h-3 sm:w-4 sm:h-4" />
                   </div>
                 )}
               </div>
@@ -278,13 +317,13 @@ export default function Header() {
 
         {/* Mobile Menu Button */}
         <button
-          className="lg:hidden bg-white border border-gray-300 rounded-full p-2"
+          className="lg:hidden bg-white border border-gray-300 rounded-full p-1.5 sm:p-2 shadow-sm"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
         >
           {isMobileMenuOpen ? (
-            <X className="w-6 h-4" />
+            <X className="w-5 h-5 sm:w-6 sm:h-6" />
           ) : (
-            <Menu className="w-6 h-6" />
+            <Menu className="w-5 h-5 sm:w-6 sm:h-6" />
           )}
         </button>
       </div>
@@ -292,8 +331,8 @@ export default function Header() {
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
         <div
-          className={`lg:hidden px-4 py-4 space-y-2 transition-all duration-300 ${
-            isScrolled ? "bg-white shadow-md" : "bg-transparent"
+          className={`lg:hidden px-4 py-4 space-y-2 transition-all duration-300 bg-white shadow-lg ${
+            isScrolled ? "bg-white shadow-md" : "bg-white/95 backdrop-blur-sm"
           }`}
         >
           <nav className="flex flex-col gap-2">
@@ -302,9 +341,9 @@ export default function Header() {
                 key={index}
                 href={item.link}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-md text-base font-medium ${
+                className={`flex items-center gap-2 px-4 py-3 rounded-lg text-base font-medium transition-all duration-200 ${
                   item.isActive
-                    ? "bg-[#f24c74] text-white"
+                    ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white"
                     : "text-black hover:bg-gray-100"
                 }`}
               >
@@ -314,8 +353,8 @@ export default function Header() {
             ))}
           </nav>
 
-          <div className="border-t pt-4">
-            <div className="flex justify-between">
+          <div className="border-t border-gray-200 pt-4">
+            <div className="flex justify-between items-center mb-4">
               <div className="flex items-center gap-1 text-sm">
                 <Globe className="w-4 h-4" />
                 <span>{language}</span>
@@ -327,12 +366,22 @@ export default function Header() {
               </div>
             </div>
 
+            {/* Sélecteur de région mobile */}
+            <div className="mb-4">
+              <div className="flex items-center gap-2 text-sm text-gray-700">
+                <MapPin className="w-4 h-4" />
+                <span>
+                  Région: {isLoadingLocation ? "Détection..." : region}
+                </span>
+              </div>
+            </div>
+
             {isAuth && (
-              <div className="mt-4 flex items-center px-4 py-3 bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white rounded-lg">
-                <User className="w-5 h-5 mr-2" />
+              <div className="flex items-center px-4 py-3 bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white rounded-lg">
+                <User className="w-5 h-5 mr-3" />
                 <div className="flex flex-col text-left text-sm">
                   <span className="font-bold truncate max-w-[120px]">
-                    Fatou...
+                    Fatou Seye
                   </span>
                   <span className="text-xs opacity-80 truncate max-w-[120px]">
                     fatouseye@gmail.com
