@@ -1,48 +1,48 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Navigation, Pagination } from 'swiper/modules';
-import Image from 'next/image';
-import 'swiper/css';
-import 'swiper/css/navigation';
-import 'swiper/css/pagination';
+import React from "react";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Navigation, Pagination } from "swiper/modules";
+import Image from "next/image";
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
 
 const vehicleTypes = [
-  { name: 'Berline', image: '/assets/images/berline.png' }, 
-  { name: 'Van / Minivan', image: '/assets/images/van.png' },
-  { name: 'SUV', image: '/assets/images/suv.png' },
-  { name: 'Minibus', image: '/assets/images/mini_bus.png' },
-  { name: 'Taxi standard', image: '/assets/images/taxi.png' },
+  { name: "Berline", image: "/assets/images/berline.png" },
+  { name: "Van / Minivan", image: "/assets/images/van.png" },
+  { name: "SUV", image: "/assets/images/suv.png" },
+  { name: "Minibus", image: "/assets/images/mini_bus.png" },
+  { name: "Taxi standard", image: "/assets/images/taxi.png" },
 ];
 
 export default function Vehicule() {
   return (
-    <section className="bg-gray-200 py-16 px-4 sm:px-8">
-      <div className="max-w-6xl mx-auto flex flex-col items-center gap-12">
-        
-        {/* Bloc 1 : Titre + Texte */}
-        <div className="flex flex-col md:flex-row items-center justify-center gap-8 text-center md:text-left">
-          <div className="max-w-lg">
-            <h2 className="text-4xl font-bold text-gray-800 mb-4">
+    <section className="bg-gray-200 min-h-screen py-16 px-4 sm:px-8">
+      <div className="max-w-7xl mx-auto">
+        {/* Bloc 1 : Titre + Texte + Depuis 2016 */}
+        <div className="flex flex-col lg:flex-row items-start justify-between gap-12 mb-16">
+          <div className="flex-1 max-w-2xl">
+            <h2 className="text-4xl font-bold text-gray-800 mb-6 leading-tight">
               Parcourez selon le type de véhicule
             </h2>
-            <p className="text-gray-600">
-              Vous pouvez facilement parcourir et filtrer votre recherche par type de véhicule.
-              Cette fonctionnalité vous permet de choisir entre berlines, vans, SUV ou autres options,
-              selon vos préférences, le nombre de passagers et vos besoins spécifiques pour chaque trajet.
+            <p className="text-lg text-gray-600 leading-relaxed">
+              Vous pouvez facilement parcourir et filtrer votre recherche par
+              type de véhicule. Cette fonctionnalité vous permet de choisir
+              entre berlines, vans, SUV ou autres options, selon vos
+              préférences, le nombre de passagers et vos besoins spécifiques
+              pour chaque trajet.
             </p>
           </div>
-          <div className="text-center hidden md:block">
+
+          <div className="text-center lg:text-right">
             <p
-              className="font-serif text-5xl italic text-gray-700 -mb-2"
+              className="font-serif text-4xl italic text-gray-600 mb-1"
               style={{ fontFamily: '"Dancing Script", cursive' }}
             >
               Depuis
             </p>
-            <p className="text-6xl font-extrabold text-[#d1c0c0]">
-              2016
-            </p>
+            <p className="text-7xl font-extrabold text-gray-300">2016</p>
           </div>
         </div>
 
@@ -69,7 +69,7 @@ export default function Vehicule() {
                   <h3 className="font-semibold text-gray-700 text-lg mb-3">
                     {vehicle.name}
                   </h3>
-                  <div className="w-[220px] h-[270px] relative">
+                  <div className="w-[220px] h-[470px] relative">
                     <Image
                       src={vehicle.image}
                       alt={`Image de ${vehicle.name}`}
@@ -98,7 +98,7 @@ export default function Vehicule() {
           border-radius: 50%;
           width: 25px; /* plus petit */
           height: 25px; /* plus petit */
-          box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+          box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
         }
         .swiper-button-next:after,
         .swiper-button-prev:after {
