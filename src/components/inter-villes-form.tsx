@@ -515,9 +515,9 @@ export default function InterCitySearchComponent() {
   const [roundTrip, setRoundTrip] = useState<"one_way" | "round_trip">("one_way");
   const [activeDropdown, setActiveDropdown] = useState<DropdownType>(null);
 
-  const handleSubmit = () => {
-    alert("Recherche de trajet inter-villes lancée !");
-  };
+  // const handleSubmit = () => {
+  //   alert("Recherche de trajet inter-villes lancée !");
+  // };
 
   return (
     <div className="w-full rounded-3xl max-w-6xl mt-10 px-4">
@@ -629,12 +629,20 @@ export default function InterCitySearchComponent() {
           {/* Bouton unique de recherche */}
           <div className="mt-4 flex justify-center md:justify-end">
             <button
-              onClick={handleSubmit}
+              onClick={() => {
+                // si tu as déjà une logique dans handleSubmit
+                // handleSubmit();
+
+                // scroll vers la section "vehicules"
+                const section = document.getElementById("vehicules");
+                section?.scrollIntoView({ behavior: "smooth" });
+              }}
               className="w-full md:w-auto bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white font-medium px-8 py-3 rounded-full hover:opacity-90 transition-opacity text-base"
             >
               Rechercher
             </button>
           </div>
+
         </div>
       </div>
     </div>

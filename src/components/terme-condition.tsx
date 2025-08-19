@@ -1,0 +1,364 @@
+"use client";
+
+import { Badge } from "lucide-react";
+import { Card, CardContent } from "./ui/card";
+import { Separator } from "@radix-ui/react-separator";
+
+export default function App() {
+  const sections = [
+    { id: "introduction", title: "1. Introduction" },
+    { id: "definitions", title: "2. Définitions" },
+    { id: "acceptance", title: "3. Acceptation des Conditions" },
+    { id: "services", title: "4. Description des Services" },
+    { id: "reservations", title: "5. Réservations" },
+    { id: "paiements", title: "6. Paiements" },
+    { id: "annulations", title: "7. Annulations et Remboursements" },
+    { id: "utilisateur", title: "8. Obligations de l'Utilisateur" },
+    { id: "responsabilites", title: "9. Responsabilités et Limitations" },
+    { id: "donnees", title: "10. Protection des Données Personnelles" },
+    { id: "propriete", title: "11. Propriété Intellectuelle" },
+    { id: "modification", title: "12. Modification des Conditions" },
+    { id: "droit", title: "13. Droit Applicable et Juridiction" },
+    { id: "contact", title: "14. Contact" }
+  ];
+
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  return (
+    <div id="terme-condition" className="min-h-screen bg-gray-50 py-8">
+      <div className="max-w-4xl mx-auto px-4">
+        {/* En-tête */}
+        <div className="text-center mb-8">
+          <div className="mb-4">
+            <h1 className="mb-2">Conditions Générales d'Utilisation</h1>
+            <div className="text-primary/80">My Subito</div>
+          </div>
+          <Badge fontVariant="secondary" className="mb-2">
+            Version 1.0 - Mise à jour : 19 août 2025
+          </Badge>
+          <p className="text-muted-foreground max-w-2xl mx-auto">
+            Les présentes Conditions Générales d'Utilisation régissent l'utilisation de la plateforme de réservation My Subito pour les services de transport.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          {/* Table des matières */}
+          <Card className="lg:col-span-1 h-fit sticky top-6">
+            <CardContent className="p-6">
+              <h3 className="mb-4">Table des matières</h3>
+              <nav className="space-y-2">
+                {sections.map((section) => (
+                  <button
+                    key={section.id}
+                    onClick={() => scrollToSection(section.id)}
+                    className="block w-full text-left text-sm text-muted-foreground hover:text-primary transition-colors py-1"
+                  >
+                    {section.title}
+                  </button>
+                ))}
+              </nav>
+            </CardContent>
+          </Card>
+
+          {/* Contenu principal */}
+          <div className="lg:col-span-3 space-y-8">
+            {/* Introduction */}
+            <Card>
+              <CardContent className="p-8" id="introduction">
+                <h2 className="mb-4">1. Introduction</h2>
+                <div className="space-y-4 text-muted-foreground">
+                  <p>
+                    Bienvenue sur la plateforme de réservation My Subito. Les présentes Conditions Générales d'Utilisation (ci-après "CGU") régissent votre accès et votre utilisation de nos services de transport et de réservation.
+                  </p>
+                  <p>
+                    My Subito est une société française spécialisée dans les services de transport de personnes, proposant une plateforme permettant aux utilisateurs de réserver facilement nos services de navette aéroport, transferts inter-villes et location de véhicules avec chauffeur.
+                  </p>
+                  <p>
+                    En accédant à notre site web et en utilisant nos services, vous acceptez d'être lié par ces conditions. Si vous n'acceptez pas ces conditions, veuillez ne pas utiliser notre plateforme.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Définitions */}
+            <Card>
+              <CardContent className="p-8" id="definitions">
+                <h2 className="mb-4">2. Définitions</h2>
+                <div className="space-y-4 text-muted-foreground">
+                  <div>
+                    <p><strong>"Plateforme"</strong> : désigne le site web et l'application mobile My Subito.</p>
+                  </div>
+                  <div>
+                    <p><strong>"Utilisateur" ou "Client"</strong> : toute personne physique ou morale utilisant la Plateforme pour réserver nos services.</p>
+                  </div>
+                  <div>
+                    <p><strong>"My Subito"</strong> : la société prestataire de services de transport.</p>
+                  </div>
+                  <div>
+                    <p><strong>"Réservation"</strong> : commande confirmée d'un service de transport via la Plateforme.</p>
+                  </div>
+                  <div>
+                    <p><strong>"Services"</strong> : les prestations de transport proposées par My Subito (navette aéroport, transferts inter-villes, réservation de véhicules).</p>
+                  </div>
+                  <div>
+                    <p><strong>"Chauffeur"</strong> : conducteur professionnel employé ou mandaté par My Subito.</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Acceptation des conditions */}
+            <Card>
+              <CardContent className="p-8" id="acceptance">
+                <h2 className="mb-4">3. Acceptation des Conditions</h2>
+                <div className="space-y-4 text-muted-foreground">
+                  <p>
+                    L'utilisation de notre Plateforme implique l'acceptation pleine et entière des présentes CGU. Ces conditions s'appliquent à tous les visiteurs, utilisateurs et autres personnes qui accèdent ou utilisent nos services.
+                  </p>
+                  <p>
+                    Vous devez avoir au moins 18 ans pour utiliser nos services. En utilisant la Plateforme, vous déclarez et garantissez que vous avez au moins 18 ans et que vous avez la capacité juridique de contracter.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Description des services */}
+            <Card>
+              <CardContent className="p-8" id="services">
+                <h2 className="mb-4">4. Description des Services</h2>
+                <div className="space-y-4 text-muted-foreground">
+                  <p>
+                    My Subito propose trois types de services de transport via sa plateforme de réservation :
+                  </p>
+                  <div className="space-y-4">
+                    <div className="bg-muted/30 p-4 rounded-lg">
+                      <h4 className="mb-2">🚐 Navette Aéroport</h4>
+                      <p>Service de transport collectif ou privé entre votre domicile/hôtel et les aéroports. Horaires flexibles et véhicules adaptés aux bagages.</p>
+                    </div>
+                    <div className="bg-muted/30 p-4 rounded-lg">
+                      <h4 className="mb-2">🚗 Transfert Inter-ville</h4>
+                      <p>Transport de personnes entre différentes villes avec chauffeur professionnel. Trajets longue distance dans le confort et la sécurité.</p>
+                    </div>
+                    <div className="bg-muted/30 p-4 rounded-lg">
+                      <h4 className="mb-2">🚙 Réservation de Véhicule</h4>
+                      <p>Mise à disposition de véhicules avec chauffeur pour vos déplacements professionnels ou personnels selon vos besoins.</p>
+                    </div>
+                  </div>
+                  <p>
+                    Tous nos services sont assurés par des chauffeurs professionnels qualifiés et nos véhicules respectent les normes de sécurité en vigueur.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Réservations */}
+            <Card>
+              <CardContent className="p-8" id="reservations">
+                <h2 className="mb-4">5. Réservations</h2>
+                <div className="space-y-4 text-muted-foreground">
+                  <p>
+                    <strong>5.1 Processus de réservation :</strong> Les réservations s'effectuent en ligne via notre Plateforme. L'Utilisateur sélectionne le service souhaité, indique les lieux de prise en charge et de destination, choisit la date et l'heure, puis procède au paiement.
+                  </p>
+                  <p>
+                    <strong>5.2 Confirmation :</strong> Une confirmation de réservation sera envoyée par SMS et email à l'Utilisateur dans les plus brefs délais. Cette confirmation contient tous les détails du trajet et les coordonnées du chauffeur.
+                  </p>
+                  <p>
+                    <strong>5.3 Délais de réservation :</strong> Les réservations doivent être effectuées au minimum 2 heures avant l'heure de prise en charge souhaitée pour les services standard, et 24 heures pour les trajets longue distance.
+                  </p>
+                  <p>
+                    <strong>5.4 Informations requises :</strong> L'Utilisateur doit fournir des informations exactes concernant les lieux de prise en charge et de destination, ses coordonnées, et le nombre de passagers.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Paiements */}
+            <Card>
+              <CardContent className="p-8" id="paiements">
+                <h2 className="mb-4">6. Paiements</h2>
+                <div className="space-y-4 text-muted-foreground">
+                  <p>
+                    <strong>6.1 Prix :</strong> Les prix affichés incluent la TVA au taux en vigueur. Les tarifs peuvent varier selon la distance, l'heure de la journée, et la demande.
+                  </p>
+                  <p>
+                    <strong>6.2 Modes de paiement :</strong> Nous acceptons les paiements par carte bancaire (Visa, Mastercard), PayPal, et virement bancaire pour les comptes professionnels.
+                  </p>
+                  <p>
+                    <strong>6.3 Facturation :</strong> Le paiement est débité au moment de la confirmation de réservation. Une facture est envoyée par email dans les 24 heures suivant la prestation.
+                  </p>
+                  <p>
+                    <strong>6.4 Suppléments :</strong> Des suppléments peuvent s'appliquer pour les bagages volumineux, les animaux de compagnie, ou les arrêts multiples non prévus initialement.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Annulations */}
+            <Card>
+              <CardContent className="p-8" id="annulations">
+                <h2 className="mb-4">7. Annulations et Remboursements</h2>
+                <div className="space-y-4 text-muted-foreground">
+                  <p>
+                    <strong>7.1 Annulation gratuite :</strong> L'Utilisateur peut annuler sa réservation gratuitement jusqu'à 24 heures avant l'heure de prise en charge prévue.
+                  </p>
+                  <p>
+                    <strong>7.2 Annulation tardive :</strong> Les annulations effectuées moins de 24 heures avant le départ entraînent une retenue de 50% du montant total. Les annulations moins de 2 heures avant ne donnent droit à aucun remboursement.
+                  </p>
+                  <p>
+                    <strong>7.3 Remboursements :</strong> Les remboursements sont effectués sur le même moyen de paiement utilisé lors de la réservation sous 5 à 10 jours ouvrables.
+                  </p>
+                  <p>
+                    <strong>7.4 Annulation par My Subito :</strong> En cas d'annulation de notre fait (conditions météorologiques, panne véhicule), un remboursement intégral ou un report gratuit vous sera proposé.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Obligations de l'utilisateur */}
+            <Card>
+              <CardContent className="p-8" id="utilisateur">
+                <h2 className="mb-4">8. Obligations de l'Utilisateur</h2>
+                <div className="space-y-4 text-muted-foreground">
+                  <p>L'Utilisateur s'engage à :</p>
+                  <ul className="list-disc ml-6 space-y-2">
+                    <li>Se présenter à l'heure et au lieu de rendez-vous convenu</li>
+                    <li>Respecter les véhicules et avoir un comportement courtois envers les chauffeurs</li>
+                    <li>Informer de tout bagage volumineux ou demande spéciale lors de la réservation</li>
+                    <li>Respecter la capacité maximale du véhicule réservé</li>
+                    <li>Ne pas consommer d'alcool ou de substances illicites dans les véhicules</li>
+                    <li>Ne pas fumer dans les véhicules</li>
+                    <li>Signaler tout retard ou modification dans les plus brefs délais</li>
+                  </ul>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Responsabilités */}
+            <Card>
+              <CardContent className="p-8" id="responsabilites">
+                <h2 className="mb-4">9. Responsabilités et Limitations</h2>
+                <div className="space-y-4 text-muted-foreground">
+                  <p>
+                    <strong>9.1 Assurance :</strong> Tous nos véhicules sont couverts par une assurance responsabilité civile professionnelle et nos chauffeurs possèdent les licences requises.
+                  </p>
+                  <p>
+                    <strong>9.2 Retards :</strong> My Subito s'efforce de respecter les horaires mais ne peut être tenu responsable des retards dus à la circulation, aux conditions météorologiques, ou à des circonstances exceptionnelles.
+                  </p>
+                  <p>
+                    <strong>9.3 Objets perdus :</strong> My Subito n'est pas responsable des objets oubliés dans les véhicules. Nous nous efforçons de retrouver et restituer les objets mais sans garantie.
+                  </p>
+                  <p>
+                    <strong>9.4 Limitation de responsabilité :</strong> Notre responsabilité est limitée au montant de la prestation facturée, sauf en cas de faute lourde ou intentionnelle de notre part.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Protection des données */}
+            <Card>
+              <CardContent className="p-8" id="donnees">
+                <h2 className="mb-4">10. Protection des Données Personnelles</h2>
+                <div className="space-y-4 text-muted-foreground">
+                  <p>
+                    <strong>10.1 Collecte :</strong> Nous collectons uniquement les données nécessaires à la réalisation de nos services : nom, prénom, téléphone, email, adresses de prise en charge et destination.
+                  </p>
+                  <p>
+                    <strong>10.2 Utilisation :</strong> Vos données sont utilisées pour traiter vos réservations, vous contacter en cas de besoin, et améliorer nos services.
+                  </p>
+                  <p>
+                    <strong>10.3 Partage :</strong> Vos données peuvent être partagées avec nos chauffeurs uniquement dans le cadre de la prestation de service.
+                  </p>
+                  <p>
+                    <strong>10.4 Droits RGPD :</strong> Vous disposez des droits d'accès, de rectification, d'effacement, de portabilité et d'opposition sur vos données personnelles. Contactez-nous pour exercer ces droits.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Propriété intellectuelle */}
+            <Card>
+              <CardContent className="p-8" id="propriete">
+                <h2 className="mb-4">11. Propriété Intellectuelle</h2>
+                <div className="space-y-4 text-muted-foreground">
+                  <p>
+                    Tous les éléments de la Plateforme My Subito (logo, design, textes, images, algorithmes) sont protégés par les droits de propriété intellectuelle. Toute reproduction ou utilisation non autorisée est strictement interdite.
+                  </p>
+                  <p>
+                    La marque "My Subito" et tous les éléments associés sont la propriété exclusive de notre société.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Modification des conditions */}
+            <Card>
+              <CardContent className="p-8" id="modification">
+                <h2 className="mb-4">12. Modification des Conditions</h2>
+                <div className="space-y-4 text-muted-foreground">
+                  <p>
+                    My Subito se réserve le droit de modifier les présentes CGU à tout moment. Les modifications prendront effet dès leur publication sur la Plateforme.
+                  </p>
+                  <p>
+                    Les utilisateurs seront informés des modifications importantes par email. Il est recommandé de consulter régulièrement cette page pour prendre connaissance des éventuelles mises à jour.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Droit applicable */}
+            <Card>
+              <CardContent className="p-8" id="droit">
+                <h2 className="mb-4">13. Droit Applicable et Juridiction</h2>
+                <div className="space-y-4 text-muted-foreground">
+                  <p>
+                    Les présentes CGU sont régies par le droit français. Tout litige relatif à l'interprétation ou à l'exécution des présentes sera soumis aux tribunaux français compétents.
+                  </p>
+                  <p>
+                    Conformément aux dispositions du Code de la consommation, le consommateur dispose d'un délai de trois ans pour agir en cas de litige.
+                  </p>
+                  <p>
+                    En cas de litige, une solution amiable sera recherchée avant tout recours contentieux.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Contact */}
+            <Card>
+              <CardContent className="p-8" id="contact">
+                <h2 className="mb-4">14. Contact</h2>
+                <div className="space-y-4 text-muted-foreground">
+                  <p>
+                    Pour toute question concernant ces Conditions Générales d'Utilisation ou nos services, vous pouvez nous contacter :
+                  </p>
+                  <div className="bg-muted/50 p-4 rounded-lg">
+                    <p><strong>My Subito</strong></p>
+                    <p>Service Client</p>
+                    <p>Email : contact@mysubito.fr</p>
+                    <p>Téléphone : 01 XX XX XX XX</p>
+                    <p>Horaires : Du lundi au vendredi de 8h à 19h</p>
+                    <p>Urgence 24h/7j : 06 XX XX XX XX</p>
+                    <p>Adresse : [Adresse du siège social]</p>
+                    <p>SIRET : [Numéro SIRET]</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        <Separator className="my-8" />
+
+        {/* Pied de page */}
+        <div className="text-center text-sm text-muted-foreground">
+          <p>© 2025 My Subito. Tous droits réservés.</p>
+          <p className="mt-2">
+            Dernière mise à jour : 19 août 2025
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -44,11 +44,15 @@ export default function Footer() {
             </button>
           </form>
           <p className="text-sm text-gray-400 max-w-md">
-            Vous pouvez vous désinscrire à tout moment. Consultez notre{' '}
-            <a href="#" className="text-pink-400 underline">
+            Vous pouvez vous désinscrire à tout moment. Consultez notre{" "}
+            <a 
+              href="/terme-condition" 
+              className="text-pink-400 underline hover:text-pink-500"
+            >
               politique de confidentialité
             </a>.
           </p>
+
         </div>
         {/* Bloc droit : Destinations tendance */}
         <div className="flex flex-col items-center text-center">
