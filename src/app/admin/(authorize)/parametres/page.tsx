@@ -9,15 +9,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { User, Shield, Map, Car, Plane, Route, Loader2 } from "lucide-react";
+import { User, Shield, Map, Car, Loader2 } from "lucide-react";
 
 // Composants pour chaque onglet
 import ProfilTab from "./components/ProfilTab";
 import SecuriteTab from "./components/SecuriteTab";
 import CartographieTab from "./components/CartographieTab";
 import VehiculeTab from "./components/VehiculeTab";
-import TrajetAeroportTab from "./components/TrajetAeroportTab";
-import TrajetInterVilleTab from "./components/TrajetInterVilleTab";
 
 import { useAuth } from "@/hooks/useAuth";
 
@@ -67,20 +65,6 @@ export default function ParametresPage() {
           <TabsTrigger value="vehicule" className="flex items-center gap-2">
             <Car className="w-4 h-4" />
             <span className="hidden sm:inline">Véhicule</span>
-          </TabsTrigger>
-          <TabsTrigger
-            value="trajet-aeroport"
-            className="flex items-center gap-2"
-          >
-            <Plane className="w-4 h-4" />
-            <span className="hidden sm:inline">Trajet Aéroport</span>
-          </TabsTrigger>
-          <TabsTrigger
-            value="trajet-inter-ville"
-            className="flex items-center gap-2"
-          >
-            <Route className="w-4 h-4" />
-            <span className="hidden sm:inline">Trajet Inter-ville</span>
           </TabsTrigger>
         </TabsList>
 
@@ -149,40 +133,6 @@ export default function ParametresPage() {
               </CardHeader>
               <CardContent>
                 <VehiculeTab />
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="trajet-aeroport">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Plane className="w-5 h-5" />
-                  Trajets Aéroport
-                </CardTitle>
-                <CardDescription>
-                  Configurez les trajets et tarifs pour les transferts aéroport
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <TrajetAeroportTab />
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="trajet-inter-ville">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Route className="w-5 h-5" />
-                  Trajets Inter-ville
-                </CardTitle>
-                <CardDescription>
-                  Gérez les trajets et tarifs pour les transferts inter-villes
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <TrajetInterVilleTab />
               </CardContent>
             </Card>
           </TabsContent>

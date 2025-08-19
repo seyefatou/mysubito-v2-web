@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle, Edit, X } from "lucide-react";
 import type { Ville } from "@/lib/catographieService";
+import Image from "next/image";
 
 interface VilleItemProps {
   ville: Ville;
@@ -43,7 +44,7 @@ export function VilleItem({
                 key={index}
                 className="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center overflow-hidden relative group"
               >
-                <img
+                <Image
                   src={img}
                   alt={`Image ${index + 1}`}
                   className="w-full h-full object-cover"
@@ -52,6 +53,8 @@ export function VilleItem({
                     target.style.display = "none";
                     target.nextElementSibling?.classList.remove("hidden");
                   }}
+                  width={100}
+                  height={100}
                 />
                 <span className="text-xs text-gray-500 hidden">IMG</span>
                 <button

@@ -4,6 +4,7 @@ import React from "react";
 import Header from "./Header";
 import BookingForm from "./BookingForm";
 import TestimonialsAndDownload from "./TestimonialsAndDownload";
+import Image from "next/image";
 
 export default function HeroSection() {
   return (
@@ -18,10 +19,6 @@ export default function HeroSection() {
       {/* <div className="absolute inset-0 z-0 bg-gradient-to-b from-white/60 via-white/60 to-white/90" /> */}
       <div className="absolute inset-0 z-0 bg-gradient-to-b from-transparent to-white/95 backdrop-blur-sm" />
 
-      
-
-
-
       {/* Contenu principal */}
       <div className="relative z-10">
         <Header />
@@ -30,10 +27,14 @@ export default function HeroSection() {
           {/* Titre + Avion */}
           <h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-5xl font-bold leading-tight flex flex-wrap items-center gap-2 relative">
             <span className="text-black">Découvrez votre</span>
-            <img
+            <Image
               src="/assets/images/avion.png"
               alt="avion"
               className="inline-block w-16 sm:w-20 md:w-28 lg:w-36"
+              width={100}
+              height={100}
+              priority
+              unoptimized
             />
           </h2>
 
@@ -44,21 +45,37 @@ export default function HeroSection() {
 
           {/* Texte d’intro */}
           <p className="mt-6 text-base sm:text-lg text-gray-700 max-w-3xl leading-relaxed">
-            Voyagez l’esprit tranquille vers la ville de votre choix. Nous mettons à
-            votre disposition un service de transfert haut de gamme, alliant confort,
-            sécurité et ponctualité. Que ce soit pour un trajet court ou longue
-            distance, laissez-vous conduire vers votre destination en toute sérénité.
+            Voyagez l’esprit tranquille vers la ville de votre choix. Nous
+            mettons à votre disposition un service de transfert haut de gamme,
+            alliant confort, sécurité et ponctualité. Que ce soit pour un trajet
+            court ou longue distance, laissez-vous conduire vers votre
+            destination en toute sérénité.
           </p>
 
           {/* SVG décoratifs (masqués sur sm) */}
           <div className="hidden md:block absolute right-10 top-1/3 z-10 space-y-2">
-            <svg width="20" height="20" viewBox="0 0 100 100" className="rotate-45 opacity-60">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 100 100"
+              className="rotate-45 opacity-60"
+            >
               <polygon points="0,0 100,50 0,100" fill="#000000" />
             </svg>
-            <svg width="18" height="18" viewBox="0 0 100 100" className="-rotate-12 opacity-50">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 100 100"
+              className="-rotate-12 opacity-50"
+            >
               <polygon points="0,0 100,50 0,100" fill="#f4f2f2ff" />
             </svg>
-            <svg width="16" height="16" viewBox="0 0 100 100" className="rotate-12 opacity-40">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 100 100"
+              className="rotate-12 opacity-40"
+            >
               <polygon points="0,0 100,50 0,100" fill="#000000" />
             </svg>
           </div>
