@@ -15,6 +15,7 @@ import {
   Building2,
   Users,
   ShieldUser,
+  Map,
 } from "lucide-react";
 
 import {
@@ -86,6 +87,11 @@ const menuSettingsItems = [
     title: "Paramètres",
     url: "/admin/parametres",
     icon: Settings,
+  },
+  {
+    title: "Trajets",
+    url: "/admin/trajets",
+    icon: Map,
   },
   {
     title: "Logs d'audit",

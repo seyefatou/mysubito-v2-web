@@ -301,7 +301,7 @@ class ApiService {
       {
         method: "PUT",
         headers: this.getAuthHeaders(),
-        // body: JSON.stringify(resetData),
+        body: JSON.stringify(resetData),
       }
     );
 
