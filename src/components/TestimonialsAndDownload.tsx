@@ -28,6 +28,8 @@ export default function TestimonialsAndDownload() {
                   src="/assets/logo/logo_subito.png"
                   alt="Logo"
                   className="w-30 h-15"
+                  width={100}
+                  height={100}
                 />
                 <div className="flex flex-col border-l-2 pl-2 border-[#f24c74] ">
                   <p className="italic text-gray-700">
@@ -48,6 +50,8 @@ export default function TestimonialsAndDownload() {
                   src="/assets/logo/logo_subito.png"
                   alt="Logo"
                   className="w-30 h-15 "
+                  width={100}
+                  height={100}
                 />
                 <div className="flex flex-col border-l-2 pl-4 border-[#f24c74] ">
                   <p className="italic text-gray-700">
