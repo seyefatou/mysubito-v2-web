@@ -37,10 +37,11 @@ type CompanyFormValues = z.infer<typeof companySchema>;
 
 interface Props {
     editingCompany?: Company | null;
+    setEditingCompany?: (company: Company | null) => void;
     onSuccess?: () => Promise<void>;
 }
 
-export default function CompanyForm({ editingCompany, onSuccess }: Props) {
+export default function CompanyForm({ editingCompany, setEditingCompany, onSuccess }: Props) {
     const [loading, setLoading] = useState(false);
 
     const form = useForm<CompanyFormValues>({
@@ -103,10 +104,20 @@ export default function CompanyForm({ editingCompany, onSuccess }: Props) {
             if (onSuccess) await onSuccess();
         } catch (err) {
             console.error(err);
-            alert("Impossible de créer/modifier la compagnie");
         } finally {
             setLoading(false);
         }
+    };
+    const cancel = () => {
+        form.reset({
+            nomCompagny: "",
+            emailCompagny: "",
+            telephoneCompagny: "",
+            adresseCompagny: "",
+            logo: "",
+            statut: "ACTIVE",
+        });
+        if (setEditingCompany) setEditingCompany(null);
     };
 
     return (
@@ -212,7 +223,7 @@ export default function CompanyForm({ editingCompany, onSuccess }: Props) {
                                 type="button"
                                 variant="outline"
                                 className="flex-1"
-                                onClick={() => form.reset() /* réinitialise les valeurs */}
+                                onClick={cancel /* réinitialise les valeurs */}
                             >
                                 Annuler
                             </Button>
