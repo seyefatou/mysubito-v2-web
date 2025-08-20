@@ -54,7 +54,7 @@ const usersItems = [
   },
   {
     title: "Entreprises",
-    url: "/admin/entreprises",
+    url: "/admin/companies",
     icon: Building2,
   },
   {
