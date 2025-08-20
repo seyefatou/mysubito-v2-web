@@ -5,8 +5,12 @@ import Header from "./Header";
 import BookingForm from "./BookingForm";
 import TestimonialsAndDownload from "./TestimonialsAndDownload";
 import InterVillesForme from "./inter-villes-form";
+import InterCitySearchComponent from "./inter-villes-form";
 
-export default function HeroSection() {
+interface HeroSectionProps {
+  onSearch: (searchData: any) => void;
+}
+export default function HeroSection({ onSearch }: HeroSectionProps) {
   return (
     <section
       className="relative min-h-screen bg-no-repeat bg-right-top bg-cover mt-auto"
@@ -67,7 +71,10 @@ export default function HeroSection() {
 
         {/* Formulaire en bas */}
         <div className="px-2 sm:px-4 md:px-6 lg:px-8 mt-10">
-          <InterVillesForme />
+          {/* Intégrer le formulaire de recherche */}
+      <div className="flex justify-center">
+        <InterCitySearchComponent onSearch={onSearch} />
+      </div>
         </div>
         <div>
           <TestimonialsAndDownload />

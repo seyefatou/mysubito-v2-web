@@ -387,7 +387,7 @@ function ClientDashboard() {
                 <div className="flex items-center space-x-4">
                   <Avatar className="h-20 w-20">
                     <AvatarImage src="/placeholder-avatar.jpg" />
-                    <AvatarFallback>JM</AvatarFallback>
+                    <AvatarFallback>FS</AvatarFallback>
                   </Avatar>
                   <div>
                     <h3 className="text-lg font-semibold">Fatou Seye</h3>
@@ -523,7 +523,7 @@ function ClientDashboard() {
             <div className="flex items-center space-x-3 p-2">
               <Avatar>
                 <AvatarImage src="/placeholder-avatar.jpg" />
-                <AvatarFallback>JM</AvatarFallback>
+                <AvatarFallback>FS</AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">Fatou Seye</p>

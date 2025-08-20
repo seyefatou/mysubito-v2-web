@@ -1,16 +1,34 @@
+"use client";
 import { useState, useEffect, useRef } from "react";
 import {
   MapPin,
   Calendar,
-  Users,
+  Car,
   ChevronDown,
   Search,
   Minus,
   Plus,
+  RotateCcw,
 } from "lucide-react";
 
 // Type pour identifier les dropdowns
 type DropdownType = string | null;
+
+// Interface pour les données de recherche
+interface SearchData {
+  tripType: "one_way" | "round_trip";
+  departure: string;
+  arrival: string;
+  departureDate: Date | null;
+  returnDate: Date | null;
+  vehicle: string | null;
+  tripDirection: "inter_city";
+  fromAirport: boolean;
+}
+
+interface InterCitySearchProps {
+  onSearch: (searchData: SearchData) => void;
+}
 
 // Icône personnalisée pour la voiture
 const CarIcon = ({ size = 16 }: { size?: number }) => (
@@ -18,6 +36,30 @@ const CarIcon = ({ size = 16 }: { size?: number }) => (
     <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z" />
   </svg>
 );
+
+// ------------------- CityDisplay (lecture seule) -------------------
+function CityDisplay({ 
+  label, 
+  city,
+  required = false
+}: { 
+  label: string;
+  city: string;
+  required?: boolean;
+}) {
+  return (
+    <div className="relative w-full">
+      <label className="block text-sm font-medium text-gray-700 mb-1">
+        {label} {required && <span className="text-red-500">*</span>}
+        <span className="text-xs text-gray-500 ml-1">(automatique)</span>
+      </label>
+      <div className="relative w-full border border-gray-200 rounded-lg pl-9 pr-3 py-2.5 text-sm bg-gray-50 text-gray-900">
+        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+        <span className="block truncate">{city || "Sélectionnez d'abord l'aller"}</span>
+      </div>
+    </div>
+  );
+}
 
 // ------------------- CitySelect -------------------
 const cities = [
@@ -44,15 +86,29 @@ function CitySelect({
   dropdownId,
   activeDropdown,
   setActiveDropdown,
+  required = false,
+  selectedCity,
+  onCityChange,
+  excludeCity,
 }: { 
   label: string;
   dropdownId: string;
   activeDropdown: DropdownType;
   setActiveDropdown: (id: DropdownType) => void;
+  required?: boolean;
+  selectedCity?: string;
+  onCityChange?: (city: string) => void;
+  excludeCity?: string;
 }) {
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState(selectedCity || "");
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Synchroniser l'état interne avec la prop selectedCity
+  useEffect(() => {
+    setSelected(selectedCity || "");
+    setQuery(""); // Réinitialiser aussi la recherche
+  }, [selectedCity]);
 
   const isOpen = activeDropdown === dropdownId;
 
@@ -83,11 +139,14 @@ function CitySelect({
   return (
     <div className="relative w-full" ref={dropdownRef}>
       <label className="block text-sm font-medium text-gray-700 mb-1">
-        {label} <span className="text-xs text-gray-500">(Ville)</span>
+        {label} {required && <span className="text-red-500">*</span>}
+        <span className="text-xs text-gray-500 ml-1">(Ville)</span>
       </label>
       <div
         onClick={handleToggle}
-        className="relative cursor-pointer w-full border border-gray-200 rounded-lg pl-9 pr-8 py-2.5 text-sm text-gray-900 bg-white hover:border-gray-300"
+        className={`relative cursor-pointer w-full border rounded-lg pl-9 pr-8 py-2.5 text-sm bg-white hover:border-gray-300 ${
+          required && !selected ? 'border-red-300 bg-red-50' : 'border-gray-200 text-gray-900'
+        }`}
       >
         <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
         <span className="block truncate">{selected || "Sélectionner une ville"}</span>
@@ -114,18 +173,29 @@ function CitySelect({
 
           {/* Résultats */}
           <ul className="max-h-48 overflow-y-auto">
-            {filtered.map((city) => (
-              <li
-                key={city}
-                onClick={() => {
-                  setSelected(city);
-                  setActiveDropdown(null);
-                }}
-                className="px-4 py-2 hover:bg-gray-100 cursor-pointer text-sm"
-              >
-                {city}
-              </li>
-            ))}
+            {filtered.map((city) => {
+              const isExcluded = excludeCity === city;
+              return (
+                <li
+                  key={city}
+                  onClick={() => {
+                    if (!isExcluded) {
+                      setSelected(city);
+                      onCityChange?.(city);
+                      setActiveDropdown(null);
+                    }
+                  }}
+                  className={`px-4 py-2 text-sm ${
+                    isExcluded 
+                      ? 'text-gray-400 cursor-not-allowed bg-gray-50' 
+                      : 'hover:bg-gray-100 cursor-pointer'
+                  }`}
+                >
+                  {city}
+                  {isExcluded && <span className="ml-2 text-xs">(Déjà sélectionnée)</span>}
+                </li>
+              );
+            })}
             {filtered.length === 0 && (
               <li className="px-4 py-2 text-sm text-gray-400">
                 Aucune ville trouvée
@@ -143,17 +213,52 @@ function DateTimePicker({
   label,
   dropdownId,
   activeDropdown,
-  setActiveDropdown 
+  setActiveDropdown,
+  required = false,
+  selectedDateTime,
+  onDateTimeChange
 }: { 
   label: string;
   dropdownId: string;
   activeDropdown: DropdownType;
   setActiveDropdown: (id: DropdownType) => void;
+  required?: boolean;
+  selectedDateTime?: Date | null;
+  onDateTimeChange?: (date: Date | null) => void;
 }) {
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [selectedDate, setSelectedDate] = useState<Date | null>(selectedDateTime || null);
   const [currentMonth, setCurrentMonth] = useState(new Date());
-  const [selectedHour, setSelectedHour] = useState("12");
-  const [selectedMinute, setSelectedMinute] = useState("00");
+  
+  // Initialiser l'heure par défaut à 4h après maintenant
+  const getDefaultHour = () => {
+    const now = new Date();
+    const minTime = new Date(now.getTime() + 4 * 60 * 60 * 1000);
+    return minTime.getHours().toString().padStart(2, '0');
+  };
+  
+  const getDefaultMinute = () => {
+    const now = new Date();
+    const minTime = new Date(now.getTime() + 4 * 60 * 60 * 1000);
+    const minutes = minTime.getMinutes();
+    // Arrondir aux quarts d'heure supérieurs
+    if (minutes <= 15) return '15';
+    if (minutes <= 30) return '30';
+    if (minutes <= 45) return '45';
+    return '00';
+  };
+  
+  const [selectedHour, setSelectedHour] = useState(getDefaultHour());
+  const [selectedMinute, setSelectedMinute] = useState(getDefaultMinute());
+  
+  // Synchroniser l'état interne avec la prop selectedDateTime
+  useEffect(() => {
+    setSelectedDate(selectedDateTime || null);
+    // Réinitialiser l'heure si pas de date sélectionnée
+    if (!selectedDateTime) {
+      setSelectedHour(getDefaultHour());
+      setSelectedMinute(getDefaultMinute());
+    }
+  }, [selectedDateTime]);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const isOpen = activeDropdown === dropdownId;
@@ -209,7 +314,44 @@ function DateTimePicker({
 
   const handleDateSelect = (day: number) => {
     const newDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
+    // Ajustement de l'heure avec correction du décalage
+    newDate.setHours(parseInt(selectedHour), parseInt(selectedMinute));
     setSelectedDate(newDate);
+    onDateTimeChange?.(newDate);
+  };
+  
+  const isPastDate = (day: number) => {
+    const today = new Date();
+    const dayDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
+    today.setHours(0, 0, 0, 0);
+    dayDate.setHours(0, 0, 0, 0);
+    return dayDate < today;
+  };
+  
+  const isTimeValid = (hour: string, minute: string, selectedDay?: number) => {
+    if (!selectedDay) return true;
+    
+    const now = new Date();
+    const selectedDateTime = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), selectedDay, parseInt(hour), parseInt(minute));
+    const minTime = new Date(now.getTime() + 4 * 60 * 60 * 1000); // 4h après maintenant
+    
+    return selectedDateTime >= minTime;
+  };
+  
+  const getMinimumHour = () => {
+    if (!selectedDate) return 0;
+    
+    const now = new Date();
+    const isToday = selectedDate.getDate() === now.getDate() && 
+                   selectedDate.getMonth() === now.getMonth() && 
+                   selectedDate.getFullYear() === now.getFullYear();
+    
+    if (isToday) {
+      const minTime = new Date(now.getTime() + 4 * 60 * 60 * 1000);
+      return minTime.getHours();
+    }
+    
+    return 0;
   };
 
   const handleMonthChange = (direction: 'prev' | 'next') => {
@@ -230,7 +372,6 @@ function DateTimePicker({
     const year = selectedDate.getFullYear();
     
     return `${day} ${month} ${year} à ${selectedHour}:${selectedMinute}`;
-
   };
 
   const isToday = (day: number) => {
@@ -252,11 +393,13 @@ function DateTimePicker({
   return (
     <div className="relative w-full" ref={dropdownRef}>
       <label className="block text-sm font-medium text-gray-700 mb-1">
-        {label}
+        {label} {required && <span className="text-red-500">*</span>}
       </label>
       <div
         onClick={handleOpen}
-        className="relative cursor-pointer w-full border border-gray-200 rounded-lg pl-9 pr-3 py-2.5 text-sm text-gray-900 bg-white hover:border-gray-300"
+        className={`relative cursor-pointer w-full border rounded-lg pl-9 pr-3 py-2.5 text-sm bg-white hover:border-gray-300 ${
+          required && !selectedDate ? 'border-red-300 bg-red-50' : 'border-gray-200 text-gray-900'
+        }`}
       >
         <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
         <span className="block truncate">
@@ -302,57 +445,119 @@ function DateTimePicker({
 
             {/* Grille des jours */}
             <div className="grid grid-cols-7 gap-1 mb-4">
-              {days.map((day, index) => (
-                <button
-                  key={index}
-                  onClick={() => day && handleDateSelect(day)}
-                  disabled={!day}
-                  className={`
-                    h-8 w-8 rounded-full text-sm font-medium transition-colors
-                    ${!day ? 'invisible' : ''}
-                    ${isToday(day!) ? 'border-2 border-pink-300' : ''}
-                    ${isSelected(day!) 
-                      ? 'bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white' 
-                      : 'hover:bg-pink-100 text-gray-700'
-                    }
-                  `}
-                >
-                  {day}
-                </button>
-              ))}
+              {days.map((day, index) => {
+                const isDisabled = !day || isPastDate(day!);
+                return (
+                  <button
+                    key={index}
+                    onClick={() => day && !isDisabled && handleDateSelect(day)}
+                    disabled={isDisabled}
+                    className={`
+                      h-8 w-8 rounded-full text-sm font-medium transition-colors
+                      ${!day ? 'invisible' : ''}
+                      ${isDisabled ? 'opacity-30 cursor-not-allowed' : ''}
+                      ${isToday(day!) ? 'border-2 border-pink-300' : ''}
+                      ${isSelected(day!) 
+                        ? 'bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white' 
+                        : !isDisabled ? 'hover:bg-pink-100 text-gray-700' : 'text-gray-400'
+                      }
+                    `}
+                  >
+                    {day}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Sélection de l'heure */}
             <div className="border-t pt-4">
-              <p className="text-sm font-medium text-gray-700 mb-2">Heure de départ</p>
+              <p className="text-sm font-medium text-gray-700 mb-1">Heure de départ</p>
+              <p className="text-xs text-gray-500 mb-2">Réservation minimum 4h à l'avance</p>
               <div className="flex gap-2 items-center">
                 <select
                   value={selectedHour}
-                  onChange={(e) => setSelectedHour(e.target.value)}
+                  onChange={(e) => {
+                    setSelectedHour(e.target.value);
+                    if (selectedDate) {
+                      const newDate = new Date(selectedDate);
+                      newDate.setHours(parseInt(e.target.value), parseInt(selectedMinute));
+                      setSelectedDate(newDate);
+                      onDateTimeChange?.(newDate);
+                    }
+                  }}
                   className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm"
                 >
-                  {Array.from({ length: 24 }, (_, i) => (
-                    <option key={i} value={i.toString().padStart(2, '0')}>
-                      {i.toString().padStart(2, '0')}
-                    </option>
-                  ))}
+                  {Array.from({ length: 24 }, (_, i) => {
+                    const minimumHour = getMinimumHour();
+                    const isDisabled = !!selectedDate && i < minimumHour;
+
+                    return (
+                      <option 
+                        key={i} 
+                        value={i.toString().padStart(2, '0')}
+                        disabled={isDisabled}
+                        style={isDisabled ? { color: '#ccc' } : {}}
+                      >
+                        {i.toString().padStart(2, '0')}
+                        {isDisabled ? ' (Trop tôt)' : ''}
+                      </option>
+                    );
+                  })}
+
                 </select>
                 <span className="text-gray-700 font-medium">:</span>
                 <select
                   value={selectedMinute}
-                  onChange={(e) => setSelectedMinute(e.target.value)}
+                  onChange={(e) => {
+                    setSelectedMinute(e.target.value);
+                    if (selectedDate) {
+                      const newDate = new Date(selectedDate);
+                      newDate.setHours(parseInt(selectedHour), parseInt(e.target.value));
+                      setSelectedDate(newDate);
+                      onDateTimeChange?.(newDate);
+                    }
+                  }}
                   className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm"
                 >
-                  {['00', '15', '30', '45'].map(min => (
-                    <option key={min} value={min}>{min}</option>
-                  ))}
+                  {['00', '15', '30', '45'].map(min => {
+                    const isValidTime = isTimeValid(selectedHour, min, selectedDate?.getDate());
+                    return (
+                      <option 
+                        key={min} 
+                        value={min}
+                        disabled={!isValidTime}
+                        style={!isValidTime ? { color: '#ccc' } : {}}
+                      >
+                        {min}
+                        {!isValidTime ? ' (Trop tôt)' : ''}
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
             </div>
 
             {/* Bouton Appliquer */}
             <button
-              onClick={() => setActiveDropdown(null)}
+              onClick={() => {
+                if (selectedDate) {
+                  const finalDate = new Date(selectedDate);
+                  finalDate.setHours(parseInt(selectedHour), parseInt(selectedMinute));
+                  
+                  // Vérifier si l'heure est valide (4h minimum)
+                  const now = new Date();
+                  const minTime = new Date(now.getTime() + 4 * 60 * 60 * 1000);
+                  
+                  if (finalDate < minTime) {
+                    alert('La réservation doit être effectuée au minimum 4h à l\'avance');
+                    return;
+                  }
+                  
+                  setSelectedDate(finalDate);
+                  onDateTimeChange?.(finalDate);
+                }
+                setActiveDropdown(null);
+              }}
               className="mt-4 w-full bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white py-2 rounded-full font-medium hover:opacity-90 transition-opacity"
             >
               Appliquer
@@ -364,40 +569,51 @@ function DateTimePicker({
   );
 }
 
-// ------------------- PassengerSelect -------------------
-const categories = [
-  { key: "adulte", label: "Adulte", desc: "18 ans et plus" },
-  { key: "etudiant", label: "Etudiant(es)", desc: "18 ans et plus" },
-  { key: "ado", label: "Adolescent(es)", desc: "12-17 ans" },
-  { key: "enfant", label: "Enfant(s)", desc: "2-11 ans" },
-  { key: "bebe_siege", label: "Enfant(s) sur sièges", desc: "Moins de 2 ans" },
-  { key: "bebe_genoux", label: "Enfant(s) sur genoux", desc: "Moins de 2 ans" },
+// ------------------- VehicleSelect -------------------
+const vehicleTypes = [
+  { key: "berline", label: "Berline" },
+  { key: "suv", label: "SUV"},
+  { key: "minibus", label: "Minibus"},
+  { key: "bus", label: "Bus"},
+  { key: "utilitaire", label: "Utilitaire" },
 ];
 
-const classes = ["Économique", "Économique premium", "Affaires", "Première"];
-
-function PassengerSelect({
+function VehicleSelect({
   dropdownId,
   activeDropdown,
-  setActiveDropdown
+  setActiveDropdown,
+  selectedVehicle,
+  onVehicleChange,
+  isReturnTrip = false,
+  departureVehicle = null,
+  isRoundTrip = false
 }: {
   dropdownId: string;
   activeDropdown: DropdownType;
   setActiveDropdown: (id: DropdownType) => void;
+  selectedVehicle?: string | null;
+  onVehicleChange?: (vehicle: string | null) => void;
+  isReturnTrip?: boolean;
+  departureVehicle?: string | null;
+  isRoundTrip?: boolean;
 }) {
-  const [counts, setCounts] = useState<Record<string, number>>({
-    adulte: 1,
-    etudiant: 0,
-    ado: 0,
-    enfant: 0,
-    bebe_siege: 0,
-    bebe_genoux: 0,
-  });
-  const [travelClass, setTravelClass] = useState("Économique");
+  const [vehicleType, setVehicleType] = useState<string | null>(selectedVehicle || null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const isOpen = activeDropdown === dropdownId;
-  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  
+  // Synchroniser l'état interne avec la prop selectedVehicle
+  useEffect(() => {
+    setVehicleType(selectedVehicle || null);
+  }, [selectedVehicle]);
+  
+  // Si c'est le retour et qu'un véhicule a été sélectionné pour l'aller, on force null pour les autres
+  useEffect(() => {
+    if (isReturnTrip && departureVehicle && vehicleType && vehicleType !== departureVehicle) {
+      setVehicleType(null);
+      onVehicleChange?.(null);
+    }
+  }, [isReturnTrip, departureVehicle, vehicleType, onVehicleChange]);
 
   // Fermer le dropdown si on clique à l'extérieur
   useEffect(() => {
@@ -411,11 +627,10 @@ function PassengerSelect({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isOpen, setActiveDropdown]);
 
-  const toggleCount = (key: string, delta: number) => {
-    setCounts((prev) => ({
-      ...prev,
-      [key]: Math.max(0, prev[key] + delta),
-    }));
+  const handleVehicleTypeChange = (type: string) => {
+    const newType = vehicleType === type ? null : type;
+    setVehicleType(newType);
+    onVehicleChange?.(newType);
   };
 
   const handleToggle = () => {
@@ -426,19 +641,22 @@ function PassengerSelect({
     }
   };
 
-  const summary = `${total} voyageur${total > 1 ? "s" : ""} - ${travelClass}`;
+  const summary = vehicleType ? vehicleTypes.find(v => v.key === vehicleType)?.label || vehicleType : "Sélectionner un véhicule";
 
 
   return (
     <div className="relative w-full" ref={dropdownRef}>
       <label className="block text-sm font-medium text-gray-700 mb-1">
-        Voyageurs
+        Véhicule <span className="text-red-500">*</span>
+        {isRoundTrip && <span className="text-xs text-gray-500 ml-1">(aller et retour)</span>}
       </label>
       <div
         onClick={handleToggle}
-        className="relative cursor-pointer w-full border border-gray-200 rounded-lg pl-9 pr-8 py-2.5 text-sm text-gray-900 bg-white hover:border-gray-300"
+        className={`relative cursor-pointer w-full border rounded-lg pl-9 pr-8 py-2.5 text-sm bg-white hover:border-gray-300 ${
+          !vehicleType ? 'border-red-300 bg-red-50' : 'border-gray-200 text-gray-900'
+        }`}
       >
-        <Users className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+        <Car className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
         <span className="block truncate">{summary}</span>
         <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
       </div>
@@ -446,56 +664,45 @@ function PassengerSelect({
       {isOpen && (
         <div className="absolute mt-2 w-full max-w-[320px] bg-white rounded-xl shadow-lg z-50 right-0 md:left-0">
           <div className="bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white px-4 py-2 rounded-t-xl font-semibold">
-            Voyageur(euses)
+            Types de véhicules
           </div>
 
           <div className="p-4 space-y-3">
-            {categories.map((c) => (
-              <div
-                key={c.key}
-                className="flex justify-between items-center border-b pb-2"
-              >
-                <div>
-                  <p className="text-sm font-medium">{c.label}</p>
-                  <p className="text-xs text-gray-500">{c.desc}</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => toggleCount(c.key, -1)}
-                    className="p-1 border rounded disabled:opacity-30"
-                    disabled={counts[c.key] === 0}
-                  >
-                    <Minus className="w-3 h-3" />
-                  </button>
-                  <span className="w-8 text-center">{counts[c.key]}</span>
-                  <button
-                    onClick={() => toggleCount(c.key, 1)}
-                    className="p-1 border rounded"
-                  >
-                    <Plus className="w-3 h-3" />
-                  </button>
-                </div>
-              </div>
-            ))}
+            {vehicleTypes.map((v) => {
+              const isDisabled = !!(isReturnTrip && departureVehicle && departureVehicle !== v.key);
 
-            <div>
-              <p className="text-sm font-medium mb-2">Classe</p>
-              <div className="flex flex-wrap gap-2">
-                {classes.map((cl) => (
+              
+              return (
+                <div
+                  key={v.key}
+                  className={`flex justify-between items-center border-b pb-2 ${
+                    isDisabled ? 'opacity-50' : ''
+                  }`}
+                >
+                  <div>
+                    <p className="text-sm font-medium">{v.label}</p>
+                    {isDisabled && (
+                      <p className="text-xs text-red-500">Déjà sélectionné pour l'aller</p>
+                    )}
+                  </div>
                   <button
-                    key={cl}
-                    onClick={() => setTravelClass(cl)}
-                    className={`px-3 py-1 rounded-full text-xs md:text-sm ${
-                      travelClass === cl
+                    onClick={() => !isDisabled && handleVehicleTypeChange(v.key)}
+                    disabled={isDisabled}
+                    className={`px-3 py-1 rounded-full text-xs ${
+                      vehicleType === v.key
                         ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white"
-                        : "bg-gray-100 text-gray-700"
+                        : isDisabled 
+                          ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                          : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                     }`}
                   >
-                    {cl}
+                    {vehicleType === v.key ? 'Sélectionné' : isDisabled ? 'Indisponible' : 'Sélectionner'}
                   </button>
-                ))}
-              </div>
-            </div>
+                </div>
+              );
+            })}
+
+
 
             <button
               onClick={() => setActiveDropdown(null)}
@@ -510,14 +717,82 @@ function PassengerSelect({
   );
 }
 
-// ------------------- Page principale Inter-villes -------------------
-export default function InterCitySearchComponent() {
+// ------------------- Composant de formulaire Inter-villes -------------------
+export default function InterCitySearchComponent({ onSearch }: InterCitySearchProps) {
   const [roundTrip, setRoundTrip] = useState<"one_way" | "round_trip">("one_way");
   const [activeDropdown, setActiveDropdown] = useState<DropdownType>(null);
+  
+  // États pour l'aller
+  const [departureCity, setDepartureCity] = useState<string>("");
+  const [arrivalCity, setArrivalCity] = useState<string>("");
+  const [departureDateTime, setDepartureDateTime] = useState<Date | null>(null);
+  const [departureVehicle, setDepartureVehicle] = useState<string | null>(null);
+  
+  // États pour le retour
+  const [returnDepartureCity, setReturnDepartureCity] = useState<string>("");
+  const [returnArrivalCity, setReturnArrivalCity] = useState<string>("");
+  const [returnDateTime, setReturnDateTime] = useState<Date | null>(null);
+  
+  // Validation des champs obligatoires
+  const [showErrors, setShowErrors] = useState(false);
+  
+  const isFormValid = () => {
+    // Vérifier que les villes de départ et d'arrivée sont différentes
+    const citiesDifferent = departureCity && arrivalCity && departureCity !== arrivalCity;
+    
+    // Vérifier que la date est au moins 4h dans le futur
+    const isDateTimeValid = () => {
+      if (!departureDateTime) return false;
+      const now = new Date();
+      const minTime = new Date(now.getTime() + 4 * 60 * 60 * 1000);
+      return departureDateTime >= minTime;
+    };
+    
+    const departureValid = citiesDifferent && departureDateTime && departureVehicle && isDateTimeValid();
+    
+    if (roundTrip === "one_way") {
+      return departureValid;
+    }
+    
+    // Pour l'aller-retour, vérifier seulement la date de retour (les villes sont automatiques)
+    const returnDateTimeValid = returnDateTime && returnDateTime ; // Retour après l'aller
+    
+  !!returnDateTime && !!departureDateTime && returnDateTime > departureDateTime;
 
-  // const handleSubmit = () => {
-  //   alert("Recherche de trajet inter-villes lancée !");
-  // };
+    return departureValid && returnDateTimeValid;
+  };
+  
+  // Effet pour réinitialiser les champs de retour quand on change de mode
+  useEffect(() => {
+    if (roundTrip === "one_way") {
+      setReturnDepartureCity("");
+      setReturnArrivalCity("");
+      setReturnDateTime(null);
+    }
+  }, [roundTrip]);
+  
+  // Effet pour mettre à jour automatiquement les villes du retour (logique inversée)
+  useEffect(() => {
+    if (roundTrip === "round_trip") {
+      // Ville de départ du retour = ville d'arrivée de l'aller
+      setReturnDepartureCity(arrivalCity);
+      // Ville d'arrivée du retour = ville de départ de l'aller  
+      setReturnArrivalCity(departureCity);
+    }
+  }, [departureCity, arrivalCity, roundTrip]);
+
+  // Fonction pour réinitialiser le formulaire
+  const resetForm = () => {
+    setDepartureCity("");
+    setArrivalCity("");
+    setDepartureDateTime(null);
+    setDepartureVehicle(null);
+    setReturnDepartureCity("");
+    setReturnArrivalCity("");
+    setReturnDateTime(null);
+    setShowErrors(false);
+  };
+
 
   return (
     <div className="w-full rounded-3xl max-w-6xl mt-10 px-4">
@@ -573,23 +848,37 @@ export default function InterCitySearchComponent() {
                 dropdownId="depart-aller"
                 activeDropdown={activeDropdown}
                 setActiveDropdown={setActiveDropdown}
+                required={true}
+                selectedCity={departureCity}
+                onCityChange={setDepartureCity}
+                excludeCity={arrivalCity}
               />
               <CitySelect 
                 label="Ville d'arrivée" 
                 dropdownId="arrivee-aller"
                 activeDropdown={activeDropdown}
                 setActiveDropdown={setActiveDropdown}
+                required={true}
+                selectedCity={arrivalCity}
+                onCityChange={setArrivalCity}
+                excludeCity={departureCity}
               />
               <DateTimePicker 
                 label="Date & Heure départ" 
                 dropdownId="date-aller"
                 activeDropdown={activeDropdown}
                 setActiveDropdown={setActiveDropdown}
+                required={true}
+                selectedDateTime={departureDateTime}
+                onDateTimeChange={setDepartureDateTime}
               />
-              <PassengerSelect 
-                dropdownId="passengers-aller"
+              <VehicleSelect 
+                dropdownId="vehicles-aller"
                 activeDropdown={activeDropdown}
                 setActiveDropdown={setActiveDropdown}
+                selectedVehicle={departureVehicle}
+                onVehicleChange={setDepartureVehicle}
+                isRoundTrip={roundTrip === "round_trip"}
               />
             </div>
           </div>
@@ -597,47 +886,90 @@ export default function InterCitySearchComponent() {
           {roundTrip === "round_trip" && (
             <>
               <div className="border-t pt-4 md:pt-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <CitySelect 
+                <h3 className="text-lg font-semibold text-gray-800 mb-2">Trajet de retour</h3>
+                <p className="text-sm text-gray-600 mb-4">
+                   Les villes sont automatiquement inversées par rapport à l'aller
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <CityDisplay 
                     label="Ville de départ" 
-                    dropdownId="depart-retour"
-                    activeDropdown={activeDropdown}
-                    setActiveDropdown={setActiveDropdown}
+                    city={returnDepartureCity}
+                    required={true}
                   />
-                  <CitySelect 
+                  <CityDisplay 
                     label="Ville d'arrivée" 
-                    dropdownId="arrivee-retour"
-                    activeDropdown={activeDropdown}
-                    setActiveDropdown={setActiveDropdown}
+                    city={returnArrivalCity}
+                    required={true}
                   />
                   <DateTimePicker 
                     label="Date & Heure retour" 
                     dropdownId="date-retour"
                     activeDropdown={activeDropdown}
                     setActiveDropdown={setActiveDropdown}
-                  />
-                  <PassengerSelect 
-                    dropdownId="passengers-retour"
-                    activeDropdown={activeDropdown}
-                    setActiveDropdown={setActiveDropdown}
+                    required={true}
+                    selectedDateTime={returnDateTime}
+                    onDateTimeChange={setReturnDateTime}
                   />
                 </div>
               </div>
             </>
           )}
 
-          {/* Bouton unique de recherche */}
-          <div className="mt-4 flex justify-center md:justify-end">
+          {/* Messages d'erreur */}
+          {showErrors && !isFormValid() && (
+            <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-sm text-red-600 font-medium">Veuillez remplir tous les champs obligatoires :</p>
+              <ul className="text-xs text-red-500 mt-2 space-y-1">
+                {!departureCity && <li>• Ville de départ (aller)</li>}
+                {!arrivalCity && <li>• Ville d'arrivée (aller)</li>}
+                {departureCity && arrivalCity && departureCity === arrivalCity && <li>• Les villes de départ et d'arrivée doivent être différentes</li>}
+                {!departureDateTime && <li>• Date et heure de départ (aller)</li>}
+                {departureDateTime && departureDateTime < new Date(Date.now() + 4 * 60 * 60 * 1000) && <li>• La réservation doit être faite au minimum 4h à l'avance</li>}
+                {!departureVehicle && <li>• Type de véhicule (aller et retour)</li>}
+                {roundTrip === "round_trip" && !returnDateTime && <li>• Date et heure de retour</li>}
+                {roundTrip === "round_trip" && returnDateTime && departureDateTime && returnDateTime <= departureDateTime && <li>• La date de retour doit être après la date d'aller</li>}
+              </ul>
+            </div>
+          )}
+          
+          {/* Boutons de recherche et réinitialiser */}
+          <div className="mt-4 flex gap-3 justify-center md:justify-end">
+            <button
+              onClick={resetForm}
+              className="bg-gray-200 text-gray-700 font-medium px-6 py-3 rounded-full hover:bg-gray-300 transition-colors text-base flex items-center gap-2"
+            >
+              <RotateCcw className="w-4 h-4" />
+              Réinitialiser
+            </button>
             <button
               onClick={() => {
-                // si tu as déjà une logique dans handleSubmit
-                // handleSubmit();
-
-                // scroll vers la section "vehicules"
-                const section = document.getElementById("vehicules");
-                section?.scrollIntoView({ behavior: "smooth" });
+                if (!isFormValid()) {
+                  setShowErrors(true);
+                  alert("Veuillez remplir tous les champs obligatoires");
+                  return;
+                }
+                
+                setShowErrors(false);
+                const searchDataObj: SearchData = {
+                  tripType: roundTrip,
+                  departure: departureCity,
+                  arrival: arrivalCity,
+                  departureDate: departureDateTime,
+                  returnDate: returnDateTime,
+                  vehicle: departureVehicle,
+                  tripDirection: "inter_city",
+                  fromAirport: false
+                };
+                
+                // Remonter les données de recherche au composant parent
+                onSearch(searchDataObj);
               }}
-              className="w-full md:w-auto bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white font-medium px-8 py-3 rounded-full hover:opacity-90 transition-opacity text-base"
+              className={`font-medium px-8 py-3 rounded-full transition-opacity text-base ${
+                isFormValid() 
+                  ? 'bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white hover:opacity-90' 
+                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+              }`}
+              disabled={!isFormValid()}
             >
               Rechercher
             </button>
