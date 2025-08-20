@@ -209,7 +209,8 @@ export default function VehicleList({ categoryName, searchData }: VehicleListPro
       arrival: searchData?.arrival || '',
       departureDate: searchData?.departureDate?.toISOString() || '',
       returnDate: searchData?.returnDate?.toISOString() || '',
-      basePrice: vehicle.basePrice * (searchData?.tripType === 'round_trip' ? 2 : 1)
+      basePrice: vehicle.basePrice * (searchData?.tripType === 'round_trip' ? 2 : 1),
+      fromAirport: searchData?.fromAirport || false // Ajout de la propriété fromAirport
     };
 
     // Préparer les données du véhicule

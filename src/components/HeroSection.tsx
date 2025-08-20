@@ -3,7 +3,7 @@
 import React from "react";
 import Header from "./Header";
 import BookingForm from "./BookingForm";
-import FlightSearchComponent from "./ui/transfert-aeroport-search";
+import TransferSearchComponent from "./ui/transfert-aeroport-search";
 import TestimonialsAndDownload from "./TestimonialsAndDownload";
 
 interface HeroSectionProps {
@@ -83,7 +83,7 @@ export default function HeroSection({ typeSearch = "", onSearchSubmit }: HeroSec
           {typeSearch === "" ? (
             <BookingForm />
           ) : (
-            <FlightSearchComponent onSearchSubmit={onSearchSubmit} />
+            <TransferSearchComponent onSearchSubmit={onSearchSubmit} />
           )}
         </div>
 

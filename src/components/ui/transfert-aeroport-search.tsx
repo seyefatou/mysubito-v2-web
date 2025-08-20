@@ -14,21 +14,80 @@ import {
 // Type pour identifier les dropdowns
 type DropdownType = string | null;
 
-// ------------------- AirportSelect -------------------
-const airports = [
-  "Aéroport International de Blaise Diagne",
-  "Aéroport Léopold Sédar Senghor",
-];
+// Interface pour les locations (villes/aéroports)
+interface Location {
+  id: number;
+  name: string;
+  description?: string;
+  image?: string;
+  isAeroport: boolean;
+  statut: string;
+}
 
-const cities = [
-  "Dakar",
-  "Saint-Louis",
-  "Touba",
-  "Thiès",
-  "Ziguinchor",
-  "Kaolack",
-  "Mbour",
-  "Rufisque",
+// ------------------- AirportSelect -------------------
+const locations: Location[] = [
+  {
+    id: 1,
+    name: "Dakar",
+    description: "Dakar, capitale vibrante du Sénégal",
+    image: "www.dakar.sn",
+    isAeroport: true,
+    statut: "ACTIVE"
+  },
+  {
+    id: 2,
+    name: "Aéroport International de Blaise Diagne",
+    isAeroport: true,
+    statut: "ACTIVE"
+  },
+  {
+    id: 3,
+    name: "Aéroport Léopold Sédar Senghor",
+    isAeroport: true,
+    statut: "ACTIVE"
+  },
+  {
+    id: 4,
+    name: "Saint-Louis",
+    isAeroport: false,
+    statut: "ACTIVE"
+  },
+  {
+    id: 5,
+    name: "Touba",
+    isAeroport: false,
+    statut: "ACTIVE"
+  },
+  {
+    id: 6,
+    name: "Thiès",
+    isAeroport: false,
+    statut: "ACTIVE"
+  },
+  {
+    id: 7,
+    name: "Ziguinchor",
+    isAeroport: false,
+    statut: "ACTIVE"
+  },
+  {
+    id: 8,
+    name: "Kaolack",
+    isAeroport: false,
+    statut: "ACTIVE"
+  },
+  {
+    id: 9,
+    name: "Mbour",
+    isAeroport: false,
+    statut: "ACTIVE"
+  },
+  {
+    id: 10,
+    name: "Rufisque",
+    isAeroport: false,
+    statut: "ACTIVE"
+  }
 ];
 
 function AirportSelect({ 
@@ -66,10 +125,12 @@ function AirportSelect({
   }, []);
 
   const isOpen = activeDropdown === dropdownId;
-  const locations = isAirport ? airports : cities;
-
-  const filtered = locations.filter((a) =>
-    a.toLowerCase().includes(query.toLowerCase())
+  
+  // Filtrer les locations selon le type (aéroport ou ville)
+  const filteredLocations = locations.filter(loc => 
+    loc.isAeroport === isAirport && 
+    loc.statut === "ACTIVE" &&
+    loc.name.toLowerCase().includes(query.toLowerCase())
   );
 
   useEffect(() => {
@@ -154,16 +215,16 @@ function AirportSelect({
             </div>
 
             <ul className="max-h-60 sm:max-h-48 overflow-y-auto">
-              {filtered.map((a) => (
+              {filteredLocations.map((loc) => (
                 <li
-                  key={a}
-                  onClick={() => handleSelect(a)}
+                  key={loc.id}
+                  onClick={() => handleSelect(loc.name)}
                   className="px-4 py-3 sm:py-2 hover:bg-gray-100 active:bg-gray-200 cursor-pointer text-sm border-b sm:border-0"
                 >
-                  {a}
+                  {loc.name}
                 </li>
               ))}
-              {filtered.length === 0 && (
+              {filteredLocations.length === 0 && (
                 <li className="px-4 py-3 sm:py-2 text-sm text-gray-400 text-center">
                   Aucun résultat
                 </li>
@@ -185,7 +246,8 @@ function DateTimePicker({
   value,
   onChange,
   required = false,
-  error = false
+  error = false,
+  minDate = null
 }: { 
   label: string;
   dropdownId: string;
@@ -195,10 +257,23 @@ function DateTimePicker({
   onChange: (date: Date) => void;
   required?: boolean;
   error?: boolean;
+  minDate?: Date | null;
 }) {
   const [currentMonth, setCurrentMonth] = useState(new Date());
-  const [selectedHour, setSelectedHour] = useState("12");
-  const [selectedMinute, setSelectedMinute] = useState("00");
+  const [selectedHour, setSelectedHour] = useState(() => {
+    if (value) {
+      return value.getHours().toString().padStart(2, '0');
+    }
+    const now = new Date();
+    const minTime = now.getTime() + (4 * 60 * 60 * 1000);
+    return new Date(minTime).getHours().toString().padStart(2, '0');
+  });
+  const [selectedMinute, setSelectedMinute] = useState(() => {
+    if (value) {
+      return value.getMinutes().toString().padStart(2, '0');
+    }
+    return '00';
+  });
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -223,6 +298,31 @@ function DateTimePicker({
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isOpen, setActiveDropdown]);
+
+  // Synchroniser les heures/minutes quand la valeur change
+  useEffect(() => {
+    if (value) {
+      const hours = value.getHours();
+      const minutes = value.getMinutes();
+      
+      setSelectedHour(hours.toString().padStart(2, '0'));
+      
+      // Arrondir aux 15 minutes les plus proches
+      let roundedMinutes;
+      if (minutes < 8) roundedMinutes = 0;
+      else if (minutes < 23) roundedMinutes = 15;
+      else if (minutes < 38) roundedMinutes = 30;
+      else if (minutes < 53) roundedMinutes = 45;
+      else {
+        roundedMinutes = 0;
+        // Si on arrondit à l'heure suivante
+        const newHour = (hours + 1) % 24;
+        setSelectedHour(newHour.toString().padStart(2, '0'));
+      }
+      
+      setSelectedMinute(roundedMinutes.toString().padStart(2, '0'));
+    }
+  }, [value]);
 
   const handleOpen = () => {
     setActiveDropdown(dropdownId);
@@ -256,10 +356,159 @@ function DateTimePicker({
     return days;
   };
 
+  // Vérifier si une date est désactivée
+  const isDateDisabled = (day: number) => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const checkDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
+    checkDate.setHours(0, 0, 0, 0);
+    
+    // Désactiver les dates avant aujourd'hui
+    if (checkDate < today) return true;
+    
+    // Si une date minimum est définie (pour le retour), vérifier
+    if (minDate) {
+      const minDateOnly = new Date(minDate);
+      minDateOnly.setHours(0, 0, 0, 0);
+      if (checkDate < minDateOnly) return true;
+    }
+    
+    return false;
+  };
+
+  // Obtenir les heures disponibles
+  const getAvailableHours = (checkDate?: Date) => {
+    const dateToCheck = checkDate || value;
+    if (!dateToCheck) return Array.from({ length: 24 }, (_, i) => i);
+    
+    const today = new Date();
+    const selectedDate = new Date(dateToCheck);
+    selectedDate.setHours(0, 0, 0, 0);
+    today.setHours(0, 0, 0, 0);
+    
+    // Si ce n'est pas aujourd'hui, toutes les heures sont disponibles
+    if (selectedDate.getTime() !== today.getTime()) {
+      return Array.from({ length: 24 }, (_, i) => i);
+    }
+    
+    // Si c'est aujourd'hui, seules les heures 4h après l'heure actuelle sont disponibles
+    const currentTime = new Date();
+    const minTime = currentTime.getTime() + (4 * 60 * 60 * 1000); // +4 heures
+    const minHour = new Date(minTime).getHours();
+    
+    if (minHour >= 24) {
+      // Si on dépasse minuit, aucune heure n'est disponible pour aujourd'hui
+      return [];
+    }
+    
+    return Array.from({ length: 24 - minHour }, (_, i) => minHour + i);
+  };
+
+  // Obtenir les minutes disponibles
+  const getAvailableMinutes = (hour: number) => {
+    const today = new Date();
+    const selectedDate = new Date(value || today);
+    selectedDate.setHours(0, 0, 0, 0);
+    today.setHours(0, 0, 0, 0);
+    
+    // Si ce n'est pas aujourd'hui, toutes les minutes sont disponibles
+    if (selectedDate.getTime() !== today.getTime()) {
+      return ['00', '15', '30', '45'];
+    }
+    
+    const currentTime = new Date();
+    const minTime = currentTime.getTime() + (4 * 60 * 60 * 1000); // +4 heures
+    const minHour = new Date(minTime).getHours();
+    const minMinute = new Date(minTime).getMinutes();
+    
+    // Si l'heure sélectionnée est après l'heure minimum, toutes les minutes sont disponibles
+    if (hour > minHour) {
+      return ['00', '15', '30', '45'];
+    }
+    
+    // Si c'est l'heure minimum, filtrer les minutes
+    if (hour === minHour) {
+      const availableMinutes = [];
+      for (const min of ['00', '15', '30', '45']) {
+        if (parseInt(min) >= minMinute) {
+          availableMinutes.push(min);
+        }
+      }
+      
+      // Si aucune minute n'est disponible dans cette heure, retourner un tableau vide
+      return availableMinutes.length > 0 ? availableMinutes : ['00'];
+    }
+    
+    return ['00', '15', '30', '45'];
+  };
+
   const handleDateSelect = (day: number) => {
+    if (isDateDisabled(day)) return;
+    
     const newDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
-    newDate.setHours(parseInt(selectedHour), parseInt(selectedMinute));
-    onChange(newDate);
+    const today = new Date();
+    const selectedDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
+    selectedDate.setHours(0, 0, 0, 0);
+    today.setHours(0, 0, 0, 0);
+    
+    // Si c'est aujourd'hui, on doit initialiser l'heure et les minutes correctement
+    if (selectedDate.getTime() === today.getTime()) {
+      const currentTime = new Date();
+      const minTime = currentTime.getTime() + (4 * 60 * 60 * 1000); // +4 heures
+      const minDate = new Date(minTime);
+      const minHour = minDate.getHours();
+      const minMinute = minDate.getMinutes();
+      
+      // Définir l'heure minimum
+      let hourToSet = minHour;
+      let minuteToSet = '00';
+      
+      // Trouver la prochaine minute valide (00, 15, 30, 45)
+      const validMinutes = ['00', '15', '30', '45'];
+      let foundValidMinute = false;
+      
+      for (const min of validMinutes) {
+        if (parseInt(min) >= minMinute) {
+          minuteToSet = min;
+          foundValidMinute = true;
+          break;
+        }
+      }
+      
+      // Si aucune minute valide dans cette heure, passer à l'heure suivante
+      if (!foundValidMinute && minHour < 23) {
+        hourToSet = minHour + 1;
+        minuteToSet = '00';
+      } else if (!foundValidMinute && minHour >= 23) {
+        // Si on est trop tard dans la journée, on ne peut pas sélectionner aujourd'hui
+        return;
+      }
+      
+      setSelectedHour(hourToSet.toString().padStart(2, '0'));
+      setSelectedMinute(minuteToSet);
+      
+      // Créer la date finale avec les heures et minutes correctes
+      const finalDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day, hourToSet, parseInt(minuteToSet), 0, 0);
+      onChange(finalDate);
+    } else {
+      // Pour les autres jours, utiliser les valeurs par défaut ou courantes
+      const availableHours = getAvailableHours(newDate);
+      if (availableHours.length > 0) {
+        const currentHour = parseInt(selectedHour);
+        if (!availableHours.includes(currentHour)) {
+          setSelectedHour(availableHours[0].toString().padStart(2, '0'));
+          newDate.setHours(availableHours[0]);
+          setSelectedMinute('00');
+          newDate.setMinutes(0);
+        } else {
+          newDate.setHours(parseInt(selectedHour));
+          newDate.setMinutes(parseInt(selectedMinute));
+        }
+      }
+      
+      onChange(newDate);
+    }
   };
 
   const handleMonthChange = (direction: 'prev' | 'next') => {
@@ -282,7 +531,7 @@ function DateTimePicker({
     const minutes = value.getMinutes().toString().padStart(2, '0');
     
     return isMobile 
-      ? `${day}/${value.getMonth() + 1}/${year} ${hours}:${minutes}`
+      ? `${day.toString().padStart(2, '0')}/${(value.getMonth() + 1).toString().padStart(2, '0')}/${year} ${hours}:${minutes}`
       : `${day} ${month} ${year} à ${hours}:${minutes}`;
   };
 
@@ -301,6 +550,7 @@ function DateTimePicker({
   };
 
   const days = getDaysInMonth(currentMonth);
+  const availableHours = getAvailableHours(value || undefined);
 
   return (
     <div className="relative w-full" ref={dropdownRef}>
@@ -374,14 +624,15 @@ function DateTimePicker({
                   <button
                     key={index}
                     onClick={() => day && handleDateSelect(day)}
-                    disabled={!day}
+                    disabled={!day || isDateDisabled(day)}
                     className={`
                       h-9 w-9 sm:h-8 sm:w-8 rounded-full text-sm font-medium transition-colors
                       ${!day ? 'invisible' : ''}
-                      ${isToday(day!) ? 'border-2 border-pink-300' : ''}
-                      ${isSelected(day!) 
+                      ${isDateDisabled(day!) ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : ''}
+                      ${isToday(day!) && !isDateDisabled(day!) ? 'border-2 border-pink-300' : ''}
+                      ${isSelected(day!) && !isDateDisabled(day!)
                         ? 'bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white' 
-                        : 'hover:bg-pink-100 active:bg-pink-200 text-gray-700'
+                        : !isDateDisabled(day!) ? 'hover:bg-pink-100 active:bg-pink-200 text-gray-700' : ''
                       }
                     `}
                   >
@@ -392,43 +643,63 @@ function DateTimePicker({
 
               <div className="border-t pt-4">
                 <p className="text-sm font-medium text-gray-700 mb-3">Heure de départ</p>
-                <div className="flex gap-2 items-center">
-                  <select
-                    value={selectedHour}
-                    onChange={(e) => {
-                      setSelectedHour(e.target.value);
-                      if (value) {
-                        const newDate = new Date(value);
-                        newDate.setHours(parseInt(e.target.value));
-                        onChange(newDate);
-                      }
-                    }}
-                    className="flex-1 border border-gray-200 rounded-lg px-3 py-2.5 text-sm"
-                  >
-                    {Array.from({ length: 24 }, (_, i) => (
-                      <option key={i} value={i.toString().padStart(2, '0')}>
-                        {i.toString().padStart(2, '0')}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="text-gray-700 font-medium text-lg">:</span>
-                  <select
-                    value={selectedMinute}
-                    onChange={(e) => {
-                      setSelectedMinute(e.target.value);
-                      if (value) {
-                        const newDate = new Date(value);
-                        newDate.setMinutes(parseInt(e.target.value));
-                        onChange(newDate);
-                      }
-                    }}
-                    className="flex-1 border border-gray-200 rounded-lg px-3 py-2.5 text-sm"
-                  >
-                    {['00', '15', '30', '45'].map(min => (
-                      <option key={min} value={min}>{min}</option>
-                    ))}
-                  </select>
-                </div>
+                
+                {availableHours.length === 0 ? (
+                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm text-yellow-800">
+                    <AlertCircle className="inline-block w-4 h-4 mr-2" />
+                    Aucune heure disponible pour aujourd'hui. Veuillez sélectionner une date ultérieure.
+                  </div>
+                ) : (
+                  <div className="flex gap-2 items-center">
+                    <select
+                      value={selectedHour}
+                      onChange={(e) => {
+                        setSelectedHour(e.target.value);
+                        if (value) {
+                          const newDate = new Date(value);
+                          newDate.setHours(parseInt(e.target.value));
+                          
+                          // Vérifier et ajuster les minutes si nécessaire
+                          const availableMinutes = getAvailableMinutes(parseInt(e.target.value));
+                          if (!availableMinutes.includes(selectedMinute) && availableMinutes.length > 0) {
+                            setSelectedMinute(availableMinutes[0]);
+                            newDate.setMinutes(parseInt(availableMinutes[0]));
+                          }
+                          
+                          onChange(newDate);
+                        }
+                      }}
+                      className="flex-1 border border-gray-200 rounded-lg px-3 py-2.5 text-sm"
+                    >
+                      {availableHours.map(hour => (
+                        <option key={hour} value={hour.toString().padStart(2, '0')}>
+                          {hour.toString().padStart(2, '0')}
+                        </option>
+                      ))}
+                    </select>
+                    <span className="text-gray-700 font-medium text-lg">:</span>
+                    <select
+                      value={selectedMinute}
+                      onChange={(e) => {
+                        setSelectedMinute(e.target.value);
+                        if (value) {
+                          const newDate = new Date(value);
+                          newDate.setMinutes(parseInt(e.target.value));
+                          onChange(newDate);
+                        }
+                      }}
+                      className="flex-1 border border-gray-200 rounded-lg px-3 py-2.5 text-sm"
+                    >
+                      {getAvailableMinutes(parseInt(selectedHour)).length > 0 ? (
+                        getAvailableMinutes(parseInt(selectedHour)).map(min => (
+                          <option key={min} value={min}>{min}</option>
+                        ))
+                      ) : (
+                        <option value="00">00</option>
+                      )}
+                    </select>
+                  </div>
+                )}
               </div>
 
               <button
@@ -617,24 +888,39 @@ export default function TransferSearchComponent({ onSearchSubmit }: TransferSear
   const [departureAller, setDepartureAller] = useState("");
   const [arrivalAller, setArrivalAller] = useState("");
   const [dateAller, setDateAller] = useState<Date | null>(null);
-  const [vehicleCategoryAller, setVehicleCategoryAller] = useState("");
+  const [vehicleCategory, setVehicleCategory] = useState(""); // Une seule catégorie pour aller et retour
 
   const [departureRetour, setDepartureRetour] = useState("");
   const [arrivalRetour, setArrivalRetour] = useState("");
   const [dateRetour, setDateRetour] = useState<Date | null>(null);
-  const [vehicleCategoryRetour, setVehicleCategoryRetour] = useState("");
+
+  // Fonction pour vérifier si une location est un aéroport
+  const isLocationAirport = (locationName: string): boolean => {
+    const location = locations.find(loc => 
+      loc.name === locationName && loc.statut === "ACTIVE"
+    );
+    return location ? location.isAeroport : false;
+  };
+
+  // Effet pour synchroniser les champs retour avec l'aller
+  useEffect(() => {
+    if (roundTrip === "round_trip") {
+      // Inverser automatiquement départ et arrivée pour le retour
+      setDepartureRetour(arrivalAller);
+      setArrivalRetour(departureAller);
+    }
+  }, [departureAller, arrivalAller, roundTrip]);
 
   // Fonction de réinitialisation
   const resetForm = () => {
     setDepartureAller("");
     setArrivalAller("");
     setDateAller(null);
-    setVehicleCategoryAller("");
+    setVehicleCategory("");
     
     setDepartureRetour("");
     setArrivalRetour("");
     setDateRetour(null);
-    setVehicleCategoryRetour("");
     
     setInvertDepartureArrival(false);
     setShowErrors(false);
@@ -653,10 +939,10 @@ export default function TransferSearchComponent({ onSearchSubmit }: TransferSear
 
   // Validation
   const isFormValid = () => {
-    const baseValid = departureAller && arrivalAller && dateAller && vehicleCategoryAller;
+    const baseValid = departureAller && arrivalAller && dateAller && vehicleCategory;
     
     if (roundTrip === "round_trip") {
-      return baseValid && departureRetour && arrivalRetour && dateRetour && vehicleCategoryRetour;
+      return baseValid && departureRetour && arrivalRetour && dateRetour;
     }
     
     return baseValid;
@@ -668,13 +954,12 @@ export default function TransferSearchComponent({ onSearchSubmit }: TransferSear
     if (!departureAller) missing.push("Point de départ (aller)");
     if (!arrivalAller) missing.push("Point d'arrivée (aller)");
     if (!dateAller) missing.push("Date & Heure départ");
-    if (!vehicleCategoryAller) missing.push("Catégorie de véhicule (aller)");
+    if (!vehicleCategory) missing.push("Catégorie de véhicule");
     
     if (roundTrip === "round_trip") {
       if (!departureRetour) missing.push("Point de départ (retour)");
       if (!arrivalRetour) missing.push("Point d'arrivée (retour)");
       if (!dateRetour) missing.push("Date & Heure retour");
-      if (!vehicleCategoryRetour) missing.push("Catégorie de véhicule (retour)");
     }
     
     return missing;
@@ -685,14 +970,19 @@ export default function TransferSearchComponent({ onSearchSubmit }: TransferSear
       setShowErrors(false);
       
       // Récupérer le nom de la catégorie
-      const selectedCategory = vehicleCategories.find(cat => cat.id === vehicleCategoryAller);
+      const selectedCategory = vehicleCategories.find(cat => cat.id === vehicleCategory);
       const categoryName = selectedCategory ? selectedCategory.name : "";
+      
+      // Déterminer si le départ est depuis un aéroport
+      // Si invertDepartureArrival est true, on veut que le départ soit un aéroport
+      // Si invertDepartureArrival est false, on veut que le départ soit une ville (et l'arrivée un aéroport)
+      const fromAirport = invertDepartureArrival;
       
       // Appeler le callback avec les données de recherche
       if (onSearchSubmit) {
         onSearchSubmit({
           isValid: true,
-          category: vehicleCategoryAller,
+          category: vehicleCategory,
           categoryName: categoryName,
           searchDetails: {
             departure: departureAller,
@@ -701,7 +991,7 @@ export default function TransferSearchComponent({ onSearchSubmit }: TransferSear
             returnDate: roundTrip === "round_trip" ? dateRetour : undefined,
             tripType: roundTrip,
             tripDirection: tripType,
-            fromAirport: invertDepartureArrival
+            fromAirport: fromAirport
           }
         });
       }
@@ -845,13 +1135,13 @@ export default function TransferSearchComponent({ onSearchSubmit }: TransferSear
                 error={showErrors && !dateAller}
               />
               <VehicleCategorySelect 
-                dropdownId="vehicle-aller"
+                dropdownId="vehicle-category"
                 activeDropdown={activeDropdown}
                 setActiveDropdown={setActiveDropdown}
-                value={vehicleCategoryAller}
-                onChange={setVehicleCategoryAller}
+                value={vehicleCategory}
+                onChange={setVehicleCategory}
                 required
-                error={showErrors && !vehicleCategoryAller}
+                error={showErrors && !vehicleCategory}
               />
             </div>
           </div>
@@ -859,7 +1149,7 @@ export default function TransferSearchComponent({ onSearchSubmit }: TransferSear
           {roundTrip === "round_trip" && (
             <>
               <div className="border-t pt-4 md:pt-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                   <AirportSelect 
                     label="Point de départ" 
                     dropdownId="depart-retour"
@@ -891,17 +1181,10 @@ export default function TransferSearchComponent({ onSearchSubmit }: TransferSear
                     onChange={setDateRetour}
                     required
                     error={showErrors && !dateRetour}
-                  />
-                  <VehicleCategorySelect 
-                    dropdownId="vehicle-retour"
-                    activeDropdown={activeDropdown}
-                    setActiveDropdown={setActiveDropdown}
-                    value={vehicleCategoryRetour}
-                    onChange={setVehicleCategoryRetour}
-                    required
-                    error={showErrors && !vehicleCategoryRetour}
+                    minDate={dateAller}
                   />
                 </div>
+               
               </div>
             </>
           )}
