@@ -1,13 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useSearchParams, useRouter, usePathname } from "next/navigation";
-import Link from "next/link";
-import Image from "next/image";
+import { useSearchParams, useRouter } from "next/navigation";
+import Header from "@/components/Header"; // Import du composant Header
 import { 
   Car, MapPin, Calendar, Users, Settings, Check, Briefcase, Luggage, 
-  Clock, PlaneTakeoff, Dog, Baby, Navigation, ArrowRight, Home, Search, 
-  Heart, User, Menu, X, Globe, ChevronDown 
+  Clock, PlaneTakeoff, Dog, Baby, Navigation, ArrowRight
 } from "lucide-react";
 
 interface Vehicle {
@@ -34,35 +32,15 @@ interface TripInfo {
   returnDate?: string;
   returnTime?: string;
   basePrice: number;
-  fromAirport?: boolean; // Ajout de cette propriété
+  fromAirport?: boolean;
 }
 
 export default function BookingFinalization() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const pathname = usePathname();
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
   const [tripInfo, setTripInfo] = useState<TripInfo | null>(null);
   const [loading, setLoading] = useState(true);
-
-  // États pour le header
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-
-  // Configuration du header
-  const isAuth = false; // À adapter selon votre logique d'authentification
-  const language = "FR";
-  const currency = "FCFA";
-  
-  const menu = [
-    {
-      name: "Retour",
-      icon: null,
-      link: "/transfert-aeroport",
-    },
-   
-  
-  ];
 
   // Prix des suppléments
   const prices = {
@@ -87,16 +65,6 @@ export default function BookingFinalization() {
     flightNumber: "",
     address: ""
   });
-
-  // Effet pour gérer le scroll
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   useEffect(() => {
     try {
@@ -215,129 +183,7 @@ export default function BookingFinalization() {
   if (loading) {
     return (
       <>
-        {/* Header */}
-        <header className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
-          isScrolled ? 'bg-white shadow-md lg:bg-transparent' : 'bg-transparent'
-        }`}>
-          <div className="flex items-center justify-between px-4 sm:px-6 lg:px-10 py-0 max-w-screen-2xl mx-auto h-[64px]">
-            {/* Logo */}
-            <div className="text-xl font-semibold text-black flex items-center gap-1">
-              Mysubito<span className="text-sm font-normal">.net</span>
-            </div>
-
-            {/* Desktop Menu */}
-            <div className="hidden lg:flex items-center bg-white rounded-[40px] px-6 py-2 shadow-lg ml-8 w-full max-w-4xl">
-              {/* Menu à gauche */}
-              <nav className="flex gap-4">
-                {menu.map((item, index) => (
-                  <Link
-                    key={index}
-                    href={item.link}
-                    className={`flex items-center gap-1 px-4 py-2 rounded-full text-sm transition ${
-                      pathname === item.link
-                        ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white font-medium"
-                        : "text-black hover:bg-[#f24c74] hover:text-white"
-                    }`}
-                  >
-                    {item.icon}
-                    <span>{item.name}</span>
-                  </Link>
-                ))}
-              </nav>
-
-              {/* Zone droite */}
-              <div className="flex items-center gap-4 ml-auto">
-                <div className="flex items-center gap-1 text-sm text-black cursor-pointer">
-                  <Globe className="w-4 h-4" />
-                  <span>{language}</span>
-                  <ChevronDown className="w-4 h-4" />
-                </div>
-                <div className="flex items-center gap-1 text-sm text-black cursor-pointer">
-                  <span>{currency}</span>
-                  <ChevronDown className="w-4 h-4" />
-                </div>
-                {isAuth && (
-                  <div className="flex items-center px-4 py-2 rounded-full bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white ml-4">
-                    <User className="w-5 h-5 mr-2" />
-                    <div className="flex flex-col text-left leading-tight max-w-[120px] overflow-hidden">
-                      <span className="text-sm font-bold truncate">Fatou...</span>
-                      <span className="text-xs truncate">fatouseye@gmail.com</span>
-                    </div>
-                    <ChevronDown className="ml-2 w-4 h-4" />
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Mobile Menu Button */}
-            <button
-              className="lg:hidden bg-white border border-gray-300 rounded-full p-2"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            >
-              {isMobileMenuOpen ? (
-                <X className="w-6 h-4" />
-              ) : (
-                <Menu className="w-6 h-6" />
-              )}
-            </button>
-          </div>
-
-          {/* Mobile Menu */}
-          {isMobileMenuOpen && (
-            <div
-              className={`lg:hidden px-4 py-4 space-y-2 transition-all duration-300 ${
-                isScrolled ? "bg-white shadow-md" : "bg-transparent"
-              }`}
-            >
-              <nav className="flex flex-col gap-2">
-                {menu.map((item, index) => (
-                  <Link
-                    key={index}
-                    href={item.link}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-md text-base font-medium ${
-                      pathname === item.link
-                        ? "bg-[#f24c74] text-white"
-                        : "text-black hover:bg-gray-100"
-                    }`}
-                  >
-                    {item.icon}
-                    <span>{item.name}</span>
-                  </Link>
-                ))}
-              </nav>
-
-              <div className="border-t pt-4">
-                <div className="flex justify-between">
-                  <div className="flex items-center gap-1 text-sm">
-                    <Globe className="w-4 h-4" />
-                    <span>{language}</span>
-                    <ChevronDown className="w-4 h-4" />
-                  </div>
-                  <div className="flex items-center gap-1 text-sm">
-                    <span>{currency}</span>
-                    <ChevronDown className="w-4 h-4" />
-                  </div>
-                </div>
-
-                {isAuth && (
-                  <div className="mt-4 flex items-center px-4 py-3 bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white rounded-lg">
-                    <User className="w-5 h-5 mr-2" />
-                    <div className="flex flex-col text-left text-sm">
-                      <span className="font-bold truncate max-w-[120px]">
-                        Fatou...
-                      </span>
-                      <span className="text-xs opacity-80 truncate max-w-[120px]">
-                        fatouseye@gmail.com
-                      </span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-        </header>
-
+        <Header />
         <div className="min-h-screen flex items-center justify-center pt-[64px]">
           <div className="text-center">
             <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-[#f24c74] mx-auto"></div>
@@ -351,129 +197,7 @@ export default function BookingFinalization() {
   if (!vehicle || !tripInfo) {
     return (
       <>
-        {/* Header */}
-        <header className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
-          isScrolled ? 'bg-white shadow-md lg:bg-transparent' : 'bg-transparent'
-        }`}>
-          <div className="flex items-center justify-between px-4 sm:px-6 lg:px-10 py-0 max-w-screen-2xl mx-auto h-[64px]">
-            {/* Logo */}
-            <div className="text-xl font-semibold text-black flex items-center gap-1">
-              Mysubito<span className="text-sm font-normal">.net</span>
-            </div>
-
-            {/* Desktop Menu */}
-            <div className="hidden lg:flex items-center bg-white rounded-[40px] px-6 py-2 shadow-lg ml-8 w-full max-w-4xl">
-              {/* Menu à gauche */}
-              <nav className="flex gap-4">
-                {menu.map((item, index) => (
-                  <Link
-                    key={index}
-                    href={item.link}
-                    className={`flex items-center gap-1 px-4 py-2 rounded-full text-sm transition ${
-                      pathname === item.link
-                        ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white font-medium"
-                        : "text-black hover:bg-[#f24c74] hover:text-white"
-                    }`}
-                  >
-                    {item.icon}
-                    <span>{item.name}</span>
-                  </Link>
-                ))}
-              </nav>
-
-              {/* Zone droite */}
-              <div className="flex items-center gap-4 ml-auto">
-                <div className="flex items-center gap-1 text-sm text-black cursor-pointer">
-                  <Globe className="w-4 h-4" />
-                  <span>{language}</span>
-                  <ChevronDown className="w-4 h-4" />
-                </div>
-                <div className="flex items-center gap-1 text-sm text-black cursor-pointer">
-                  <span>{currency}</span>
-                  <ChevronDown className="w-4 h-4" />
-                </div>
-                {isAuth && (
-                  <div className="flex items-center px-4 py-2 rounded-full bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white ml-4">
-                    <User className="w-5 h-5 mr-2" />
-                    <div className="flex flex-col text-left leading-tight max-w-[120px] overflow-hidden">
-                      <span className="text-sm font-bold truncate">Fatou...</span>
-                      <span className="text-xs truncate">fatouseye@gmail.com</span>
-                    </div>
-                    <ChevronDown className="ml-2 w-4 h-4" />
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Mobile Menu Button */}
-            <button
-              className="lg:hidden bg-white border border-gray-300 rounded-full p-2"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            >
-              {isMobileMenuOpen ? (
-                <X className="w-6 h-4" />
-              ) : (
-                <Menu className="w-6 h-6" />
-              )}
-            </button>
-          </div>
-
-          {/* Mobile Menu */}
-          {isMobileMenuOpen && (
-            <div
-              className={`lg:hidden px-4 py-4 space-y-2 transition-all duration-300 ${
-                isScrolled ? "bg-white shadow-md" : "bg-transparent"
-              }`}
-            >
-              <nav className="flex flex-col gap-2">
-                {menu.map((item, index) => (
-                  <Link
-                    key={index}
-                    href={item.link}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-md text-base font-medium ${
-                      pathname === item.link
-                        ? "bg-[#f24c74] text-white"
-                        : "text-black hover:bg-gray-100"
-                    }`}
-                  >
-                    {item.icon}
-                    <span>{item.name}</span>
-                  </Link>
-                ))}
-              </nav>
-
-              <div className="border-t pt-4">
-                <div className="flex justify-between">
-                  <div className="flex items-center gap-1 text-sm">
-                    <Globe className="w-4 h-4" />
-                    <span>{language}</span>
-                    <ChevronDown className="w-4 h-4" />
-                  </div>
-                  <div className="flex items-center gap-1 text-sm">
-                    <span>{currency}</span>
-                    <ChevronDown className="w-4 h-4" />
-                  </div>
-                </div>
-
-                {isAuth && (
-                  <div className="mt-4 flex items-center px-4 py-3 bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white rounded-lg">
-                    <User className="w-5 h-5 mr-2" />
-                    <div className="flex flex-col text-left text-sm">
-                      <span className="font-bold truncate max-w-[120px]">
-                        Fatou...
-                      </span>
-                      <span className="text-xs opacity-80 truncate max-w-[120px]">
-                        fatouseye@gmail.com
-                      </span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-        </header>
-
+        <Header />
         <div className="min-h-screen flex items-center justify-center pt-[64px]">
           <div className="text-center">
             <h1 className="text-2xl font-bold text-gray-800 mb-4">Informations manquantes</h1>
@@ -492,140 +216,13 @@ export default function BookingFinalization() {
 
   return (
     <>
-      {/* Header */}
-      <header className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
-        isScrolled ? 'bg-white shadow-md lg:bg-transparent' : 'bg-transparent'
-      }`}>
-      <div className="flex items-center justify-between px-4 sm:px-6 lg:px-10 py-0 max-w-screen-2xl mx-auto h-[64px]">
-        {/* Logo */}
-        <div className="text-xl font-semibold text-black flex items-center gap-1">
-          Mysubito<span className="text-sm font-normal">.net</span>
-        </div>
-
-        {/* Desktop Menu */}
-        <div className="hidden lg:flex items-center bg-white rounded-[40px] px-6 py-2 shadow-lg ml-8 w-full max-w-4xl">
-          {/* Menu à gauche */}
-          <nav className="flex gap-4">
-            {menu.map((item, index) => (
-              <Link
-                key={index}
-                href={item.link}
-                className={`flex items-center gap-1 px-4 py-2 rounded-full text-sm transition ${
-                  pathname === item.link
-                    ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white font-medium"
-                    : "text-black hover:bg-[#f24c74] hover:text-white"
-                }`}
-              >
-                {item.icon}
-                <span>{item.name}</span>
-              </Link>
-            ))}
-          </nav>
-
-          {/* Zone droite */}
-          <div className="flex items-center gap-4 ml-auto">
-            <div className="flex items-center gap-1 text-sm text-black cursor-pointer">
-              <Globe className="w-4 h-4" />
-              <span>{language}</span>
-              <ChevronDown className="w-4 h-4" />
-            </div>
-            <div className="flex items-center gap-1 text-sm text-black cursor-pointer">
-              <span>{currency}</span>
-              <ChevronDown className="w-4 h-4" />
-            </div>
-            {isAuth && (
-              <div className="flex items-center px-4 py-2 rounded-full bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white ml-4">
-                <User className="w-5 h-5 mr-2" />
-                <div className="flex flex-col text-left leading-tight max-w-[120px] overflow-hidden">
-                  <span className="text-sm font-bold truncate">Fatou...</span>
-                  <span className="text-xs truncate">fatouseye@gmail.com</span>
-                </div>
-                <ChevronDown className="ml-2 w-4 h-4" />
-              </div>
-            )}
-{!isAuth && (
-              <div className="flex items-center px-4 py-2 rounded-full bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white ml-4">
-                <User className="w-5 h-5 mr-2" />
-                <div className="flex flex-col text-left leading-tight max-w-[120px] overflow-hidden">
-                  <span className="text-sm font-bold truncate">Se Connecter</span>
-                 
-                </div>
-                <ChevronDown className="ml-2 w-4 h-4" />
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Mobile Menu Button */}
-        <button
-          className="lg:hidden bg-white border border-gray-300 rounded-full p-2"
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-        >
-          {isMobileMenuOpen ? (
-            <X className="w-6 h-4" />
-          ) : (
-            <Menu className="w-6 h-6" />
-          )}
-        </button>
-      </div>
-
-      {/* Mobile Menu */}
-      {isMobileMenuOpen && (
-        <div
-          className={`lg:hidden px-4 py-4 space-y-2 transition-all duration-300 ${
-            isScrolled ? "bg-white shadow-md" : "bg-transparent"
-          }`}
-        >
-          <nav className="flex flex-col gap-2">
-            {menu.map((item, index) => (
-              <Link
-                key={index}
-                href={item.link}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-md text-base font-medium ${
-                  pathname === item.link
-                    ? "bg-[#f24c74] text-white"
-                    : "text-black hover:bg-gray-100"
-                }`}
-              >
-                {item.icon}
-                <span>{item.name}</span>
-              </Link>
-            ))}
-          </nav>
-
-          <div className="border-t pt-4">
-            <div className="flex justify-between">
-              <div className="flex items-center gap-1 text-sm">
-                <Globe className="w-4 h-4" />
-                <span>{language}</span>
-                <ChevronDown className="w-4 h-4" />
-              </div>
-              <div className="flex items-center gap-1 text-sm">
-                <span>{currency}</span>
-                <ChevronDown className="w-4 h-4" />
-              </div>
-            </div>
-
-            {isAuth && (
-              <div className="mt-4 flex items-center px-4 py-3 bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white rounded-lg">
-                <User className="w-5 h-5 mr-2" />
-                <div className="flex flex-col text-left text-sm">
-                  <span className="font-bold truncate max-w-[120px]">
-                    Fatou...
-                  </span>
-                  <span className="text-xs opacity-80 truncate max-w-[120px]">
-                    fatouseye@gmail.com
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-    </header>
-
-      <div className="min-h-screen bg-gray-50 pt-[64px]">
+      <Header 
+  showReturnButton={true} 
+  returnLink="/transfert-aeroport" 
+  isAuth={false} 
+/>
+      
+      <div className="min-h-screen bg-gray-50 pt-44">
         <div className="container mx-auto px-4 py-8">
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-gray-800 mb-2">Finalisation de votre réservation</h1>
@@ -735,7 +332,7 @@ export default function BookingFinalization() {
                   <div className="pt-4 border-t">
                     <div className="flex justify-between items-center">
                       <span className="text-gray-600">Prix de base ({tripInfo.type === "round_trip" ? "Aller-retour" : "Aller simple"})</span>
-                      <span className="font-semibold text-lg">{formatPrice(tripInfo.basePrice)} FCFA</span>
+                      <span className="font-semibold text-lg">{formatPrice(tripInfo.basePrice)} XOF</span>
                     </div>
                   </div>
                 </div>
@@ -846,7 +443,7 @@ export default function BookingFinalization() {
                           <p className="text-sm text-gray-600">Ajoutez des arrêts sur votre trajet</p>
                         </div>
                       </div>
-                      <span className="text-gray-600 text-sm">{formatPrice(prices.prixAdresseSupplementaire)} FCFA/escale</span>
+                      <span className="text-gray-600 text-sm">{formatPrice(prices.prixAdresseSupplementaire)} XOF/escale</span>
                     </label>
 
                     {extras.adresseSupplementaire && (
@@ -894,7 +491,7 @@ export default function BookingFinalization() {
                           <span className="font-medium">Siège bébé</span>
                         </div>
                       </div>
-                      <span className="text-gray-600 text-sm">{formatPrice(prices.prixSiegeBebe)} FCFA</span>
+                      <span className="text-gray-600 text-sm">{formatPrice(prices.prixSiegeBebe)} XOF</span>
                     </label>
 
                     <label className="flex items-center justify-between p-4 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
@@ -910,7 +507,7 @@ export default function BookingFinalization() {
                           <span className="font-medium">Animal de compagnie</span>
                         </div>
                       </div>
-                      <span className="text-gray-600 text-sm">{formatPrice(prices.prixAnimalCompagnie)} FCFA</span>
+                      <span className="text-gray-600 text-sm">{formatPrice(prices.prixAnimalCompagnie)} XOF</span>
                     </label>
                   </div>
                 </div>
@@ -922,34 +519,34 @@ export default function BookingFinalization() {
                   <div className="space-y-2 mb-4">
                     <div className="flex justify-between text-gray-600">
                       <span>{tripInfo.type === "round_trip" ? "Aller-retour" : "Aller simple"}</span>
-                      <span>{formatPrice(tripInfo.basePrice)} FCFA</span>
+                      <span>{formatPrice(tripInfo.basePrice)} XOF</span>
                     </div>
                     
                     {extras.adresseSupplementaire && escales.filter(e => e.trim() !== '').length > 0 && (
                       <div className="flex justify-between text-gray-600">
                         <span>{escales.filter(e => e.trim() !== '').length} escale(s)</span>
-                        <span>+{formatPrice(prices.prixAdresseSupplementaire * escales.filter(e => e.trim() !== '').length)} FCFA</span>
+                        <span>+{formatPrice(prices.prixAdresseSupplementaire * escales.filter(e => e.trim() !== '').length)} XOF</span>
                       </div>
                     )}
                     
                     {extras.siegeBebe && (
                       <div className="flex justify-between text-gray-600">
                         <span>Siège bébé</span>
-                        <span>+{formatPrice(prices.prixSiegeBebe)} FCFA</span>
+                        <span>+{formatPrice(prices.prixSiegeBebe)} XOF</span>
                       </div>
                     )}
                     
                     {extras.animalCompagnie && (
                       <div className="flex justify-between text-gray-600">
                         <span>Animal de compagnie</span>
-                        <span>+{formatPrice(prices.prixAnimalCompagnie)} FCFA</span>
+                        <span>+{formatPrice(prices.prixAnimalCompagnie)} XOF</span>
                       </div>
                     )}
                     
                     <div className="border-t pt-3 mt-4">
                       <div className="flex items-center justify-between">
                         <span className="text-xl font-semibold">Total à payer</span>
-                        <span className="text-3xl font-bold text-[#f24c74]">{formatPrice(calculateTotal())} FCFA</span>
+                        <span className="text-3xl font-bold text-[#f24c74]">{formatPrice(calculateTotal())} XOF</span>
                       </div>
                     </div>
                   </div>
@@ -959,7 +556,7 @@ export default function BookingFinalization() {
                       <Check className="text-[#f24c74] mt-0.5" size={20} />
                       <div className="text-sm text-[#f24c74]">
                         <p className="font-semibold mb-1">Paiement en espèces</p>
-                        <p>Le montant total sera à régler directement au chauffeur en espèces (FCFA).</p>
+                        <p>Le montant total sera à régler directement au chauffeur en espèces (XOF).</p>
                       </div>
                     </div>
                   </div>
