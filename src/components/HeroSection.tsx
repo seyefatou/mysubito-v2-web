@@ -6,7 +6,25 @@ import BookingForm from "./BookingForm";
 import FlightSearchComponent from "./ui/transfert-aeroport-search";
 import TestimonialsAndDownload from "./TestimonialsAndDownload";
 
-export default function HeroSection({ typeSearch = "" }) {
+interface HeroSectionProps {
+  typeSearch?: string;
+  onSearchSubmit?: (data: {
+    isValid: boolean;
+    category: string;
+    categoryName: string;
+    searchDetails?: {
+      departure: string;
+      arrival: string;
+      departureDate: Date | null;
+      returnDate?: Date | null;
+      tripType: "one_way" | "round_trip";
+      tripDirection: "aeroport" | "inter_city";
+      fromAirport: boolean;
+    };
+  }) => void;
+}
+
+export default function HeroSection({ typeSearch = "", onSearchSubmit }: HeroSectionProps) {
   return (
     <section
       className="relative min-h-screen bg-no-repeat bg-right-top bg-cover mt-auto"
@@ -16,7 +34,6 @@ export default function HeroSection({ typeSearch = "" }) {
       }}
     >
       {/* Overlay clair */}
-      {/* <div className="absolute inset-0 z-0 bg-gradient-to-b from-white/60 via-white/60 to-white/90" /> */}
       <div className="absolute inset-0 z-0 bg-gradient-to-b from-transparent to-white/95 backdrop-blur-sm" />
 
       {/* Contenu principal */}
@@ -35,7 +52,7 @@ export default function HeroSection({ typeSearch = "" }) {
           </h2>
 
           {/* Slogan en-dessous */}
-          <span className="text-[#f24c74]  text-xl sm:text-2xl md:text-4xl lg:text-5xl font-bold">
+          <span className="text-[#f24c74] text-xl sm:text-2xl md:text-4xl lg:text-5xl font-bold">
             destination <span className="text-black">de confort</span>
           </span>
 
@@ -63,13 +80,19 @@ export default function HeroSection({ typeSearch = "" }) {
 
         {/* Formulaire conditionnel */}
         <div className="px-2 sm:px-4 md:px-6 lg:px-8 mt-10">
-          {typeSearch === "" ? <BookingForm /> : <FlightSearchComponent />}
+          {typeSearch === "" ? (
+            <BookingForm />
+          ) : (
+            <FlightSearchComponent onSearchSubmit={onSearchSubmit} />
+          )}
         </div>
-         {typeSearch === "" ?
-        <div>
-          <TestimonialsAndDownload />
-        </div> : null}
 
+        {/* Testimonials et Download - Affiché uniquement si pas de recherche */}
+        {typeSearch === "" ? (
+          <div>
+            <TestimonialsAndDownload />
+          </div>
+        ) : null}
       </div>
     </section>
   );

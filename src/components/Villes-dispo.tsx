@@ -96,7 +96,7 @@ const villes = [
 
 export default function VillesDispo() {
   // Couleur des vagues (le fond autour)
-  const surroundingColor = "#FFFFFF";
+  const surroundingColor = "#FFFFFFFF";
 
   return (
     <div className="relative w-full bg-gradient-to-r from-[#f24c74] to-[#f67773]">
@@ -169,19 +169,7 @@ export default function VillesDispo() {
       `}</style>
 
       {/* Vague en haut */}
-      <div className="absolute top-0 left-0 w-full overflow-hidden leading-none">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 1440 120"
-          preserveAspectRatio="none"
-          className="block h-[40px] w-full md:h-[60px]"
-        >
-          <path
-            d="M0,80 L200,80 C260,80 280,70 300,50 C320,30 330,20 350,20 L1090,20 C1110,20 1120,30 1140,50 C1160,70 1180,80 1240,80 L1440,80 L1440,0 L0,0 Z"
-            fill={surroundingColor}
-          ></path>
-        </svg>
-      </div>
+     
 
       {/* Contenu */}
       <div className="relative z-9 px-6 py-24 text-center text-white md:py-32">
@@ -319,7 +307,7 @@ export default function VillesDispo() {
         >
           <path
             d="M0,40 L200,40 C260,40 280,50 300,70 C320,90 330,100 350,100 L1090,100 C1110,100 1120,90 1140,70 C1160,50 1180,40 1240,40 L1440,40 L1440,120 L0,120 Z"
-            fill={surroundingColor}
+            fill="#000000FF"
           ></path>
         </svg>
       </div>
