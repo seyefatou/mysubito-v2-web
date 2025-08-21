@@ -25,57 +25,24 @@ export default function HeroSection() {
       <div className="relative z-10">
         <Header />
 
-        <div className="flex flex-col items-start px-4 sm:px-6 md:px-10 pt-28 sm:pt-36">
+        <div className="flex flex-col items-start px-4 sm:px-6 md:px-10 pt-20 sm:pt-28 md:pt-36">
           {/* Titre + Avion */}
-          <h2
-            className="text-2xl sm:text-3xl md:text-5xl lg:text-5xl font-bold leading-tight flex flex-wrap items-center gap-2 relative"
-            style={{
-              fontStyle: "normal",
-              fontWeight: "700",
-              fontSize: "96px",
-              lineHeight: "93.2%",
-              letterSpacing: "0.1px",
-              color: "#1F1F1F",
-              textShadow: "0px 4px 5px rgba(131, 131, 131, 0.3)",
-            }}
-          >
-            <span className="text-black text-8xl drop-shadow-2xl ">
+          <h2 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl xl:text-8xl font-bold leading-tight flex flex-wrap items-center gap-2 sm:gap-4 relative">
+            <span className="text-black font-extrabold drop-shadow-2xl">
               Découvrez votre
             </span>
             <img
               src="/assets/images/avion.png"
               alt="avion"
-              className="inline-block w-16 sm:w-20 md:w-28 lg:w-36"
+              className="inline-block w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 lg:w-24 lg:h-24 xl:w-28 xl:h-28"
             />
           </h2>
 
           {/* Slogan en-dessous */}
-          <span
-            className="text-[#F56D73]  text-8xl  font-bold"
-            style={{
-              fontStyle: "normal",
-              fontWeight: "700",
-              fontSize: "96px",
-              lineHeight: "93.2%",
-              letterSpacing: "0.1px",
-              textShadow: "0px 4px 5px rgba(131, 131, 131, 0.3)",
-            }}
-          >
+          <div className="text-[#F56D73] font-bold text-3xl sm:text-4xl md:text-6xl lg:text-7xl xl:text-8xl leading-tight">
             destination{" "}
-            <span
-              className="text-black drop-shadow-2xl"
-              style={{
-                fontStyle: "normal",
-                fontWeight: "700",
-                fontSize: "96px",
-                lineHeight: "93.2%",
-                letterSpacing: "0.1px",
-                textShadow: "0px 4px 5px rgba(131, 131, 131, 0.3)",
-              }}
-            >
-              de confort
-            </span>
-          </span>
+            <span className="text-black drop-shadow-2xl">de confort</span>
+          </div>
 
           {/* Texte d’intro */}
           <p className="mt-6 text-base sm:text-lg font-light text-gray-700 max-w-3xl leading-relaxed">

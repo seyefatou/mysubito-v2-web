@@ -18,15 +18,15 @@ const vehicleTypes = [
 
 export default function Vehicule() {
   return (
-    <section className="bg-gray-200 min-h-screen py-16 px-4 sm:px-8">
+    <section className="bg-gray-200 min-h-screen py-8 sm:py-12 md:py-16 px-4 sm:px-6 md:px-8">
       <div className="max-w-7xl mx-auto">
         {/* Bloc 1 : Titre + Texte + Depuis 2016 */}
-        <div className="flex flex-col lg:flex-row items-start justify-between gap-12 mb-16">
+        <div className="flex flex-col lg:flex-row items-start justify-between gap-8 sm:gap-10 md:gap-12 mb-8 sm:mb-12 md:mb-16">
           <div className="flex-1 max-w-2xl">
-            <h2 className="text-4xl font-bold text-gray-800 mb-6 leading-tight">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 mb-4 sm:mb-6 leading-tight">
               Parcourez selon le type de véhicule
             </h2>
-            <p className="text-lg text-gray-600 leading-relaxed">
+            <p className="text-sm sm:text-base md:text-lg text-gray-600 leading-relaxed">
               Vous pouvez facilement parcourir et filtrer votre recherche par
               type de véhicule. Cette fonctionnalité vous permet de choisir
               entre berlines, vans, SUV ou autres options, selon vos
@@ -37,12 +37,14 @@ export default function Vehicule() {
 
           <div className="text-center lg:text-right">
             <p
-              className="font-serif text-4xl italic text-gray-600 mb-1"
+              className="font-serif text-2xl sm:text-3xl md:text-4xl italic text-gray-600 mb-1"
               style={{ fontFamily: '"Dancing Script", cursive' }}
             >
               Depuis
             </p>
-            <p className="text-7xl font-extrabold text-gray-300">2016</p>
+            <p className="text-5xl sm:text-6xl md:text-7xl font-extrabold text-gray-300">
+              2016
+            </p>
           </div>
         </div>
 
@@ -66,14 +68,15 @@ export default function Vehicule() {
             {vehicleTypes.map((vehicle, index) => (
               <SwiperSlide key={index}>
                 <div className="flex flex-col items-center">
-                  <h3 className="font-semibold text-gray-700 text-lg mb-3">
+                  <h3 className="font-semibold text-gray-700 text-sm sm:text-base md:text-lg mb-2 sm:mb-3">
                     {vehicle.name}
                   </h3>
-                  <div className="w-[220px] h-[470px] relative">
+                  <div className="w-[150px] h-[320px] sm:w-[180px] sm:h-[380px] md:w-[220px] md:h-[470px] relative">
                     <Image
                       src={vehicle.image}
                       alt={`Image de ${vehicle.name}`}
                       fill
+                      className="object-contain"
                     />
                   </div>
                 </div>
