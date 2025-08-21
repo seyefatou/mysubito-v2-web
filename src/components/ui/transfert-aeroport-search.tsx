@@ -976,12 +976,11 @@ export default function TransferSearchComponent({ onSearchSubmit }: TransferSear
         
         console.log("🚀 Chargement des villes depuis l'API...");
         
-        const response = await fetch('/api/proxy/villes', {
-          method: 'POST',
+        const response = await fetch('https://api.mysubito.net/v1/villes', {
+          method: 'GET',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({})
         });
 
         console.log("📡 Status de la réponse:", response.status);
@@ -1124,7 +1123,7 @@ export default function TransferSearchComponent({ onSearchSubmit }: TransferSear
             vehiculeCategorie: categoryName
           });
           
-          const response = await fetch(`/api/proxy/trajet-aeroport?${params}`, {
+          const response = await fetch(`https://api.mysubito.net/v1/trajet-aeroport?${params}`, {
             method: 'GET',
             headers: {
               'Content-Type': 'application/json',

@@ -33,7 +33,7 @@ interface Ville {
 }
 
 interface TrajetData {
-  id: number;
+  id: number; // ⚠️ IMPORTANT: ID du trajet pour la transmission
   titre: string;
   prixAllerSimple: number;
   prixAllerRetour: number;
@@ -439,6 +439,7 @@ function TrajetDetailContent() {
     if (trajetParam) {
       try {
         const parsed = JSON.parse(trajetParam);
+        console.log("Trajet reçu avec ID:", parsed.id); // ⚠️ AJOUT: Debug pour vérifier l'ID
         setTrajetData(parsed);
       } catch (error) {
         console.error("Erreur parsing trajet data:", error);
@@ -510,13 +511,13 @@ function TrajetDetailContent() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Header showReturnButton={true} />
+      <Header showReturnButton ={true} />
       
       {/* Hero Section avec image */}
       <div 
         className="relative h-[300px] sm:h-[400px] bg-cover bg-center"
         style={{
-          backgroundImage: `url(${trajetData.image || "/assets/images/AIBD.jpg"})`,
+          backgroundImage: `url(${trajetData.image || "/assets/images/header.jpg"})`,
         }}
       >
         <div className="absolute inset-0 bg-black bg-opacity-50" />
@@ -687,6 +688,7 @@ function TrajetDetailContent() {
                 tripType: tripType,
                 tripDirection: "aeroport",
                 fromAirport: trajetData.villeDepart.isAeroport,
+                trajetId: trajetData.id, // ⚠️ AJOUT: Transmission de l'ID du trajet
               }}
             />
           </div>

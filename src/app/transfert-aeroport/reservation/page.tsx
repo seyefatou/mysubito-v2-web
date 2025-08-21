@@ -232,6 +232,13 @@ export default function BookingFinalization() {
     }).format(date);
   };
 
+  // Fonction pour calculer l'heure d'arrivée estimée
+  const calculateEstimatedArrival = (departureTime: string, durationMinutes: number = 60): string => {
+    const departure = new Date(departureTime);
+    const arrival = new Date(departure.getTime() + durationMinutes * 60000);
+    return arrival.toISOString();
+  };
+
   const renderExtrasSection = (isAller: boolean) => {
     const extras = isAller ? extrasAller : extrasRetour;
     const escales = isAller ? escalesAller : escalesRetour;
@@ -378,41 +385,122 @@ export default function BookingFinalization() {
     setIsSubmitting(true);
     
     try {
-      // Préparer les données pour l'API
+      // Préparer les données selon la structure attendue par l'API
       const bookingData = {
+        // Informations du client
         clientName: `${passengerDetails.firstName} ${passengerDetails.lastName}`,
         clientEmail: passengerDetails.email,
         clientPhone: passengerDetails.phone,
         clientAddress: passengerDetails.address,
+        
+        // Informations de base du trajet
+        serviceType: "airport_shuttle",
+        paymentMethod: "cash",
+        
+        // Type de trajet
         isOneWay: tripInfo?.type === "one_way",
+        
+        // Dates et heures - ALLER
         pickupDateAller: tripInfo?.departureDate?.split('T')[0] || "",
         pickupTimeAller: formatTime(tripInfo?.departureDate || ""),
-        paymentMethod: "cash",
-        serviceType: "airport_shuttle",
-        flightNumber: passengerDetails.flightNumber || "",
         departureTime: tripInfo?.departureDate || "",
-        arrivalTime: tripInfo?.departureDate || "", // Ajuster selon vos besoins
+        arrivalTime: calculateEstimatedArrival(tripInfo?.departureDate || "", 60),
+        
+        // Informations spécifiques aéroport
+        flightNumber: passengerDetails.flightNumber || null,
+        
+        // Options supplémentaires - ALLER
+        adresseSupplement: escalesAller.filter(e => e.trim() !== '').length.toString(),
         siegeBebes: extrasAller.siegeBebe ? extrasAller.nombreSiegesBebe : 0,
         animalDeCompagnie: extrasAller.animalCompagnie,
-        adresseSupplement: escalesAller.filter(e => e.trim() !== '').length,
-        specialRequests: passengerDetails.specialRequests,
-        // Champs retour uniquement si aller-retour
-        ...(tripInfo?.type === "round_trip" && {
-          pickupDateRetour: tripInfo?.returnDate?.split('T')[0] || "",
-          pickupTimeRetour: formatTime(tripInfo?.returnDate || ""),
-          departureTimeRetour: tripInfo?.returnDate || "",
-          arrivalTimeRetour: tripInfo?.returnDate || "", // Ajuster selon vos besoins
-          siegeBebesRetour: extrasRetour.siegeBebe ? extrasRetour.nombreSiegesBebe : 0,
+        
+        // Demandes spéciales
+        specialRequests: passengerDetails.specialRequests || "",
+        
+        // ID du trajet aéroport (IMPORTANT!)
+        trajetAeroportId: tripInfo?.id || null,
+        
+        // Champs retour (uniquement si aller-retour)
+        ...(tripInfo?.type === "round_trip" && tripInfo?.returnDate && {
+          pickupDateRetour: tripInfo.returnDate.split('T')[0],
+          pickupTimeRetour: formatTime(tripInfo.returnDate),
+          departureTimeRetour: tripInfo.returnDate,
+          arrivalTimeRetour: calculateEstimatedArrival(tripInfo.returnDate, 60),
+          siegeBebesRetour: extrasRetour.siegeBebe ? extrasRetour.nombreSiegesBebe : null,
           animalDeCompagnieRetour: extrasRetour.animalCompagnie,
-          adresseSupplementRetour: escalesRetour.filter(e => e.trim() !== ''),
-        }),
-        trajetAeroportId: tripInfo?.id || 456457876 // Utilise l'ID du trajet ou une valeur par défaut
+          adresseSupplementRetour: escalesRetour.filter(e => e.trim() !== '')
+        })
       };
 
-      console.log("Envoi des données de réservation:", bookingData);
+      // 🔍 CONSOLE LOGS DÉTAILLÉS
+      console.log("=== DONNÉES DE RÉSERVATION ===");
+      console.log("📋 Informations client:");
+      console.log({
+        clientName: bookingData.clientName,
+        clientEmail: bookingData.clientEmail,
+        clientPhone: bookingData.clientPhone,
+        clientAddress: bookingData.clientAddress
+      });
+
+      console.log("🚗 Informations trajet:");
+      console.log({
+        serviceType: bookingData.serviceType,
+        paymentMethod: bookingData.paymentMethod,
+        isOneWay: bookingData.isOneWay,
+        trajetAeroportId: bookingData.trajetAeroportId
+      });
+
+      console.log("📅 Dates et heures ALLER:");
+      console.log({
+        pickupDateAller: bookingData.pickupDateAller,
+        pickupTimeAller: bookingData.pickupTimeAller,
+        departureTime: bookingData.departureTime,
+        arrivalTime: bookingData.arrivalTime
+      });
+
+      if (tripInfo?.type === "round_trip") {
+        console.log("📅 Dates et heures RETOUR:");
+        console.log({
+          pickupDateRetour: bookingData.pickupDateRetour,
+          pickupTimeRetour: bookingData.pickupTimeRetour,
+          departureTimeRetour: bookingData.departureTimeRetour,
+          arrivalTimeRetour: bookingData.arrivalTimeRetour
+        });
+      }
+
+      console.log("✈️ Informations vol:");
+      console.log({
+        flightNumber: bookingData.flightNumber
+      });
+
+      console.log("🎒 Options supplémentaires ALLER:");
+      console.log({
+        adresseSupplement: bookingData.adresseSupplement,
+        escalesAller: escalesAller.filter(e => e.trim() !== ''),
+        siegeBebes: bookingData.siegeBebes,
+        animalDeCompagnie: bookingData.animalDeCompagnie
+      });
+
+      if (tripInfo?.type === "round_trip") {
+        console.log("🎒 Options supplémentaires RETOUR:");
+        console.log({
+          adresseSupplementRetour: bookingData.adresseSupplementRetour,
+          escalesRetour: escalesRetour.filter(e => e.trim() !== ''),
+          siegeBebesRetour: bookingData.siegeBebesRetour,
+          animalDeCompagnieRetour: bookingData.animalDeCompagnieRetour
+        });
+      }
+
+      console.log("💬 Demandes spéciales:");
+      console.log({
+        specialRequests: bookingData.specialRequests
+      });
+
+      console.log("📤 DONNÉES COMPLÈTES ENVOYÉES À L'API:");
+      console.log(JSON.stringify(bookingData, null, 2));
 
       // Appel API via proxy
-      const response = await fetch('/api/proxy/bookings/airport-shuttle', {
+      const response = await fetch('https://api.mysubito.net/v1/bookings/airport-shuttle', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -421,14 +509,18 @@ export default function BookingFinalization() {
       });
 
       const result = await response.json();
+      console.log("📥 RÉPONSE DE L'API:");
+      console.log("Status:", response.status);
+      console.log("Response:", JSON.stringify(result, null, 2));
 
-      if (response.ok && result.statusCode === 200) {
+      // Vérifier le succès selon la structure de réponse montrée
+      if (response.ok && (result.status === 201 || result.status === 200)) {
         // Succès
         setShowConfirmationModal(false);
         
-        // Afficher le message de succès
+        // Afficher le message de succès sans redirection automatique
         const successMessage = document.createElement('div');
-        successMessage.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50';
+        successMessage.className = 'fixed inset-0 z-50 flex items-center justify-center bg-[#0000006B] bg-opacity-50';
         successMessage.innerHTML = `
           <div class="bg-white rounded-lg p-8 max-w-md mx-4 text-center">
             <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -437,23 +529,59 @@ export default function BookingFinalization() {
               </svg>
             </div>
             <h2 class="text-2xl font-bold text-gray-800 mb-2">Réservation confirmée !</h2>
-            <p class="text-gray-600 mb-6">Votre réservation a été prise en compte avec succès. Vous recevrez un email de confirmation dans quelques instants.</p>
-            <p class="text-sm text-gray-500">Redirection en cours...</p>
+            <p class="text-gray-600 mb-6">Votre réservation a été prise en compte avec succès.</p>
+            <p class="text-sm text-gray-500 mb-6">Vous recevrez un SMS de confirmation à ${passengerDetails.phone}</p>
+            <div class="flex flex-col gap-3">
+              <button 
+                onclick="window.location.href='/transfert-aeroport'" 
+                class="w-full bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white py-3 rounded-full hover:opacity-90 transition-opacity"
+              >
+                Nouvelle réservation
+              </button>
+              <button 
+                onclick="window.location.href='/'" 
+                class="w-full border border-gray-300 text-gray-700 py-3 rounded-full hover:bg-gray-50 transition-colors"
+              >
+                Retour à l'accueil
+              </button>
+            </div>
           </div>
         `;
         document.body.appendChild(successMessage);
-
-        // Rediriger après 3 secondes
-        setTimeout(() => {
-          document.body.removeChild(successMessage);
-          router.push('/');
-        }, 3000);
+        
       } else {
-        throw new Error(result.message || 'Erreur lors de la réservation');
+        throw new Error(result.message || result.error || 'Erreur lors de la réservation');
       }
+      
     } catch (error) {
       console.error('Erreur lors de la réservation:', error);
-      alert(`Erreur lors de la réservation: ${error instanceof Error ? error.message : 'Une erreur est survenue'}`);
+      
+      // Message d'erreur plus informatif
+      let errorMessage = 'Une erreur est survenue lors de la réservation.';
+      
+      if (error instanceof Error) {
+        errorMessage = error.message;
+      }
+      
+      // Afficher l'erreur dans un modal plutôt qu'une alerte
+      const errorModal = document.createElement('div');
+      errorModal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-[#0000006B] bg-opacity-50';
+      errorModal.innerHTML = `
+        <div class="bg-white rounded-lg p-8 max-w-md mx-4 text-center">
+          <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </div>
+          <h2 class="text-2xl font-bold text-gray-800 mb-2">Erreur de réservation</h2>
+          <p class="text-gray-600 mb-6">${errorMessage}</p>
+          <button onclick="this.parentElement.parentElement.remove()" class="bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white px-6 py-3 rounded-full hover:opacity-90">
+            Fermer
+          </button>
+        </div>
+      `;
+      document.body.appendChild(errorModal);
+      
     } finally {
       setIsSubmitting(false);
     }
@@ -615,13 +743,12 @@ export default function BookingFinalization() {
                       </span>
                       <span className="font-semibold text-lg">
                         {formatPrice(
-  tripInfo.type === "one_way"
-    ? tripInfo.basePrice ?? 0
-    : shouldChargeDoubleFare()
-      ? (tripInfo.basePrice ?? 0) * 2
-      : tripInfo.roundTripPrice ?? 0
-)}
- XOF
+                          tripInfo.type === "one_way"
+                            ? tripInfo.basePrice ?? 0
+                            : shouldChargeDoubleFare()
+                              ? (tripInfo.basePrice ?? 0) * 2
+                              : tripInfo.roundTripPrice ?? 0
+                        )} XOF
                       </span>
                     </div>
                     {shouldChargeDoubleFare() && (
@@ -846,7 +973,7 @@ export default function BookingFinalization() {
 
       {/* Modal de confirmation */}
       {showConfirmationModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0000006B] bg-opacity-50 p-4">
           <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">

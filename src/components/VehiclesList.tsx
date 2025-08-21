@@ -61,6 +61,7 @@ interface VehicleListProps {
     tripType: "one_way" | "round_trip";
     tripDirection: "aeroport" | "inter_city";
     fromAirport: boolean;
+    trajetId?: number; // ⚠️ AJOUT: ID du trajet depuis TrajetDetail
   };
 }
 
@@ -100,8 +101,14 @@ export default function VehicleList({ categoryName, vehiclesList, searchData }: 
 
   // Fonction pour gérer la réservation
   const handleReservation = (trajet: TrajetAeroport) => {
+    // ⚠️ MODIFICATION: Utiliser l'ID du trajet original si disponible
+    const trajetIdToUse = searchData?.trajetId || trajet.id;
+    
+    console.log("Réservation avec trajetId:", trajetIdToUse); // Debug
+    
     // Préparer les données du trajet
     const tripInfo = {
+      id: trajetIdToUse, // ⚠️ IMPORTANT: Inclure l'ID du trajet
       type: searchData?.tripType || 'one_way',
       departure: searchData?.departure || '',
       arrival: searchData?.arrival || '',
@@ -114,7 +121,7 @@ export default function VehicleList({ categoryName, vehiclesList, searchData }: 
       prixAdresseSupplementaire: trajet.prixAdresseSupplementaire,
       prixSiegeBebe: trajet.prixSiegeBebe,
       prixAnimalCompagnie: trajet.prixAnimalCompagnie,
-      trajetId: trajet.id,
+      trajetId: trajetIdToUse, // ⚠️ REDONDANCE: pour compatibilité
       // Ajouter les infos des villes
       villeDepart: trajet.villeDepart,
       villeArrivee: trajet.villeArrivee
@@ -204,14 +211,18 @@ export default function VehicleList({ categoryName, vehiclesList, searchData }: 
               {/* Image du véhicule */}
               <div className="relative h-48 bg-gray-200">
                 <img
-                  src={trajet.vehicule.image && trajet.vehicule.image.length > 0 
+                  src={trajet.vehicule.image && trajet.vehicule.image.length > 0 && trajet.vehicule.image[0] !== ""
                     ? trajet.vehicule.image[0] 
-                    : "/assets/images/vehicle-placeholder.jpg"
+                    : "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&h=600&fit=crop"
                   }
                   alt={`${trajet.vehicule.marque} ${trajet.vehicule.model}`}
                   className="w-full h-full object-cover"
                   onError={(e) => {
-                    (e.target as HTMLImageElement).src = "/assets/images/vehicle-placeholder.jpg";
+                    const img = e.target as HTMLImageElement;
+                    // Éviter une boucle infinie
+                    if (img.src !== "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&h=600&fit=crop") {
+                      img.src = "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&h=600&fit=crop";
+                    }
                   }}
                 />
                 <div className="absolute top-4 right-4 bg-white rounded-full px-3 py-1 flex items-center gap-1 shadow-md">

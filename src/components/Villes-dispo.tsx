@@ -125,12 +125,11 @@ export default function VillesDispo() {
       // Utilisation du proxy Next.js pour éviter les problèmes CORS
       console.log("🚀 Appel API via proxy Next.js...");
       
-      const response = await fetch('/api/proxy/trajet-aeroport', {
-        method: "POST",
+      const response = await fetch('https://api.mysubito.net/v1/trajet-aeroport', {
+        method: "GET",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({}),
       });
 
       console.log("📡 Status de la réponse:", response.status);
@@ -188,9 +187,9 @@ export default function VillesDispo() {
 
   // Fonction pour naviguer vers la page de détail
   const handleViewTrajet = (trajet: TrajetTransformed) => {
-    // Encoder les données du trajet pour l'URL
+    // Encoder les données du trajet pour l'URL - INCLURE L'ID
     const trajetData = {
-      id: trajet.id,
+      id: trajet.id, // ⚠️ AJOUT IMPORTANT: Transmission de l'ID
       titre: trajet.titre,
       prixAllerSimple: trajet.prixAllerSimple,
       prixAllerRetour: trajet.prixAllerRetour,
