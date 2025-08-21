@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import Header from "@/components/Header";
 import AuthGuard from "@/components/AuthGuard";
 import { useAuth } from "@/hooks/useAuth";
@@ -79,13 +78,16 @@ export default function RegisterPage() {
                   throw new Error("Erreur API géocodage");
                 }
               } catch (geoError) {
-                console.log("Erreur géocodage, utilisation de l'IP");
+                console.log("Erreur géocodage, utilisation de l'IP", geoError);
                 await detectByIP();
               }
               setIsLoadingLocation(false);
             },
             async (error) => {
-              console.log("Géolocalisation refusée, utilisation de l'IP");
+              console.log(
+                "Géolocalisation refusée, utilisation de l'IP",
+                error
+              );
               await detectByIP();
             },
             {
@@ -610,12 +612,12 @@ export default function RegisterPage() {
                           className="w-3 h-3 sm:w-4 sm:h-4 text-[#f24c74] border-gray-300 rounded focus:ring-[#f24c74] mt-1"
                         />
                         <span className="text-xs sm:text-sm text-gray-600">
-                          J'accepte les{" "}
+                          J&apos;accepte les{" "}
                           <Link
                             href="/terms"
                             className="text-[#f24c74] hover:text-[#e03e5c] font-medium"
                           >
-                            conditions d'utilisation
+                            conditions d&apos;utilisation
                           </Link>{" "}
                           et la{" "}
                           <Link

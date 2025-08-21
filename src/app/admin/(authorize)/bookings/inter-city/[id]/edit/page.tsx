@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowLeft, Loader2, Save, X, Car } from "lucide-react";
@@ -117,7 +117,6 @@ export default function EditInterCityBookingPage() {
         const data = detailRes.data;
         setOriginalData(data);
 
-
         // Normaliser le serviceType attendu par l'API: one_way | round_trip
         const rawServiceType = (data.interCityBooking?.serviceType ||
           data.serviceType) as string;
@@ -216,14 +215,14 @@ export default function EditInterCityBookingPage() {
         setLoading(false);
       }
     })();
-  }, [villeDepartId, villeArriveeId]);
+  }, [villeDepartId, villeArriveeId, trajetInterVilleId]);
 
   const selectedTrajet = useMemo(() => {
     if (!trajetInterVilleId) return undefined;
     return trajets.find((t) => t.id === trajetInterVilleId);
   }, [trajetInterVilleId, trajets]);
 
-  const calculateTotalPrice = () => {
+  const calculateTotalPrice = useCallback(() => {
     if (!selectedTrajet) return 0;
 
     let total =
@@ -248,7 +247,13 @@ export default function EditInterCityBookingPage() {
     }
 
     return total;
-  };
+  }, [
+    selectedTrajet,
+    formData.serviceType,
+    formData.adresseSupplement,
+    formData.siegeBebes,
+    formData.animalDeCompagnie,
+  ]);
 
   useEffect(() => {
     const price = calculateTotalPrice();
@@ -261,6 +266,7 @@ export default function EditInterCityBookingPage() {
     formData.adresseSupplement,
     formData.siegeBebes,
     formData.animalDeCompagnie,
+    calculateTotalPrice,
   ]);
 
   const handleBack = () =>

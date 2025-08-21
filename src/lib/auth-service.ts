@@ -111,7 +111,7 @@ export const authService = {
 
       if (error && typeof error === "object" && "response" in error) {
         const axiosError = error as {
-          response?: { data?: any; status?: number };
+          response?: { data?: unknown; status?: number };
         };
         if (axiosError.response?.data) {
           throw axiosError.response.data;
@@ -146,7 +146,7 @@ export const authService = {
 
       if (error && typeof error === "object" && "response" in error) {
         const axiosError = error as {
-          response?: { data?: any; status?: number };
+          response?: { data?: unknown; status?: number };
         };
         if (axiosError.response?.data) {
           throw axiosError.response.data;

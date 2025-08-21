@@ -84,7 +84,7 @@ export default function Villes() {
     setCurrentIndex((prev) => (prev - 1 + villes.length) % villes.length);
   };
 
-  const goToSlide = (index) => {
+  const goToSlide = (index: number) => {
     setCurrentIndex(index);
   };
 
@@ -101,7 +101,7 @@ export default function Villes() {
     return slides;
   };
 
-  const getSlideStyle = (position) => {
+  const getSlideStyle = (position: number) => {
     const baseTransform = position * 350; // Réduit de 400 à 350 pour un espacement modéré
 
     if (position === 0) {
@@ -150,7 +150,7 @@ export default function Villes() {
           Nous vous proposons des transferts confortables et sécurisés vers
           plusieurs villes. Que ce soit pour un déplacement professionnel, un
           voyage touristique ou un transfert aéroportuaire, choisissez la ville
-          qui correspond à votre besoin et profitez d'un service fiable,
+          qui correspond à votre besoin et profitez d&apos;un service fiable,
           ponctuel et adapté à vos exigences.
         </p>
       </div>
@@ -279,8 +279,8 @@ export default function Villes() {
             </h4>
             <p className="text-sm sm:text-base text-gray-300 leading-relaxed">
               Que ce soit pour un déplacement local ou un voyage à
-              l'international, trouvez facilement les villes que nous desservons
-              avec fiabilité et confort.
+              l&apos;international, trouvez facilement les villes que nous
+              desservons avec fiabilité et confort.
             </p>
           </div>
           <div className="sm:col-span-2 md:col-span-1">
@@ -289,7 +289,8 @@ export default function Villes() {
             </h4>
             <p className="text-sm sm:text-base text-gray-300 leading-relaxed">
               Du Sénégal aux quatre coins du monde, profitez de notre réseau de
-              transferts pour voyager sereinement d'une ville à l'autre.
+              transferts pour voyager sereinement d&apos;une ville à
+              l&apos;autre.
             </p>
           </div>
         </div>

@@ -123,12 +123,13 @@ export default function TrajetInterVilleTab() {
     filterVilleDepart,
     filterVilleArrivee,
     filterVehicule,
+    fetchTrajets,
   ]);
 
   // Charger les options au montage du composant
   useEffect(() => {
     fetchOptions();
-  }, []); // fetchOptions n'a pas de dépendances
+  }, [fetchOptions]);
 
   // Reset page quand les filtres changent
   useEffect(() => {

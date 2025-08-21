@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -232,7 +232,7 @@ export default function CreateAirportShuttlePage() {
   };
 
   // Fonction pour calculer le prix total automatiquement
-  const calculateTotalPrice = () => {
+  const calculateTotalPrice = useCallback(() => {
     if (!trajetAeroportId) return 0;
 
     const selectedTrajet = trajets.find((t) => t.id === trajetAeroportId);
@@ -268,7 +268,14 @@ export default function CreateAirportShuttlePage() {
     }
 
     return totalPrice;
-  };
+  }, [
+    trajetAeroportId,
+    trajets,
+    formData.serviceType,
+    formData.adresseSupplement,
+    formData.siegeBebes,
+    formData.animalDeCompagnie,
+  ]);
 
   // Mettre à jour le prix total automatiquement
   useEffect(() => {
@@ -282,6 +289,7 @@ export default function CreateAirportShuttlePage() {
     formData.adresseSupplement,
     formData.siegeBebes,
     formData.animalDeCompagnie,
+    calculateTotalPrice,
   ]);
 
   // Déterminer automatiquement le serviceType selon les villes sélectionnées

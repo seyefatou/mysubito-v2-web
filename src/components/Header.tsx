@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ChevronDown,
   Globe,
-  ChevronRight,
   Menu,
   X,
   User,
@@ -48,16 +47,24 @@ export default function Header({
   const [showRegionDropdown, setShowRegionDropdown] = useState(false);
   const [isLoadingLocation, setIsLoadingLocation] = useState(true);
 
-  const regions = [
-    { code: "SN", name: "Sénégal", flag: "🇸🇳" },
-    { code: "CI", name: "Côte d'Ivoire", flag: "🇨🇮" },
-  ];
+  const regions = useMemo(
+    () => [
+      { code: "SN", name: "Sénégal", flag: "🇸🇳" },
+      { code: "CI", name: "Côte d'Ivoire", flag: "🇨🇮" },
+    ],
+    []
+  );
+
+  console.log(returnLink);
 
   // Fonction pour obtenir la région par code pays
-  const getRegionByCode = (countryCode: string) => {
-    const region = regions.find((reg) => reg.code === countryCode);
-    return region ? region.name : "Sénégal";
-  };
+  const getRegionByCode = useCallback(
+    (countryCode: string) => {
+      const region = regions.find((reg) => reg.code === countryCode);
+      return region ? region.name : "Sénégal";
+    },
+    [regions]
+  );
 
   // Menu par défaut ou personnalisé
   const defaultMenu: Array<{
@@ -146,13 +153,16 @@ export default function Header({
                   throw new Error("Erreur API géocodage");
                 }
               } catch (geoError) {
-                console.log("Erreur géocodage, utilisation de l'IP");
+                console.log("Erreur géocodage, utilisation de l'IP:", geoError);
                 await detectByIP();
               }
               setIsLoadingLocation(false);
             },
             async (error) => {
-              console.log("Géolocalisation refusée, utilisation de l'IP");
+              console.log(
+                "Géolocalisation refusée, utilisation de l'IP:",
+                error
+              );
               await detectByIP();
             },
             {
@@ -198,7 +208,7 @@ export default function Header({
     };
 
     detectUserLocation();
-  }, []);
+  }, [getRegionByCode]);
 
   // Fermer le dropdown quand on clique ailleurs
   useEffect(() => {
@@ -404,7 +414,7 @@ export default function Header({
                 <button
                   key={index}
                   onClick={() => {
-                    item.onClick();
+                    item.onClick?.();
                     setIsMobileMenuOpen(false);
                   }}
                   className={`flex items-center gap-2 px-4 py-3 rounded-lg text-base font-medium transition-all duration-200 ${

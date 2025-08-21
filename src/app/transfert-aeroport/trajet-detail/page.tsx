@@ -13,7 +13,6 @@ import {
   Shield,
   Users,
   X,
-  Plane,
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -114,8 +113,18 @@ function DatePicker({
 
   const daysOfWeek = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
   const monthNames = [
-    "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
-    "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
+    "Janvier",
+    "Février",
+    "Mars",
+    "Avril",
+    "Mai",
+    "Juin",
+    "Juillet",
+    "Août",
+    "Septembre",
+    "Octobre",
+    "Novembre",
+    "Décembre",
   ];
 
   const getDaysInMonth = (date: Date) => {
@@ -139,24 +148,28 @@ function DatePicker({
   const isDateDisabled = (day: number) => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    
-    const checkDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
+
+    const checkDate = new Date(
+      currentMonth.getFullYear(),
+      currentMonth.getMonth(),
+      day
+    );
     checkDate.setHours(0, 0, 0, 0);
-    
+
     if (checkDate < today) return true;
-    
+
     if (minDate) {
       const minDateOnly = new Date(minDate);
       minDateOnly.setHours(0, 0, 0, 0);
       if (checkDate < minDateOnly) return true;
     }
-    
+
     return false;
   };
 
   const handleDateSelect = (day: number) => {
     if (isDateDisabled(day)) return;
-    
+
     const newDate = new Date(
       currentMonth.getFullYear(),
       currentMonth.getMonth(),
@@ -169,28 +182,32 @@ function DatePicker({
 
   const formatSelectedDate = () => {
     if (!value) return "Choisir une date";
-    
+
     const day = value.getDate();
     const month = monthNames[value.getMonth()];
     const year = value.getFullYear();
     const hours = value.getHours().toString().padStart(2, "0");
     const minutes = value.getMinutes().toString().padStart(2, "0");
-    
+
     return `${day} ${month} ${year} à ${hours}:${minutes}`;
   };
 
   const isToday = (day: number) => {
     const today = new Date();
-    return day === today.getDate() && 
-           currentMonth.getMonth() === today.getMonth() && 
-           currentMonth.getFullYear() === today.getFullYear();
+    return (
+      day === today.getDate() &&
+      currentMonth.getMonth() === today.getMonth() &&
+      currentMonth.getFullYear() === today.getFullYear()
+    );
   };
 
   const isSelected = (day: number) => {
     if (!value) return false;
-    return day === value.getDate() && 
-           currentMonth.getMonth() === value.getMonth() && 
-           currentMonth.getFullYear() === value.getFullYear();
+    return (
+      day === value.getDate() &&
+      currentMonth.getMonth() === value.getMonth() &&
+      currentMonth.getFullYear() === value.getFullYear()
+    );
   };
 
   const days = getDaysInMonth(currentMonth);
@@ -214,14 +231,19 @@ function DatePicker({
       {isOpen && (
         <>
           {isMobile && (
-            <div className="fixed inset-0 bg-black bg-opacity-50 z-40" onClick={() => setActiveDropdown(null)} />
+            <div
+              className="fixed inset-0 bg-black bg-opacity-50 z-40"
+              onClick={() => setActiveDropdown(null)}
+            />
           )}
-          
-          <div className={`${
-            isMobile 
-              ? "fixed bottom-0 left-0 right-0 rounded-t-2xl max-h-[85vh]" 
-              : "absolute mt-2 w-full max-w-[320px] rounded-xl"
-          } bg-white shadow-lg z-50`}>
+
+          <div
+            className={`${
+              isMobile
+                ? "fixed bottom-0 left-0 right-0 rounded-t-2xl max-h-[85vh]"
+                : "absolute mt-2 w-full max-w-[320px] rounded-xl"
+            } bg-white shadow-lg z-50`}
+          >
             <div className="bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white px-4 py-3 rounded-t-xl font-semibold flex items-center justify-between">
               Sélectionner la date
               {isMobile && (
@@ -234,16 +256,31 @@ function DatePicker({
             <div className="p-4">
               <div className="flex items-center justify-between mb-4">
                 <button
-                  onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1))}
+                  onClick={() =>
+                    setCurrentMonth(
+                      new Date(
+                        currentMonth.getFullYear(),
+                        currentMonth.getMonth() - 1
+                      )
+                    )
+                  }
                   className="p-2 hover:bg-gray-100 rounded-full"
                 >
                   <ChevronDown className="w-5 h-5 transform rotate-90" />
                 </button>
                 <span className="font-semibold text-gray-800">
-                  {monthNames[currentMonth.getMonth()]} {currentMonth.getFullYear()}
+                  {monthNames[currentMonth.getMonth()]}{" "}
+                  {currentMonth.getFullYear()}
                 </span>
                 <button
-                  onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1))}
+                  onClick={() =>
+                    setCurrentMonth(
+                      new Date(
+                        currentMonth.getFullYear(),
+                        currentMonth.getMonth() + 1
+                      )
+                    )
+                  }
                   className="p-2 hover:bg-gray-100 rounded-full"
                 >
                   <ChevronDown className="w-5 h-5 transform -rotate-90" />
@@ -251,8 +288,11 @@ function DatePicker({
               </div>
 
               <div className="grid grid-cols-7 gap-1 mb-2">
-                {daysOfWeek.map(day => (
-                  <div key={day} className="text-center text-xs font-medium text-gray-500 py-1">
+                {daysOfWeek.map((day) => (
+                  <div
+                    key={day}
+                    className="text-center text-xs font-medium text-gray-500 py-1"
+                  >
                     {day}
                   </div>
                 ))}
@@ -269,9 +309,12 @@ function DatePicker({
                       ${!day ? "invisible" : ""}
                       ${isDateDisabled(day!) ? "bg-gray-100 text-gray-400 cursor-not-allowed" : ""}
                       ${isToday(day!) && !isDateDisabled(day!) ? "border-2 border-pink-300" : ""}
-                      ${isSelected(day!) && !isDateDisabled(day!)
-                        ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white" 
-                        : !isDateDisabled(day!) ? "hover:bg-pink-100 text-gray-700" : ""
+                      ${
+                        isSelected(day!) && !isDateDisabled(day!)
+                          ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white"
+                          : !isDateDisabled(day!)
+                            ? "hover:bg-pink-100 text-gray-700"
+                            : ""
                       }
                     `}
                   >
@@ -281,7 +324,9 @@ function DatePicker({
               </div>
 
               <div className="border-t pt-4">
-                <p className="text-sm font-medium text-gray-700 mb-3">Heure de départ</p>
+                <p className="text-sm font-medium text-gray-700 mb-3">
+                  Heure de départ
+                </p>
                 <div className="flex gap-2 items-center">
                   <select
                     value={selectedHour}
@@ -314,8 +359,10 @@ function DatePicker({
                     }}
                     className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm"
                   >
-                    {["00", "15", "30", "45"].map(min => (
-                      <option key={min} value={min}>{min}</option>
+                    {["00", "15", "30", "45"].map((min) => (
+                      <option key={min} value={min}>
+                        {min}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -359,10 +406,12 @@ function CategorySelect({
   const [query, setQuery] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
   const isOpen = activeDropdown === dropdownId;
-  
-  const selectedCategory = vehicleCategories.find(cat => cat.id === value);
-  const displayText = selectedCategory ? selectedCategory.name : "Sélectionner une catégorie";
-  
+
+  const selectedCategory = vehicleCategories.find((cat) => cat.id === value);
+  const displayText = selectedCategory
+    ? selectedCategory.name
+    : "Sélectionner une catégorie";
+
   const filtered = vehicleCategories.filter((cat) =>
     cat.name.toLowerCase().includes(query.toLowerCase())
   );
@@ -376,7 +425,9 @@ function CategorySelect({
         <Car className="w-5 h-5 text-gray-400" />
         <div className="flex flex-col flex-1">
           <span className="text-xs font-medium text-gray-500">Catégorie</span>
-          <span className="text-sm font-semibold text-gray-800">{displayText}</span>
+          <span className="text-sm font-semibold text-gray-800">
+            {displayText}
+          </span>
         </div>
         <ChevronDown className="w-5 h-5 text-gray-400" />
       </div>
@@ -423,7 +474,7 @@ function TrajetDetailContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const vehicleListRef = useRef<HTMLDivElement | null>(null);
-  
+
   const [trajetData, setTrajetData] = useState<TrajetData | null>(null);
   const [activeDropdown, setActiveDropdown] = useState<DropdownType>(null);
   const [tripType, setTripType] = useState<"one_way" | "round_trip">("one_way");
@@ -461,37 +512,42 @@ function TrajetDetailContent() {
 
     setIsSearching(true);
     setShowResults(false);
-    
+
     try {
-      const selectedCategory = vehicleCategories.find(cat => cat.id === vehicleCategory);
+      const selectedCategory = vehicleCategories.find(
+        (cat) => cat.id === vehicleCategory
+      );
       const categoryName = selectedCategory ? selectedCategory.name : "";
-      
+
       const params = new URLSearchParams({
         villeDepartId: trajetData.villeDepart.id.toString(),
         villeArriveeId: trajetData.villeArrivee.id.toString(),
-        vehiculeCategorie: categoryName
+        vehiculeCategorie: categoryName,
       });
-      
+
       const response = await fetch(`/api/proxy/trajet-aeroport?${params}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-        }
+        },
       });
-      
+
       if (!response.ok) {
         throw new Error(`Erreur HTTP: ${response.status}`);
       }
-      
+
       const result = await response.json();
-      
+
       if (result.status === 200 && result.data && result.data.list) {
         setVehiclesList(result.data.list);
         setShowResults(true);
-        
+
         // Scroll vers les résultats
         setTimeout(() => {
-          vehicleListRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+          vehicleListRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
         }, 100);
       }
     } catch (error) {
@@ -511,10 +567,10 @@ function TrajetDetailContent() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Header showReturnButton ={true} />
-      
+      <Header showReturnButton={true} />
+
       {/* Hero Section avec image */}
-      <div 
+      <div
         className="relative h-[300px] sm:h-[400px] bg-cover bg-center"
         style={{
           backgroundImage: `url(${trajetData.image || "/assets/images/header.jpg"})`,
@@ -548,7 +604,7 @@ function TrajetDetailContent() {
             </div>
             <p className="text-gray-600">Variable selon le trafic</p>
           </div>
-          
+
           <div className="bg-white rounded-xl p-6 shadow-sm">
             <div className="flex items-center gap-3 mb-3">
               <div className="p-3 bg-green-50 rounded-full">
@@ -558,7 +614,7 @@ function TrajetDetailContent() {
             </div>
             <p className="text-gray-600">Chauffeurs professionnels</p>
           </div>
-          
+
           <div className="bg-white rounded-xl p-6 shadow-sm">
             <div className="flex items-center gap-3 mb-3">
               <div className="p-3 bg-purple-50 rounded-full">
@@ -610,7 +666,7 @@ function TrajetDetailContent() {
               value={dateAller}
               onChange={setDateAller}
             />
-            
+
             {tripType === "round_trip" && (
               <DatePicker
                 label="Date de retour"
@@ -622,7 +678,7 @@ function TrajetDetailContent() {
                 minDate={dateAller}
               />
             )}
-            
+
             <CategorySelect
               dropdownId="category"
               activeDropdown={activeDropdown}
@@ -634,7 +690,9 @@ function TrajetDetailContent() {
 
           {/* Prix indicatifs */}
           <div className="bg-gray-50 rounded-lg p-4 mb-6">
-            <p className="text-sm text-gray-600 mb-2">Prix indicatifs pour ce trajet :</p>
+            <p className="text-sm text-gray-600 mb-2">
+              Prix indicatifs pour ce trajet :
+            </p>
             <div className="flex flex-wrap gap-4">
               <div>
                 <span className="text-sm text-gray-500">Aller simple : </span>
@@ -671,14 +729,26 @@ function TrajetDetailContent() {
         <div ref={vehicleListRef} className="relative">
           {/* Vague décorative */}
           <div className="absolute -top-10 left-0 flex justify-center w-full overflow-hidden leading-none">
-            <svg width="1057" height="49" viewBox="0 0 1057 49" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M0 49C109.445 48.9999 81.8591 8.77383e-05 167.017 2.65388e-10L889.983 0C975.141 3.43323e-05 947.555 48.9999 1057 49L0 49Z" fill="#FFFFFFFF"/>
+            <svg
+              width="1057"
+              height="49"
+              viewBox="0 0 1057 49"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M0 49C109.445 48.9999 81.8591 8.77383e-05 167.017 2.65388e-10L889.983 0C975.141 3.43323e-05 947.555 48.9999 1057 49L0 49Z"
+                fill="#FFFFFFFF"
+              />
             </svg>
           </div>
-          
+
           <div className="bg-white relative z-10">
             <VehicleList
-              categoryName={vehicleCategories.find(cat => cat.id === vehicleCategory)?.name}
+              categoryName={
+                vehicleCategories.find((cat) => cat.id === vehicleCategory)
+                  ?.name
+              }
               vehiclesList={vehiclesList}
               searchData={{
                 departure: trajetData.villeDepart.name,
@@ -703,11 +773,13 @@ function TrajetDetailContent() {
 // Composant principal avec Suspense
 export default function TrajetDetailPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl">Chargement...</div>
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="text-xl">Chargement...</div>
+        </div>
+      }
+    >
       <TrajetDetailContent />
     </Suspense>
   );

@@ -106,6 +106,7 @@ export default function TransfertAeroport() {
     setSearchData({
       ...data,
       vehiclesList: data.vehiclesList || [], // S&apos;ASSURER QUE LA LISTE EXISTE
+      searchDetails: data.searchDetails || undefined,
     });
   };
 

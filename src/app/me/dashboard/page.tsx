@@ -10,7 +10,6 @@ import {
   Star,
   LogOut,
   User,
-  Settings,
   Car,
   CreditCard,
   MessageSquare,
@@ -95,13 +94,13 @@ function DashboardContent() {
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 bg-gradient-to-r from-[#f24c74] to-[#f67773] rounded-full flex items-center justify-center">
                   <span className="text-white font-semibold text-sm">
-                    {user?.firstName?.charAt(0)}
-                    {user?.lastName?.charAt(0)}
+                    {user?.prenom?.charAt(0)}
+                    {user?.nom?.charAt(0)}
                   </span>
                 </div>
                 <div className="hidden md:block">
                   <p className="text-sm font-semibold text-gray-800">
-                    {user?.firstName} {user?.lastName}
+                    {user?.prenom} {user?.nom}
                   </p>
                   <p className="text-xs text-gray-500">{user?.email}</p>
                 </div>
@@ -124,7 +123,7 @@ function DashboardContent() {
         {/* Welcome Section */}
         <div className="mb-8">
           <h2 className="text-2xl font-bold text-gray-800 mb-2">
-            Bonjour, {user?.firstName} ! 👋
+            Bonjour, {user?.prenom} ! 👋
           </h2>
           <p className="text-gray-600">
             Voici un aperçu de vos activités récentes
@@ -198,7 +197,9 @@ function DashboardContent() {
               </div>
               <div>
                 <h3 className="font-semibold text-gray-800">Support</h3>
-                <p className="text-sm text-gray-600">Contacter l'assistance</p>
+                <p className="text-sm text-gray-600">
+                  Contacter l&apos;assistance
+                </p>
               </div>
             </div>
           </Link>

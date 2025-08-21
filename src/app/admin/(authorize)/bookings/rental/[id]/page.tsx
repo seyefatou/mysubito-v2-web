@@ -15,10 +15,8 @@ import {
   Car,
   CreditCard,
   Key,
-  Navigation,
   FileText,
   CarFront,
-  Fuel,
   Settings,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,7 +28,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { fetchBookings, type Booking } from "@/lib/bookingsService";
 import { EditBookingButton } from "@/components/EditBookingButton";
 import { formatPrice } from "@/lib/formatPrice";
@@ -102,14 +99,6 @@ export default function RentalBookingDetailPage() {
       description: "Retour à la gestion des réservations",
     });
     router.push("/admin/bookings");
-  };
-
-  const handleEdit = () => {
-    toast.info("Édition de la réservation", {
-      description: "Redirection vers le formulaire d&apos;édition",
-    });
-    // Ici vous pourriez rediriger vers une page d&apos;édition
-    // router.push(`/admin/bookings/${bookingId}/edit`);
   };
 
   const getStatusColor = (status: string) => {

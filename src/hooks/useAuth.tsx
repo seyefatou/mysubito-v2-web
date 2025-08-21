@@ -7,21 +7,37 @@ import {
   useEffect,
   ReactNode,
 } from "react";
-import { authService, User, RegisterRequest } from "@/lib/auth-service";
+import {
+  authService,
+  User as AuthUser,
+  RegisterRequest,
+} from "@/lib/auth-service";
+import {
+  Admin,
+  UpdateProfileRequest,
+  UpdateProfileResponse,
+  User as ApiUser,
+  ResetPasswordRequest,
+  ResetPasswordResponse,
+} from "@/lib/api";
 
 interface AuthContextType {
-  user: User | null;
+  user: AuthUser | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  admin: Admin | null;
+  loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (userData: RegisterRequest) => Promise<void>;
   logout: () => void;
+  updateProfile: (data: UpdateProfileRequest) => Promise<UpdateProfileResponse>;
+  resetPassword: (data: ResetPasswordRequest) => Promise<ResetPasswordResponse>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -93,13 +109,99 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const updateProfile = async (data: UpdateProfileRequest) => {
+    setIsLoading(true);
+    try {
+      // Simulation de mise à jour du profil admin
+      // Ici vous pourriez appeler une API pour mettre à jour le profil
+      console.log("Mise à jour du profil admin:", data);
+
+      // Simuler une réponse de succès avec un objet ApiUser complet
+      const updatedUser: ApiUser = {
+        id: user?.id.toString() || "",
+        prenom: data.prenom || user?.prenom || "",
+        nom: data.nom || user?.nom || "",
+        email: data.email || user?.email || "",
+        telephone: data.telephone || user?.telephone || "",
+        adresse: data.adresse || user?.adresse || "",
+        role: data.role || "admin",
+        statut: data.statut || user?.statut || "ACTIVE",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      };
+
+      return {
+        status: 200,
+        message: "Profile updated successfully",
+        data: updatedUser,
+      };
+    } catch (error) {
+      throw error;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const resetPassword = async (data: ResetPasswordRequest) => {
+    setIsLoading(true);
+    try {
+      // Simulation de réinitialisation du mot de passe
+      // Ici vous pourriez appeler une API pour réinitialiser le mot de passe
+      console.log("Demande de réinitialisation du mot de passe:", data);
+
+      // Simuler une réponse de succès avec un objet User valide
+      const response: ResetPasswordResponse = {
+        status: 200,
+        message: "Password reset successful",
+        data: {
+          id: user?.id.toString() || "",
+          prenom: user?.prenom || "",
+          nom: user?.nom || "",
+          email: user?.email || "",
+          telephone: user?.telephone || "",
+          adresse: user?.adresse || "",
+          role: "admin",
+          statut: user?.statut || "ACTIVE",
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+        },
+      };
+      return response;
+    } catch (error) {
+      throw error;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Créer un objet Admin à partir des données User
+  const createAdminFromUser = (user: AuthUser): Admin => ({
+    id: user.id.toString(),
+    prenom: user.prenom,
+    nom: user.nom,
+    email: user.email,
+    telephone: user.telephone,
+    adresse: user.adresse,
+    role: "admin",
+    statut: user.statut,
+    createdAt: new Date(user.createdAt),
+    updatedAt: new Date(user.updatedAt),
+    deletedAt: null,
+  });
+
   const value = {
     user,
     isAuthenticated: !!user,
     isLoading,
+    admin: user ? createAdminFromUser(user) : null,
+    loading: isLoading,
     login,
     register,
     logout,
+    updateProfile,
+    resetPassword,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

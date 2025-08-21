@@ -5,6 +5,7 @@ import Header from "./Header";
 import BookingForm from "./BookingForm";
 import TransferSearchComponent from "./ui/transfert-aeroport-search";
 import TestimonialsAndDownload from "./TestimonialsAndDownload";
+import Image from "next/image";
 
 // Interface pour les véhicules
 interface Vehicule {
@@ -83,7 +84,7 @@ export default function HeroSection({
     <section
       className="relative min-h-screen bg-no-repeat bg-right-top bg-cover mt-auto"
       style={{
-        backgroundImage: "url('/assets/images/header.jpg')",
+        backgroundImage: "url('/assets/images/header.png')",
         backgroundSize: "cover",
       }}
     >
@@ -99,10 +100,12 @@ export default function HeroSection({
           <div className="relative">
             <h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-5xl font-bold leading-tight flex flex-wrap items-center gap-2">
               <span className="text-black">Découvrez votre</span>
-              <img
+              <Image
                 src="/assets/images/avion.png"
                 alt="avion"
                 className="inline-block w-16 sm:w-20 md:w-28 lg:w-36 animate-pulse"
+                width={100}
+                height={100}
               />
             </h2>
 

@@ -39,7 +39,7 @@ export default function LoginForm() {
       toast.info("Connexion en cours...", {
         description: "Vérification de vos identifiants",
       });
-      await login(values);
+      await login(values.email, values.password);
     } catch (error) {
       console.error("Form submission error", error);
       toast.error("Erreur de connexion", {

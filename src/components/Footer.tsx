@@ -110,10 +110,12 @@ export default function Footer() {
           <div className="flex items-center space-x-2">
             {/* Logo rond rose */}
             <div className=" rounded-full w-22 h-8 flex items-center justify-center">
-              <img
+              <Image
                 src="/assets/logo/logo_subito.png"
                 alt="Logo"
                 className="w-70 h-15 mr-10"
+                width={100}
+                height={100}
               />
             </div>
             <span className="font-semibold text-black text-lg ">Mysubito</span>

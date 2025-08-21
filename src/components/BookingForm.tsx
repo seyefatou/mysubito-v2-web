@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Icon } from "@iconify/react";
-import { X, Calendar, MapPin, Users, ChevronDown } from "lucide-react";
-import { Separator } from "@radix-ui/react-separator";
+import { X, Calendar, MapPin, ChevronDown } from "lucide-react";
 import axios from "axios";
+import Image from "next/image";
 
 interface City {
   id: number;
@@ -65,40 +65,41 @@ export default function BookingForm() {
   >("to_airport");
 
   // Fonction pour mettre à jour les valeurs selon la direction
-  const updateFormDataForDirection = (
-    direction: "to_airport" | "from_airport"
-  ) => {
-    if (
-      tripType === "aeroport_shuttle" &&
-      cities.length > 0 &&
-      airports.length > 0
-    ) {
-      const defaultCity = cities[0] || "Dakar";
-      const defaultAirport = airports[0] || "AIBD (Aéroport Blaise Diagne)";
+  const updateFormDataForDirection = useCallback(
+    (direction: "to_airport" | "from_airport") => {
+      if (
+        tripType === "aeroport_shuttle" &&
+        cities.length > 0 &&
+        airports.length > 0
+      ) {
+        const defaultCity = cities[0] || "Dakar";
+        const defaultAirport = airports[0] || "AIBD (Aéroport Blaise Diagne)";
 
-      if (direction === "to_airport") {
-        // Vers l'aéroport : Ville → Aéroport
-        setFormData((prev) => ({
-          ...prev,
-          departureCity: defaultCity,
-          arrivalCity: defaultAirport,
-          vehicleCategory: "Berline",
-          returnDepartureCity: defaultAirport,
-          returnArrivalCity: defaultCity,
-        }));
-      } else {
-        // Depuis l'aéroport : Aéroport → Ville
-        setFormData((prev) => ({
-          ...prev,
-          departureCity: defaultAirport,
-          arrivalCity: defaultCity,
-          vehicleCategory: "Berline",
-          returnDepartureCity: defaultCity,
-          returnArrivalCity: defaultAirport,
-        }));
+        if (direction === "to_airport") {
+          // Vers l'aéroport : Ville → Aéroport
+          setFormData((prev) => ({
+            ...prev,
+            departureCity: defaultCity,
+            arrivalCity: defaultAirport,
+            vehicleCategory: "Berline",
+            returnDepartureCity: defaultAirport,
+            returnArrivalCity: defaultCity,
+          }));
+        } else {
+          // Depuis l'aéroport : Aéroport → Ville
+          setFormData((prev) => ({
+            ...prev,
+            departureCity: defaultAirport,
+            arrivalCity: defaultCity,
+            vehicleCategory: "Berline",
+            returnDepartureCity: defaultCity,
+            returnArrivalCity: defaultAirport,
+          }));
+        }
       }
-    }
-  };
+    },
+    [tripType]
+  );
 
   // Fonction pour mettre à jour automatiquement les valeurs de retour
   const updateReturnValues = () => {
@@ -211,7 +212,7 @@ export default function BookingForm() {
     if (tripType === "aeroport_shuttle" && !isLoadingCities) {
       updateFormDataForDirection(airportDirection);
     }
-  }, [tripType, airportDirection, isLoadingCities]);
+  }, [tripType, airportDirection, isLoadingCities, updateFormDataForDirection]);
 
   // Mettre à jour les valeurs de retour quand on change d'aller simple à aller-retour
   useEffect(() => {
@@ -604,22 +605,26 @@ export default function BookingForm() {
                           <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center">
                             {trajet.vehicule.image &&
                             trajet.vehicule.image.length > 0 ? (
-                              <img
+                              <Image
                                 src={trajet.vehicule.image[0]}
                                 alt={`${trajet.vehicule.marque} ${trajet.vehicule.model}`}
                                 className="w-full h-full object-cover"
                                 onError={(e) => {
                                   e.currentTarget.src = "/images/voiture.png";
                                 }}
+                                width={96}
+                                height={96}
                               />
                             ) : (
-                              <img
+                              <Image
                                 src={"/assets/images/voiture.png"}
                                 alt={`${trajet.vehicule.marque} ${trajet.vehicule.model}`}
                                 className="w-full h-full object-cover"
                                 onError={(e) => {
                                   e.currentTarget.src = "/images/voiture.png";
                                 }}
+                                width={96}
+                                height={96}
                               />
                             )}
                           </div>

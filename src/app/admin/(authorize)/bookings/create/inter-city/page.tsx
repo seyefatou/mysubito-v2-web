@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,6 @@ import {
 } from "@/lib/trajetInterVilleService";
 import { formatPrice } from "@/lib/formatPrice";
 import { SimpleSearchSelect } from "@/components/ui/simple-search-select";
-import { Separator } from "@/components/ui/separator";
 import { createInterCityBooking } from "@/lib/interCityBookingCreateService";
 
 export default function CreateInterCityPage() {
@@ -152,7 +151,7 @@ export default function CreateInterCityPage() {
   }, [villeDepartId, villeArriveeId]);
 
   // Fonction pour calculer le prix total automatiquement - Même logique que la création navette aéroport
-  const calculateTotalPrice = () => {
+  const calculateTotalPrice = useCallback(() => {
     if (!trajetInterVilleId) return 0;
 
     const selectedTrajet = trajets.find((t) => t.id === trajetInterVilleId);
@@ -188,7 +187,14 @@ export default function CreateInterCityPage() {
     }
 
     return totalPrice;
-  };
+  }, [
+    trajetInterVilleId,
+    trajets,
+    formData.serviceType,
+    formData.adresseSupplement,
+    formData.siegeBebes,
+    formData.animalDeCompagnie,
+  ]);
 
   // Mettre à jour le prix total automatiquement - Même logique que la création navette aéroport
   useEffect(() => {
@@ -202,6 +208,7 @@ export default function CreateInterCityPage() {
     formData.adresseSupplement,
     formData.siegeBebes,
     formData.animalDeCompagnie,
+    calculateTotalPrice,
   ]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -234,7 +241,6 @@ export default function CreateInterCityPage() {
       if (!trajetInterVilleId) missingFields.push("Trajet sélectionné");
       if (!villeDepartId) missingFields.push("Ville de départ");
       if (!villeArriveeId) missingFields.push("Ville d'arrivée");
-
 
       toast.error(
         `Veuillez remplir tous les champs requis: ${missingFields.join(", ")}`
