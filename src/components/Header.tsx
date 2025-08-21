@@ -249,14 +249,14 @@ export default function Header() {
       <div className="flex items-center justify-between  lg:pl-10 py-2 sm:py-0  h-16 sm:h-[64px]">
         {/* Logo */}
         <div className="text-lg sm:text-xl  font-semibold text-black flex items-center ">
-          {/* <Image
+          <Image
             src="/assets/logo/logo_subito.png"
             alt="Mysubito"
-            width={32}
+            width={42}
             height={32}
-            // className="sm:w-8 sm:h-8"
-          /> */}
-          <span className="hidden sm:inline">Mysubito</span>
+            className="ml-5"
+          />
+          <span className="hidden sm:inline  min-sm:ml-5">Mysubito</span>
           <span className="text-xs sm:text-sm font-normal hidden sm:inline">
             .net
           </span>
