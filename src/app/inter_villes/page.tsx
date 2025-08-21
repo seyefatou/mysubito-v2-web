@@ -15,14 +15,51 @@ export default function HomePage() {
   const [showSearchResults, setShowSearchResults] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
 
+  // Vérifier s'il y a des résultats de recherche dans localStorage
+  React.useEffect(() => {
+    const storedResults = localStorage.getItem("searchResults");
+    const storedParams = localStorage.getItem("searchParams");
+
+    if (storedResults && storedParams) {
+      try {
+        const results = JSON.parse(storedResults);
+        const params = JSON.parse(storedParams);
+
+        // Vérifier que c'est bien pour un trajet inter-villes
+        if (params.tripType === "inter_city") {
+          setSearchData({
+            departure: params.departureCity,
+            arrival: params.arrivalCity,
+            departureDate: params.departureDate,
+            vehicleCategory: params.vehicleCategory,
+            results: results,
+          });
+          setShowSearchResults(true);
+
+          // Nettoyer localStorage après avoir récupéré les données
+          localStorage.removeItem("searchResults");
+          localStorage.removeItem("searchParams");
+
+          // Scroll vers la section résultats
+          setTimeout(() => {
+            const section = document.getElementById("search-results-section");
+            section?.scrollIntoView({ behavior: "smooth" });
+          }, 100);
+        }
+      } catch (error) {
+        console.error("Erreur lors de la récupération des résultats:", error);
+      }
+    }
+  }, []);
+
   // Fonction pour mapper les types de véhicules du formulaire avec les catégories des véhicules
   const mapVehicleType = (vehicleType: string) => {
     const mapping: { [key: string]: string } = {
-      "berline": "Berline",
-      "suv": "SUV", 
-      "minibus": "Minivan",
-      "bus": "Van",
-      "utilitaire": "Utilitaire"
+      berline: "Berline",
+      suv: "SUV",
+      minibus: "Minivan",
+      bus: "Van",
+      utilitaire: "Utilitaire",
     };
     return mapping[vehicleType] || vehicleType;
   };
@@ -33,7 +70,7 @@ export default function HomePage() {
     setIsSearching(true);
     setSearchData(searchDataObj);
     setShowSearchResults(true);
-    
+
     // Scroll vers la section résultats après un court délai
     setTimeout(() => {
       const section = document.getElementById("search-results-section");
@@ -58,10 +95,13 @@ export default function HomePage() {
     <div className="min-h-screen bg-white">
       {/* Hero Section avec formulaire de recherche */}
       <HeroSection onSearch={handleSearch} />
-      
+
       {/* Section des résultats de recherche - s'affiche après une recherche */}
       {showSearchResults && (
-        <div id="search-results-section" className="w-full max-w-6xl mx-auto mt-12 px-4">
+        <div
+          id="search-results-section"
+          className="w-full max-w-6xl mx-auto mt-12 px-4"
+        >
           <div className="bg-white rounded-3xl shadow-lg p-6">
             {/* En-tête des résultats */}
             <div className="flex justify-between items-center mb-6">
@@ -71,18 +111,20 @@ export default function HomePage() {
                 </h2>
                 {searchData && (
                   <p className="text-gray-600 mt-1">
-                    {searchData.departure} → {searchData.arrival} • {" "}
-                    {searchData.departureDate && 
-                      new Date(searchData.departureDate).toLocaleDateString('fr-FR', { 
-                        day: 'numeric', 
-                        month: 'long',
-                        year: 'numeric'
-                      })
-                    }
+                    {searchData.departure} → {searchData.arrival} •{" "}
+                    {searchData.departureDate &&
+                      new Date(searchData.departureDate).toLocaleDateString(
+                        "fr-FR",
+                        {
+                          day: "numeric",
+                          month: "long",
+                          year: "numeric",
+                        }
+                      )}
                   </p>
                 )}
               </div>
-              
+
               {/* Bouton pour nouvelle recherche */}
               <button
                 onClick={resetSearch}
@@ -100,18 +142,74 @@ export default function HomePage() {
             )}
 
             {/* Liste des véhicules filtrés */}
-            {!isSearching && (
-              <VehicleList 
-                categoryName={searchData?.vehicle ? mapVehicleType(searchData.vehicle) : undefined}
-                searchData={searchData}
-                showFiltered={true}
-              />
+            {!isSearching && searchData?.results && (
+              <div className="space-y-4">
+                {searchData.results.map((trajet: any) => (
+                  <div
+                    key={trajet.id}
+                    className="border border-gray-200 rounded-lg p-4 hover:shadow-lg transition-all duration-200"
+                  >
+                    <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
+                      {/* Photo de la voiture */}
+                      <div className="flex-shrink-0">
+                        <div className="w-20 h-20 rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center">
+                          {trajet.vehicule.image &&
+                          trajet.vehicule.image.length > 0 ? (
+                            <img
+                              src={trajet.vehicule.image[0]}
+                              alt={`${trajet.vehicule.marque} ${trajet.vehicule.model}`}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+                              <span className="text-gray-400 text-xs">
+                                Image
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="font-medium text-gray-800">
+                            {trajet.villeDepart.name}
+                          </span>
+                          <span className="text-gray-400">→</span>
+                          <span className="font-medium text-gray-800">
+                            {trajet.villeArrivee.name}
+                          </span>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600">
+                          <span>
+                            {trajet.vehicule.marque} {trajet.vehicule.model}
+                          </span>
+                          <span>{trajet.vehicule.nombrePlace} places</span>
+                          <span>{trajet.vehicule.categorie}</span>
+                          {trajet.vehicule.climatisation && (
+                            <span>Climatisé</span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="text-right">
+                        <div className="text-2xl font-bold text-[#f24c74]">
+                          {trajet.prix} CFA
+                        </div>
+                        <button className="bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white px-6 py-2 rounded-full text-sm font-medium hover:from-[#e03e5c] hover:to-[#e55a59] transition-all mt-2">
+                          Réserver
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         </div>
       )}
-      
-      
+
       <VillesDispo />
       <Footer />
     </div>

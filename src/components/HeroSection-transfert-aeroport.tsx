@@ -36,7 +36,6 @@ export default function HeroSectionTransfertAeroport({
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
-        backgroundColor: "#f24c74",
       }}
     >
       {/* Overlay clair */}

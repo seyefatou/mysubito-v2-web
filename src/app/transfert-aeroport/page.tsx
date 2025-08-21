@@ -96,6 +96,43 @@ export default function TransfertAeroport() {
       | undefined,
   });
 
+  // Vérifier s'il y a des résultats de recherche dans localStorage
+  useEffect(() => {
+    const storedResults = localStorage.getItem("searchResults");
+    const storedParams = localStorage.getItem("searchParams");
+
+    if (storedResults && storedParams) {
+      try {
+        const results = JSON.parse(storedResults);
+        const params = JSON.parse(storedParams);
+
+        // Vérifier que c'est bien pour un trajet aéroport
+        if (params.tripType === "aeroport_shuttle") {
+          setSearchData({
+            isValid: true,
+            category: params.vehicleCategory || "",
+            categoryName: params.vehicleCategory || "",
+            vehiclesList: results,
+            searchDetails: {
+              departure: params.departureCity,
+              arrival: params.arrivalCity,
+              departureDate: new Date(params.departureDate),
+              tripType: "one_way" as const,
+              tripDirection: "aeroport" as const,
+              fromAirport: params.airportDirection === "from_airport",
+            },
+          });
+
+          // Nettoyer localStorage après avoir récupéré les données
+          localStorage.removeItem("searchResults");
+          localStorage.removeItem("searchParams");
+        }
+      } catch (error) {
+        console.error("Erreur lors de la récupération des résultats:", error);
+      }
+    }
+  }, []);
+
   const isMaintenance = process.env.NEXT_PUBLIC_ENV;
   if (isMaintenance === "development") {
     router.push("/maintenance");
@@ -138,7 +175,11 @@ export default function TransfertAeroport() {
 
   // Scroll automatique à chaque recherche
   useEffect(() => {
-    if (searchData.isValid && vehicleListRef.current) {
+    if (
+      searchData.isValid &&
+      vehicleListRef.current &&
+      searchData.vehiclesList.length > 0
+    ) {
       // Petit délai pour s'assurer que le DOM est mis à jour
       setTimeout(() => {
         vehicleListRef.current?.scrollIntoView({
@@ -147,7 +188,7 @@ export default function TransfertAeroport() {
         });
       }, 100);
     }
-  }, [searchData.vehiclesList]); // Changé de searchData.isValid à searchData.vehiclesList
+  }, [searchData.vehiclesList, searchData.isValid]); // Ajout de searchData.isValid pour capturer les changements depuis localStorage
 
   return (
     <div className="min-h-screen bg-white">
