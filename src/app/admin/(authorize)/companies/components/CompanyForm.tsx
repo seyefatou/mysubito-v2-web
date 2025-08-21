@@ -122,17 +122,7 @@ export default function CompanyForm({ editingCompany, setEditingCompany, onSucce
             setLoading(false);
         }
     };
-    const cancel = () => {
-        form.reset({
-            nomCompagny: "",
-            emailCompagny: "",
-            telephoneCompagny: "",
-            adresseCompagny: "",
-            logo: "",
-            statut: "ACTIVE",
-        });
-        if (setEditingCompany) setEditingCompany(null);
-    };
+
 
     return (
         <Card className="w-full max-w-lg shadow-lg">
