@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { toast } from "sonner";
 import {
   Form,
   FormControl,
@@ -35,9 +36,15 @@ export default function LoginForm() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
+      toast.info("Connexion en cours...", {
+        description: "Vérification de vos identifiants",
+      });
       await login(values);
     } catch (error) {
       console.error("Form submission error", error);
+      toast.error("Erreur de connexion", {
+        description: "Vérifiez vos identifiants et réessayez",
+      });
     }
   }
 

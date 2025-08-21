@@ -9,6 +9,7 @@ export const PAGE_TITLES: Record<string, string> = {
   "/admin/register": "Inscription",
   "/admin/forgot-password": "Mot de passe oublié",
   "/admin/reset-password": "Réinitialiser le mot de passe",
+  "/admin/bookings": "Réservations",
 };
 
 export function getPageTitle(pathname: string): string {

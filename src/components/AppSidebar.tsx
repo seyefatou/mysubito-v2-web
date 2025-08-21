@@ -15,6 +15,7 @@ import {
   Building2,
   Users,
   ShieldUser,
+  Map,
 } from "lucide-react";
 
 import {
@@ -48,49 +49,59 @@ const menuItems = [
 const usersItems = [
   {
     title: "Administrateurs",
-    url: "/admins",
+    url: "/admin/users/administrateurs",
     icon: ShieldUser,
   },
   {
-    title: "Organisations",
-    url: "/organisations",
+    title: "Entreprises",
+    url: "/admin/companies",
     icon: Building2,
   },
   {
     title: "Clients",
-    url: "/clients",
+    url: "/admin/users/clients",
     icon: Users,
   },
-];
-
-const menuSettingsItems = [
   {
-    title: "Paramètres",
-    url: "/settings",
-    icon: Settings,
-  },
-  {
-    title: "Logs d'audit",
-    url: "/logs",
-    icon: Logs,
+    title: "Chauffeurs",
+    url: "/admin/users/drivers",
+    icon: ShieldUser,
   },
 ];
 
 const bookingsItems = [
   {
     title: "Réservations",
-    url: "/bookings",
+    url: "/admin/bookings",
     icon: Calendar,
   },
   {
     title: "Réservations en attente",
-    url: "/bookings/pending",
+    url: "/admin/bookings/pending",
     icon: Clock,
   },
   {
     title: "Réservations du jour",
-    url: "/bookings/today",
+    url: "/admin/bookings/today",
     icon: CalendarCheck,
+  },
+];
+
+const menuSettingsItems = [
+  {
+    title: "Paramètres",
+    url: "/admin/parametres",
+    icon: Settings,
+  },
+  {
+    title: "Trajets",
+    url: "/admin/trajets",
+    icon: Map,
+  },
+  {
+    title: "Logs d'audit",
+    url: "/admin/logs",
+    icon: Logs,
   },
 ];
 

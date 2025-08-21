@@ -16,12 +16,12 @@ export default function AccessCode() {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
-    console.log("Code soumis :", code);
 
     // Code d'accès admin fictif : '141224'
     if (code === "141224") {
       // Pose le cookie admin_code côté client
-      document.cookie = "admin_code=ok; path=/; max-age=600";
+      document.cookie =
+        "admin_code=ok; path=/; max-age=604800; Secure; SameSite=Strict";
       router.push("/admin/login");
     } else {
       toast.error("Code incorrect");

@@ -57,7 +57,6 @@ export default function ResetPasswordForm({ token }: { token: string }) {
     return null;
   }
   const onSubmit = (data: FormValues) => {
-    console.log("Données soumises :", data);
     setLoading(true);
     toast.success("Mot de passe réinitialisé avec succès");
     setTimeout(() => {

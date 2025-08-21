@@ -37,9 +37,7 @@ export interface ResetPasswordRequest {
 export interface ResetPasswordResponse {
   status: number;
   message: string;
-  data: {
-    user: User;
-  };
+  data: User;
 }
 
 export interface UpdateProfileRequest {
@@ -55,9 +53,7 @@ export interface UpdateProfileRequest {
 export interface UpdateProfileResponse {
   status: number;
   message: string;
-  data: {
-    user: User;
-  };
+  data: User | null;
 }
 
 // Interfaces pour la gestion des administrateurs
@@ -149,10 +145,12 @@ export interface DeleteAdminAccountResponse {
 class ApiService {
   private getAuthHeaders(): HeadersInit {
     const token = this.getAuthToken();
-    return {
+    const headers = {
       "Content-Type": "application/json",
       ...(token && { Authorization: `Bearer ${token}` }),
     };
+
+    return headers;
   }
 
   private async handleResponse<T>(response: Response): Promise<T> {
@@ -200,13 +198,15 @@ class ApiService {
   async resetPassword(
     passwords: ResetPasswordRequest
   ): Promise<ResetPasswordResponse> {
-    const response = await fetch(`${API_BASE_URL}/auth/admin/reset-password`, {
-      method: "POST",
+    const response = await fetch(`${API_BASE_URL}/auth/admin/change-password`, {
+      method: "PUT",
       headers: this.getAuthHeaders(),
       body: JSON.stringify(passwords),
     });
 
-    return this.handleResponse<ResetPasswordResponse>(response);
+    const data = await this.handleResponse<ResetPasswordResponse>(response);
+
+    return data;
   }
 
   async updateProfile(
@@ -299,7 +299,7 @@ class ApiService {
       {
         method: "PUT",
         headers: this.getAuthHeaders(),
-        // body: JSON.stringify(resetData),
+        body: JSON.stringify(resetData),
       }
     );
 
