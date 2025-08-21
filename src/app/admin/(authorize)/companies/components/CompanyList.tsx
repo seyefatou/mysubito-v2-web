@@ -43,9 +43,6 @@ export default function CompanyList({ onViewUsers }: Props) {
         }
     };
 
-    const handleCancelEdit = () => {
-        setEditingCompany(null);
-    };
 
     return (
         <div className="grid grid-cols-12 gap-6">

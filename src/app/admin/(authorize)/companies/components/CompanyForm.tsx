@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,7 +22,11 @@ import {
     FormMessage,
 } from "@/components/ui/form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { companyService, CompanyForm as CompanyFormType, Company } from "@/lib/companyService";
+import {
+    companyService,
+    CompanyForm as CompanyFormType,
+    Company,
+} from "@/lib/companyService";
 
 const companySchema = z.object({
     nomCompagny: z.string().min(2, "Nom de la compagnie trop court"),
@@ -55,10 +59,20 @@ export default function CompanyForm({ editingCompany, onSuccess }: Props) {
         },
     });
 
-    const statuts = ["PENDING", "ACTIVE", "DEACTIVATED", "BANNED", "DELETED"] as const;
+    // ✅ mémorisation pour éviter le warning de dépendances
+    const statuts = useMemo(
+        () => ["PENDING", "ACTIVE", "DEACTIVATED", "BANNED", "DELETED"] as const,
+        []
+    );
 
-    const castStatut = (statut: string) =>
-        statuts.includes(statut as any) ? (statut as typeof statuts[number]) : "ACTIVE";
+    // ✅ cast typé et stable
+    const castStatut = useCallback(
+        (statut: string): typeof statuts[number] =>
+            statuts.includes(statut as typeof statuts[number])
+                ? (statut as typeof statuts[number])
+                : "ACTIVE",
+        [statuts]
+    );
 
     useEffect(() => {
         if (editingCompany) {
@@ -73,7 +87,7 @@ export default function CompanyForm({ editingCompany, onSuccess }: Props) {
         } else {
             form.reset();
         }
-    }, [editingCompany]);
+    }, [editingCompany, form, castStatut]);
 
     const onSubmit = async (data: CompanyFormValues) => {
         setLoading(true);
@@ -112,7 +126,9 @@ export default function CompanyForm({ editingCompany, onSuccess }: Props) {
     return (
         <Card className="w-full max-w-lg shadow-lg">
             <CardHeader>
-                <CardTitle>{editingCompany ? "Modifier une Compagnie" : "Créer une Compagnie"}</CardTitle>
+                <CardTitle>
+                    {editingCompany ? "Modifier une Compagnie" : "Créer une Compagnie"}
+                </CardTitle>
             </CardHeader>
             <CardContent>
                 <Form {...form}>
@@ -188,7 +204,12 @@ export default function CompanyForm({ editingCompany, onSuccess }: Props) {
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Statut</FormLabel>
-                                    <Select onValueChange={(val) => field.onChange(val as CompanyFormType["statut"])} value={field.value}>
+                                    <Select
+                                        onValueChange={(val) =>
+                                            field.onChange(val as CompanyFormType["statut"])
+                                        }
+                                        value={field.value}
+                                    >
                                         <SelectTrigger>
                                             <SelectValue placeholder="Sélectionner un statut" />
                                         </SelectTrigger>
@@ -204,19 +225,34 @@ export default function CompanyForm({ editingCompany, onSuccess }: Props) {
                                 </FormItem>
                             )}
                         />
-                        <Button type="submit" className="w-full" disabled={loading}>
-                            {loading ? "En cours..." : editingCompany ? "Modifier la Compagnie" : "Créer la Compagnie"}
-                        </Button>
-                        {editingCompany && (
-                            <Button
-                                type="button"
-                                variant="outline"
-                                className="flex-1"
-                                onClick={() => form.reset() /* réinitialise les valeurs */}
-                            >
-                                Annuler
+                        <div className="flex gap-2">
+                            <Button type="submit" className="flex-1" disabled={loading}>
+                                {loading
+                                    ? "En cours..."
+                                    : editingCompany
+                                        ? "Modifier la Compagnie"
+                                        : "Créer la Compagnie"}
                             </Button>
-                        )}
+                            {editingCompany && (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="flex-1"
+                                    onClick={() =>
+                                        form.reset({
+                                            nomCompagny: "",
+                                            emailCompagny: "",
+                                            telephoneCompagny: "",
+                                            adresseCompagny: "",
+                                            logo: "",
+                                            statut: "ACTIVE",
+                                        })
+                                    }
+                                >
+                                    Annuler
+                                </Button>
+                            )}
+                        </div>
                     </form>
                 </Form>
             </CardContent>

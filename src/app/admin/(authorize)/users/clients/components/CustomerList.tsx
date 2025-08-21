@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
     Card,
     CardContent,
@@ -34,19 +34,19 @@ export default function CustomerList() {
     const [pageSize] = useState(2);
     const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
 
-    useEffect(() => {
-        fetchCustomers();
-    }, [page, pageSize]);
-
-    const fetchCustomers = async () => {
+    const fetchCustomers = useCallback(async () => {
         try {
             const res: CustomerListResponse = await customerService.getCustomers(page, pageSize);
-            setCustomers(res.data.list); // ✅ liste des clients
-            setTotal(res.data.total); // ✅ nombre total pour la pagination
+            setCustomers(res.data.list);
+            setTotal(res.data.total);
         } catch (err) {
             console.error("Erreur récupération clients:", err);
         }
-    };
+    }, [page, pageSize]);
+
+    useEffect(() => {
+        fetchCustomers();
+    }, [fetchCustomers]);
 
     const handleFilter = () => {
         setPage(1);
@@ -106,6 +106,7 @@ export default function CustomerList() {
                         </div>
                     </CardHeader>
                     <CardContent>
+                        {/* filtres */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                             <Input placeholder="Rechercher par nom" value={searchNom} onChange={(e) => setSearchNom(e.target.value)} />
                             <Input placeholder="Rechercher par téléphone" value={searchTelephone} onChange={(e) => setSearchTelephone(e.target.value)} />
@@ -136,6 +137,7 @@ export default function CustomerList() {
                             </Button>
                         </div>
 
+                        {/* tableau */}
                         <div className="overflow-x-auto">
                             <Table>
                                 <TableHeader>
@@ -175,6 +177,7 @@ export default function CustomerList() {
                             </Table>
                         </div>
 
+                        {/* pagination */}
                         <div className="flex justify-between items-center mt-6">
                             <Button
                                 variant="outline"

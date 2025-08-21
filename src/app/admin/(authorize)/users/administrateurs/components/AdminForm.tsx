@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -24,36 +24,41 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { adminService, AdminForm as AdminFormType, Admin } from "@/lib/userAdminService";
 
+// Constantes typées
+const roles = [
+    "ADMIN",
+    "PARTNER",
+    "USER_PARTNER",
+    "COMPAGNY",
+    "USER_COMPAGNY",
+    "CUSTOMER",
+    "DRIVER_PARTNER",
+    "DRIVER_COMPAGNY",
+    "DETAILLANT",
+] as const;
+
+const statuts = [
+    "PENDING",
+    "ACTIVE",
+    "DEACTIVATED",
+    "BANNED",
+    "DELETED",
+    "PAID",
+    "CONFIRMED",
+    "CANCELLED",
+    "COMPLETED",
+    "REFUNDED",
+] as const;
+
 const adminSchema = z.object({
     prenom: z.string().min(2, "Prénom trop court"),
     nom: z.string().min(2, "Nom trop court"),
     email: z.string().email("Email invalide"),
     telephone: z.string().min(8, "Numéro invalide"),
     adresse: z.string().optional(),
-    role: z.enum([
-        "ADMIN",
-        "PARTNER",
-        "USER_PARTNER",
-        "COMPAGNY",
-        "USER_COMPAGNY",
-        "CUSTOMER",
-        "DRIVER_PARTNER",
-        "DRIVER_COMPAGNY",
-        "DETAILLANT",
-    ]),
+    role: z.enum(roles),
     password: z.string().min(6, "Mot de passe trop court"),
-    statut: z.enum([
-        "PENDING",
-        "ACTIVE",
-        "DEACTIVATED",
-        "BANNED",
-        "DELETED",
-        "PAID",
-        "CONFIRMED",
-        "CANCELLED",
-        "COMPLETED",
-        "REFUNDED",
-    ]),
+    statut: z.enum(statuts),
 });
 
 type AdminFormValues = z.infer<typeof adminSchema>;
@@ -80,33 +85,18 @@ export default function AdminForm({ editingAdmin, onSuccess }: Props) {
         },
     });
 
-    const roles = [
-        "ADMIN",
-        "PARTNER",
-        "USER_PARTNER",
-        "COMPAGNY",
-        "USER_COMPAGNY",
-        "CUSTOMER",
-        "DRIVER_PARTNER",
-        "DRIVER_COMPAGNY",
-        "DETAILLANT",
-    ] as const;
+    // Cast role & statut avec typage strict
+    const castRole = useCallback(
+        (role: unknown): typeof roles[number] =>
+            roles.includes(role as typeof roles[number]) ? (role as typeof roles[number]) : "ADMIN",
+        []
+    );
 
-    const statuts = [
-        "PENDING",
-        "ACTIVE",
-        "DEACTIVATED",
-        "BANNED",
-        "DELETED",
-        "PAID",
-        "CONFIRMED",
-        "CANCELLED",
-        "COMPLETED",
-        "REFUNDED",
-    ] as const;
-
-    const castRole = (role: string) => (roles.includes(role as any) ? (role as typeof roles[number]) : "ADMIN");
-    const castStatut = (statut: string) => (statuts.includes(statut as any) ? (statut as typeof statuts[number]) : "ACTIVE");
+    const castStatut = useCallback(
+        (statut: unknown): typeof statuts[number] =>
+            statuts.includes(statut as typeof statuts[number]) ? (statut as typeof statuts[number]) : "ACTIVE",
+        []
+    );
 
     useEffect(() => {
         if (editingAdmin) {
@@ -123,7 +113,7 @@ export default function AdminForm({ editingAdmin, onSuccess }: Props) {
         } else {
             form.reset();
         }
-    }, [editingAdmin]);
+    }, [editingAdmin, castRole, castStatut, form]);
 
     const onSubmit = async (data: AdminFormValues) => {
         setLoading(true);
@@ -139,13 +129,10 @@ export default function AdminForm({ editingAdmin, onSuccess }: Props) {
                 password: data.password,
             };
 
-            let res;
-            if (editingAdmin) {
-                res = await adminService.updateAdmin(editingAdmin.id, adminData);
-            } else {
-                res = await adminService.createAdmin(adminData);
-            }
-            console.log("Response:", res);
+            const res = editingAdmin
+                ? await adminService.updateAdmin(editingAdmin.id, adminData)
+                : await adminService.createAdmin(adminData);
+
             if (res.status !== 200 && res.status !== 201) {
                 throw new Error(res.message || "Erreur lors de l'opération");
             }
@@ -164,11 +151,14 @@ export default function AdminForm({ editingAdmin, onSuccess }: Props) {
     return (
         <Card className="w-full max-w-lg shadow-lg">
             <CardHeader>
-                <CardTitle>{editingAdmin ? "Modifier un Administrateur" : "Créer un Administrateur"}</CardTitle>
+                <CardTitle>
+                    {editingAdmin ? "Modifier un Administrateur" : "Créer un Administrateur"}
+                </CardTitle>
             </CardHeader>
             <CardContent>
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                        {/* Prénom */}
                         <FormField
                             control={form.control}
                             name="prenom"
@@ -182,6 +172,7 @@ export default function AdminForm({ editingAdmin, onSuccess }: Props) {
                                 </FormItem>
                             )}
                         />
+                        {/* Nom */}
                         <FormField
                             control={form.control}
                             name="nom"
@@ -195,6 +186,7 @@ export default function AdminForm({ editingAdmin, onSuccess }: Props) {
                                 </FormItem>
                             )}
                         />
+                        {/* Email */}
                         <FormField
                             control={form.control}
                             name="email"
@@ -208,6 +200,7 @@ export default function AdminForm({ editingAdmin, onSuccess }: Props) {
                                 </FormItem>
                             )}
                         />
+                        {/* Téléphone */}
                         <FormField
                             control={form.control}
                             name="telephone"
@@ -221,6 +214,7 @@ export default function AdminForm({ editingAdmin, onSuccess }: Props) {
                                 </FormItem>
                             )}
                         />
+                        {/* Adresse */}
                         <FormField
                             control={form.control}
                             name="adresse"
@@ -234,32 +228,33 @@ export default function AdminForm({ editingAdmin, onSuccess }: Props) {
                                 </FormItem>
                             )}
                         />
+                        {/* Rôle */}
                         <FormField
                             control={form.control}
                             name="role"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Rôle</FormLabel>
-                                    <Select onValueChange={(val) => field.onChange(val as AdminFormType["role"])} value={field.value}>
+                                    <Select
+                                        onValueChange={(val) => field.onChange(val as AdminFormType["role"])}
+                                        value={field.value}
+                                    >
                                         <SelectTrigger>
                                             <SelectValue placeholder="Choisir un rôle" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="ADMIN">ADMIN</SelectItem>
-                                            <SelectItem value="PARTNER">PARTNER</SelectItem>
-                                            <SelectItem value="USER_PARTNER">USER_PARTNER</SelectItem>
-                                            <SelectItem value="COMPAGNY">COMPAGNY</SelectItem>
-                                            <SelectItem value="USER_COMPAGNY">USER_COMPAGNY</SelectItem>
-                                            <SelectItem value="CUSTOMER">CUSTOMER</SelectItem>
-                                            <SelectItem value="DRIVER_PARTNER">DRIVER_PARTNER</SelectItem>
-                                            <SelectItem value="DRIVER_COMPAGNY">DRIVER_COMPAGNY</SelectItem>
-                                            <SelectItem value="DETAILLANT">DETAILLANT</SelectItem>
+                                            {roles.map((r) => (
+                                                <SelectItem key={r} value={r}>
+                                                    {r}
+                                                </SelectItem>
+                                            ))}
                                         </SelectContent>
                                     </Select>
                                     <FormMessage />
                                 </FormItem>
                             )}
                         />
+                        {/* Mot de passe */}
                         <FormField
                             control={form.control}
                             name="password"
@@ -273,35 +268,39 @@ export default function AdminForm({ editingAdmin, onSuccess }: Props) {
                                 </FormItem>
                             )}
                         />
+                        {/* Statut */}
                         <FormField
                             control={form.control}
                             name="statut"
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Statut</FormLabel>
-                                    <Select onValueChange={(val) => field.onChange(val as AdminFormType["statut"])} value={field.value}>
+                                    <Select
+                                        onValueChange={(val) => field.onChange(val as AdminFormType["statut"])}
+                                        value={field.value}
+                                    >
                                         <SelectTrigger>
                                             <SelectValue placeholder="Sélectionner un statut" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="PENDING">PENDING</SelectItem>
-                                            <SelectItem value="ACTIVE">ACTIVE</SelectItem>
-                                            <SelectItem value="DEACTIVATED">DEACTIVATED</SelectItem>
-                                            <SelectItem value="BANNED">BANNED</SelectItem>
-                                            <SelectItem value="DELETED">DELETED</SelectItem>
-                                            <SelectItem value="PAID">PAID</SelectItem>
-                                            <SelectItem value="CONFIRMED">CONFIRMED</SelectItem>
-                                            <SelectItem value="CANCELLED">CANCELLED</SelectItem>
-                                            <SelectItem value="COMPLETED">COMPLETED</SelectItem>
-                                            <SelectItem value="REFUNDED">REFUNDED</SelectItem>
+                                            {statuts.map((s) => (
+                                                <SelectItem key={s} value={s}>
+                                                    {s}
+                                                </SelectItem>
+                                            ))}
                                         </SelectContent>
                                     </Select>
                                     <FormMessage />
                                 </FormItem>
                             )}
                         />
+                        {/* Bouton submit */}
                         <Button type="submit" className="w-full" disabled={loading}>
-                            {loading ? "En cours..." : editingAdmin ? "Modifier l'Admin" : "Créer l'Admin"}
+                            {loading
+                                ? "En cours..."
+                                : editingAdmin
+                                    ? "Modifier l'Admin"
+                                    : "Créer l'Admin"}
                         </Button>
                     </form>
                 </Form>

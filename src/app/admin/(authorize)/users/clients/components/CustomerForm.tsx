@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -72,23 +72,32 @@ export default function CustomerForm({ editingCustomer, onSuccess }: Props) {
         },
     });
 
-    const statuts = [
-        "PENDING",
-        "ACTIVE",
-        "DEACTIVATED",
-        "BANNED",
-        "DELETED",
-        "PAID",
-        "CONFIRMED",
-        "CANCELLED",
-        "COMPLETED",
-        "REFUNDED",
-    ] as const;
+    // ✅ Mémoïser les statuts
+    const statuts = useMemo(
+        () =>
+            [
+                "PENDING",
+                "ACTIVE",
+                "DEACTIVATED",
+                "BANNED",
+                "DELETED",
+                "PAID",
+                "CONFIRMED",
+                "CANCELLED",
+                "COMPLETED",
+                "REFUNDED",
+            ] as const,
+        []
+    );
 
-    const castStatut = (statut: string) =>
-        statuts.includes(statut as any)
-            ? (statut as (typeof statuts)[number])
-            : "ACTIVE";
+    // ✅ Typage strict au lieu de any
+    const castStatut = useCallback(
+        (statut: string): (typeof statuts)[number] =>
+            statuts.includes(statut as (typeof statuts)[number])
+                ? (statut as (typeof statuts)[number])
+                : "ACTIVE",
+        [statuts]
+    );
 
     useEffect(() => {
         if (editingCustomer) {
@@ -104,7 +113,7 @@ export default function CustomerForm({ editingCustomer, onSuccess }: Props) {
         } else {
             form.reset();
         }
-    }, [editingCustomer]);
+    }, [editingCustomer, form, castStatut]); // ✅ fix deps
 
     const onSubmit = async (data: CustomerFormValues) => {
         setLoading(true);
@@ -128,7 +137,6 @@ export default function CustomerForm({ editingCustomer, onSuccess }: Props) {
             } else {
                 res = await customerService.createCustomer(customerData);
             }
-            console.log("Response:", res);
 
             if (res.status !== 200 && res.status !== 201) {
                 throw new Error(res.message || "Erreur lors de l'opération");
@@ -182,10 +190,7 @@ export default function CustomerForm({ editingCustomer, onSuccess }: Props) {
                                 <FormItem>
                                     <FormLabel>Nom</FormLabel>
                                     <FormControl>
-                                        <Input
-                                            placeholder="Dupont"
-                                            {...field}
-                                        />
+                                        <Input placeholder="Dupont" {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -198,10 +203,7 @@ export default function CustomerForm({ editingCustomer, onSuccess }: Props) {
                                 <FormItem>
                                     <FormLabel>Email</FormLabel>
                                     <FormControl>
-                                        <Input
-                                            placeholder="exemple@mail.com"
-                                            {...field}
-                                        />
+                                        <Input placeholder="exemple@mail.com" {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -214,10 +216,7 @@ export default function CustomerForm({ editingCustomer, onSuccess }: Props) {
                                 <FormItem>
                                     <FormLabel>Téléphone</FormLabel>
                                     <FormControl>
-                                        <Input
-                                            placeholder="+221 77 123 45 67"
-                                            {...field}
-                                        />
+                                        <Input placeholder="+221 77 123 45 67" {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -243,11 +242,7 @@ export default function CustomerForm({ editingCustomer, onSuccess }: Props) {
                                 <FormItem>
                                     <FormLabel>Mot de passe</FormLabel>
                                     <FormControl>
-                                        <Input
-                                            type="password"
-                                            placeholder="********"
-                                            {...field}
-                                        />
+                                        <Input type="password" placeholder="********" {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -282,11 +277,7 @@ export default function CustomerForm({ editingCustomer, onSuccess }: Props) {
                                 </FormItem>
                             )}
                         />
-                        <Button
-                            type="submit"
-                            className="w-full"
-                            disabled={loading}
-                        >
+                        <Button type="submit" className="w-full" disabled={loading}>
                             {loading
                                 ? "En cours..."
                                 : editingCustomer
