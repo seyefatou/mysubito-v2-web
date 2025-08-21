@@ -20,12 +20,12 @@ import { Button } from "@/components/ui/button";
 import { Pencil, Users } from "lucide-react";
 import { Company, companyService } from "@/lib/companyService";
 import CompanyForm from "./CompanyForm";
+import { useRouter } from "next/navigation";
 
-interface Props {
-    onViewUsers?: (companyId: number) => void; // callback pour afficher les users
-}
 
-export default function CompanyList({ onViewUsers }: Props) {
+
+export default function CompanyList() {
+    const router = useRouter();
     const [companies, setCompanies] = useState<Company[]>([]);
     const [searchNom, setSearchNom] = useState("");
     const [editingCompany, setEditingCompany] = useState<Company | null>(null);
@@ -88,7 +88,9 @@ export default function CompanyList({ onViewUsers }: Props) {
                                                     <Button
                                                         size="sm"
                                                         variant="outline"
-                                                        onClick={() => onViewUsers?.(company.id)}
+                                                        onClick={() =>
+                                                            router.push(`/admin/companies/${company.id}/users`)
+                                                        }
                                                     >
                                                         <Users className="w-4 h-4" />
                                                     </Button>
@@ -113,7 +115,7 @@ export default function CompanyList({ onViewUsers }: Props) {
                 <CompanyForm
                     editingCompany={editingCompany}
                     setEditingCompany={setEditingCompany}
-                    
+
                     onSuccess={fetchCompanies}
                 />
             </div>

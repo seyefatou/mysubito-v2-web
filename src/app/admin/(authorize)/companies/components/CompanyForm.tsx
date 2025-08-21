@@ -45,7 +45,7 @@ interface Props {
     onSuccess?: () => Promise<void>;
 }
 
-export default function CompanyForm({ editingCompany, setEditingCompany, onSuccess }: Props) {
+export default function CompanyForm({ editingCompany, onSuccess }: Props) {
     const [loading, setLoading] = useState(false);
 
     const form = useForm<CompanyFormValues>({
