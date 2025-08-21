@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect, useCallback } from "react";
 import Header from "./Header";
 import BookingForm from "./BookingForm";
 import TestimonialsAndDownload from "./TestimonialsAndDownload";
@@ -10,6 +10,55 @@ interface HeroSectionProps {
 }
 
 export default function HeroSection({ onSearch }: HeroSectionProps) {
+  // Vérifier que onSearch est bien reçu
+  useEffect(() => {
+    console.log("HeroSection - Montage du composant");
+    console.log("HeroSection - onSearch prop reçu:", onSearch);
+    console.log("HeroSection - typeof onSearch:", typeof onSearch);
+    console.log("HeroSection - onSearch est une fonction?", typeof onSearch === 'function');
+    
+    if (!onSearch) {
+      console.error("HeroSection - ERREUR: onSearch est undefined ou null!");
+    } else if (typeof onSearch !== 'function') {
+      console.error("HeroSection - ERREUR: onSearch n'est pas une fonction! Type reçu:", typeof onSearch);
+    } else {
+      console.log("HeroSection - ✅ onSearch est une fonction valide");
+    }
+  }, [onSearch]);
+
+  // Wrapper pour la fonction onSearch avec validation et gestion d'erreur
+  const handleInterCitySearch = useCallback((searchData: any) => {
+    console.log("HeroSection - handleInterCitySearch appelé");
+    console.log("HeroSection - Données de recherche reçues:", searchData);
+    console.log("HeroSection - État actuel de onSearch:", onSearch);
+    console.log("HeroSection - Type actuel de onSearch:", typeof onSearch);
+    
+    try {
+      if (!onSearch) {
+        console.error("HeroSection - ERREUR: onSearch est undefined ou null");
+        console.trace("Stack trace pour debug:");
+        return;
+      }
+      
+      if (typeof onSearch !== 'function') {
+        console.error("HeroSection - ERREUR: onSearch n'est pas une fonction");
+        console.error("Type reçu:", typeof onSearch);
+        console.error("Valeur reçue:", onSearch);
+        console.trace("Stack trace pour debug:");
+        return;
+      }
+      
+      console.log("HeroSection - ✅ Appel de onSearch avec les données...");
+      onSearch(searchData);
+      console.log("HeroSection - ✅ onSearch appelé avec succès!");
+      
+    } catch (error) {
+      console.error("HeroSection - ❌ ERREUR lors de l'appel de onSearch:", error);
+      console.error("Message d'erreur:", error instanceof Error ? error.message : 'Erreur inconnue');
+      console.error("Stack trace:", error instanceof Error ? error.stack : 'Pas de stack trace');
+    }
+  }, [onSearch]);
+
   return (
     <section
       className="relative min-h-screen bg-no-repeat bg-right-top bg-cover mt-auto"
@@ -60,9 +109,9 @@ export default function HeroSection({ onSearch }: HeroSectionProps) {
         </div>
         {/* Formulaire en bas */}
         <div className="px-2 sm:px-4 md:px-6 lg:px-8 mt-10">
-          {/* Intégrer le formulaire de recherche */}
+          {/* Intégrer le formulaire de recherche avec la fonction wrapper */}
           <div className="flex justify-center">
-            <InterCitySearchComponent onSearch={onSearch} />
+            <InterCitySearchComponent onSearch={handleInterCitySearch} />
           </div>
         </div>
         <div>

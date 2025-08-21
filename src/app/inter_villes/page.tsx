@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import HeroSection from "@/components/HeroSection";
 import Footer from "@/components/Footer";
@@ -83,14 +83,28 @@ export default function HomePage() {
       | undefined,
   });
 
-  const isMaintenance = process.env.NEXT_PUBLIC_ENV;
-  if (isMaintenance === "development") {
-    router.push("/maintenance");
-  }
+  // Vérifier l'environnement
+  useEffect(() => {
+    const isMaintenance = process.env.NEXT_PUBLIC_ENV;
+    if (isMaintenance === "development") {
+      router.push("/maintenance");
+    }
+  }, [router]);
 
-  // Fonction appelée quand l'utilisateur fait une recherche
-  const handleSearch = (data: any) => {
-    console.log("Recherche lancée:", data);
+  // Fonction appelée quand l'utilisateur fait une recherche - Utiliser useCallback
+  const handleSearch = useCallback((data: any) => {
+    console.log("HomePage - handleSearch appelé avec:", data);
+    
+    // Vérifier les données reçues
+    if (!data) {
+      console.error("HomePage - Aucune donnée reçue dans handleSearch");
+      return;
+    }
+    
+    // Afficher les détails des données
+    console.log("HomePage - Type de données:", typeof data);
+    console.log("HomePage - Clés des données:", Object.keys(data));
+    console.log("HomePage - vehiclesList:", data.vehiclesList);
     
     setSearchData({
       isValid: true,
@@ -107,11 +121,34 @@ export default function HomePage() {
         fromAirport: data.fromAirport,
       },
     });
-  };
+    
+    console.log("HomePage - searchData mis à jour avec:", {
+      isValid: true,
+      category: data.vehicle || "",
+      categoryName: data.vehicle || "",
+      vehiclesListLength: (data.vehiclesList || []).length,
+      searchDetails: {
+        departure: data.departure,
+        arrival: data.arrival,
+        departureDate: data.departureDate,
+        returnDate: data.returnDate,
+        tripType: data.tripType,
+        tripDirection: data.tripDirection,
+        fromAirport: data.fromAirport,
+      },
+    });
+  }, []); // Tableau de dépendances vide car la fonction ne dépend d'aucune valeur externe
+
+  // Vérifier que handleSearch est bien une fonction
+  useEffect(() => {
+    console.log("HomePage - handleSearch est-il une fonction?", typeof handleSearch === 'function');
+    console.log("HomePage - handleSearch:", handleSearch);
+  }, [handleSearch]);
 
   // Scroll automatique quand searchData devient valide
   useEffect(() => {
     if (searchData.isValid && vehicleListRef.current) {
+      console.log("HomePage - Scroll vers les résultats");
       vehicleListRef.current.scrollIntoView({
         behavior: "smooth",
         block: "start",

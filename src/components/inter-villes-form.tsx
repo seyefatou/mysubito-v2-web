@@ -862,12 +862,12 @@ export default function InterCitySearchComponent({ onSearch }: InterCitySearchPr
       
       if (!departureCityData || !arrivalCityData) {
         console.error('Villes non trouvées dans les données chargées');
-        // console.log('Villes disponibles:', citiesData.map(c => ${c.name} (ID: ${c.id})));
+        console.log('Villes disponibles:', citiesData.map(c => `${c.name} (ID: ${c.id})`));
         return [];
       }
 
-      // console.log(Départ: ${departureCityData.name} (ID: ${departureCityData.id}));
-      // console.log(Arrivée: ${arrivalCityData.name} (ID: ${arrivalCityData.id}));
+      console.log(`Départ: ${departureCityData.name} (ID: ${departureCityData.id})`);
+      console.log(`Arrivée: ${arrivalCityData.name} (ID: ${arrivalCityData.id})`);
 
       // Mapper le type de véhicule sélectionné avec la catégorie API
       let vehiculeCategorie = "";
@@ -915,7 +915,7 @@ export default function InterCitySearchComponent({ onSearch }: InterCitySearchPr
       
       // Retourner la liste des trajets
       const vehiclesList = data.data?.list || [];
-      // console.log(✅ ${vehiclesList.length} trajets/véhicules trouvés);
+      console.log(`✅ ${vehiclesList.length} trajets/véhicules trouvés`);
       
       // Afficher les détails de chaque trajet
       vehiclesList.forEach((trajet: TrajetInterVilleData, index: number) => {
@@ -1165,7 +1165,7 @@ Trajet ${index + 1}:
                   // Récupérer les véhicules disponibles
                   const vehiclesList = await fetchVehicles();
                   
-                  // console.log(📊 Résultat: ${vehiclesList.length} véhicules trouvés);
+                  console.log(`📊 Résultat: ${vehiclesList.length} véhicules trouvés`);
                   
                   const searchDataObj: SearchData = {
                     tripType: roundTrip,
@@ -1182,7 +1182,12 @@ Trajet ${index + 1}:
                   console.log("📤 Envoi des données au composant parent:", searchDataObj);
                   
                   // Remonter les données de recherche au composant parent
-                  onSearch(searchDataObj);
+                  if (onSearch && typeof onSearch === 'function') {
+                    onSearch(searchDataObj);
+                  } else {
+                    console.error('onSearch prop is not defined or is not a function');
+                    console.log('Search data:', searchDataObj);
+                  }
                 }}
                 className={`font-medium px-8 py-3 rounded-full transition-opacity text-base ${
                   isFormValid() 
