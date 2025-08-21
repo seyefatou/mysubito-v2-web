@@ -46,7 +46,7 @@ export default function Header() {
       icon: (
         <Image src="/assets/icons/car.png" alt="car" width={18} height={18} />
       ),
-      link: "/inter-villes",
+      link: "/inter_villes",
       isActive: false,
     },
   ];

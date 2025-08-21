@@ -4,7 +4,7 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import HeroSection from "@/components/HeroSection";
 import Villes from "@/components/Villes";
-import Vehicule from "@/components/Vehicules";
+import Vehicule from "@/components/VehicleList";
 import Footer from "@/components/Footer";
 
 export default function HomePage() {
