@@ -23,6 +23,7 @@ interface HeaderProps {
     name: string;
     icon: React.ReactNode;
     link: string;
+    onClick?: () => void;
   }>;
   isAuth?: boolean;
   userName?: string;
@@ -59,7 +60,12 @@ export default function Header({
   };
 
   // Menu par défaut ou personnalisé
-  const defaultMenu = [
+  const defaultMenu: Array<{
+    name: string;
+    icon: React.ReactNode | null;
+    link: string;
+    onClick?: () => void;
+  }> = [
     {
       name: "Accueil",
       icon: null,
@@ -98,7 +104,8 @@ export default function Header({
     {
       name: "Retour",
       icon: <ArrowLeft className="w-5 h-5" />,
-      link: returnLink,
+      link: "#", // On utilisera onClick au lieu du link
+      onClick: () => router.back(),
     }
   ];
 
@@ -243,25 +250,47 @@ export default function Header({
               {/* Menu à gauche */}
               <nav className="flex gap-2 sm:gap-4">
                 {menu.map((item, index) => (
-                  <Link
-                    key={index}
-                    href={item.link}
-                    className={`flex items-center gap-1 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm ${
-                      pathname === item.link
-                        ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white font-medium"
-                        : "text-black hover:bg-gradient-to-r hover:from-[#f24c74] hover:to-[#f67773] hover:text-white"
-                    } transition-all duration-200`}
-                  >
-                    {item.icon}
-                    <span className="hidden sm:inline">{item.name}</span>
-                    <span className="sm:hidden">
-                      {item.name === "Transfert-Aeroport"
-                        ? "Transfert"
-                        : item.name === "Inter-Villes"
-                          ? "Inter-Villes"
-                          : item.name}
-                    </span>
-                  </Link>
+                  item.onClick ? (
+                    <button
+                      key={index}
+                      onClick={item.onClick}
+                      className={`flex items-center gap-1 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm ${
+                        pathname === item.link
+                          ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white font-medium"
+                          : "text-black hover:bg-gradient-to-r hover:from-[#f24c74] hover:to-[#f67773] hover:text-white"
+                      } transition-all duration-200`}
+                    >
+                      {item.icon}
+                      <span className="hidden sm:inline">{item.name}</span>
+                      <span className="sm:hidden">
+                        {item.name === "Transfert-Aeroport"
+                          ? "Transfert"
+                          : item.name === "Inter-Villes"
+                            ? "Inter-Villes"
+                            : item.name}
+                      </span>
+                    </button>
+                  ) : (
+                    <Link
+                      key={index}
+                      href={item.link}
+                      className={`flex items-center gap-1 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm ${
+                        pathname === item.link
+                          ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white font-medium"
+                          : "text-black hover:bg-gradient-to-r hover:from-[#f24c74] hover:to-[#f67773] hover:text-white"
+                      } transition-all duration-200`}
+                    >
+                      {item.icon}
+                      <span className="hidden sm:inline">{item.name}</span>
+                      <span className="sm:hidden">
+                        {item.name === "Transfert-Aeroport"
+                          ? "Transfert"
+                          : item.name === "Inter-Villes"
+                            ? "Inter-Villes"
+                            : item.name}
+                      </span>
+                    </Link>
+                  )
                 ))}
               </nav>
 
@@ -369,19 +398,37 @@ export default function Header({
         >
           <nav className="flex flex-col gap-2">
             {menu.map((item, index) => (
-              <Link
-                key={index}
-                href={item.link}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className={`flex items-center gap-2 px-4 py-3 rounded-lg text-base font-medium transition-all duration-200 ${
-                  pathname === item.link
-                    ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white"
-                    : "text-black hover:bg-gray-100"
-                }`}
-              >
-                {item.icon}
-                <span>{item.name}</span>
-              </Link>
+              item.onClick ? (
+                <button
+                  key={index}
+                  onClick={() => {
+                    item.onClick();
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className={`flex items-center gap-2 px-4 py-3 rounded-lg text-base font-medium transition-all duration-200 ${
+                    pathname === item.link
+                      ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white"
+                      : "text-black hover:bg-gray-100"
+                  }`}
+                >
+                  {item.icon}
+                  <span>{item.name}</span>
+                </button>
+              ) : (
+                <Link
+                  key={index}
+                  href={item.link}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={`flex items-center gap-2 px-4 py-3 rounded-lg text-base font-medium transition-all duration-200 ${
+                    pathname === item.link
+                      ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white"
+                      : "text-black hover:bg-gray-100"
+                  }`}
+                >
+                  {item.icon}
+                  <span>{item.name}</span>
+                </Link>
+              )
             ))}
           </nav>
 

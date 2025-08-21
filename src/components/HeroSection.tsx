@@ -6,12 +6,63 @@ import BookingForm from "./BookingForm";
 import TransferSearchComponent from "./ui/transfert-aeroport-search";
 import TestimonialsAndDownload from "./TestimonialsAndDownload";
 
+// Interface pour les véhicules
+interface Vehicule {
+  id: number;
+  marque: string;
+  model: string;
+  transmission: string;
+  nombrePlace: number;
+  petitBagage: number;
+  grandBagage: number;
+  statut: string;
+  ordre: number;
+  image: string[];
+  categorie: string;
+  climatisation: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Interface pour les locations (villes/aéroports)
+interface Location {
+  id: number;
+  name: string;
+  description?: string;
+  image?: string[];
+  isAeroport: boolean;
+  statut: string;
+  pays?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+// Interface pour les trajets aéroport
+interface TrajetAeroport {
+  id: number;
+  villeDepartId: number;
+  villeArriveeId: number;
+  vehiculeId: number;
+  prixAllerSimple: number;
+  prixAllerRetour: number;
+  statut: string;
+  prixAdresseSupplementaire: number;
+  prixSiegeBebe: number;
+  prixAnimalCompagnie: number;
+  createdAt: string;
+  updatedAt: string;
+  villeArrivee: Location;
+  villeDepart: Location;
+  vehicule: Vehicule;
+}
+
 interface HeroSectionProps {
   typeSearch?: string;
   onSearchSubmit?: (data: {
     isValid: boolean;
     category: string;
     categoryName: string;
+    vehiclesList?: TrajetAeroport[]; // LISTE DES VÉHICULES TROUVÉS
     searchDetails?: {
       departure: string;
       arrival: string;
@@ -33,30 +84,32 @@ export default function HeroSection({ typeSearch = "", onSearchSubmit }: HeroSec
         backgroundSize: "cover",
       }}
     >
-      {/* Overlay clair */}
-      <div className="absolute inset-0 z-0 bg-gradient-to-b from-transparent to-white/95 backdrop-blur-sm" />
+      {/* Overlay avec dégradé */}
+      <div className="absolute inset-0 z-0 bg-gradient-to-b from-transparent via-transparent to-white/95 backdrop-blur-sm" />
 
       {/* Contenu principal */}
       <div className="relative z-10">
         <Header />
 
-        <div className="flex flex-col items-start px-4 sm:px-6 md:px-10 pt-28 sm:pt-36">
-          {/* Titre + Avion */}
-          <h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-5xl font-bold leading-tight flex flex-wrap items-center gap-2 relative">
-            <span className="text-black">Découvrez votre</span>
-            <img
-              src="/assets/images/avion.png"
-              alt="avion"
-              className="inline-block w-16 sm:w-20 md:w-28 lg:w-36"
-            />
-          </h2>
+        <div className="flex flex-col items-start px-4 sm:px-6 md:px-10 pt-24 sm:pt-32 md:pt-36">
+          {/* Titre principal avec animation avion */}
+          <div className="relative">
+            <h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-5xl font-bold leading-tight flex flex-wrap items-center gap-2">
+              <span className="text-black">Découvrez votre</span>
+              <img
+                src="/assets/images/avion.png"
+                alt="avion"
+                className="inline-block w-16 sm:w-20 md:w-28 lg:w-36 animate-pulse"
+              />
+            </h2>
 
-          {/* Slogan en-dessous */}
-          <span className="text-[#f24c74] text-xl sm:text-2xl md:text-4xl lg:text-5xl font-bold">
-            destination <span className="text-black">de confort</span>
-          </span>
+            {/* Slogan */}
+            <span className="text-[#f24c74] text-xl sm:text-2xl md:text-4xl lg:text-5xl font-bold block mt-2">
+              destination <span className="text-black">de confort</span>
+            </span>
+          </div>
 
-          {/* Texte d'intro */}
+          {/* Description */}
           <p className="mt-6 text-base sm:text-lg text-gray-700 max-w-3xl leading-relaxed">
             Voyagez l'esprit tranquille vers la ville de votre choix. Nous mettons à
             votre disposition un service de transfert haut de gamme, alliant confort,
@@ -64,22 +117,25 @@ export default function HeroSection({ typeSearch = "", onSearchSubmit }: HeroSec
             distance, laissez-vous conduire vers votre destination en toute sérénité.
           </p>
 
-          {/* SVG décoratifs (masqués sur sm) */}
+          {/* Badges de garantie (uniquement pour la recherche) */}
+       
+
+          {/* SVG décoratifs */}
           <div className="hidden md:block absolute right-10 top-1/3 z-10 space-y-2">
-            <svg width="20" height="20" viewBox="0 0 100 100" className="rotate-45 opacity-60">
+            <svg width="20" height="20" viewBox="0 0 100 100" className="rotate-45 opacity-60 animate-bounce">
               <polygon points="0,0 100,50 0,100" fill="#000000" />
             </svg>
             <svg width="18" height="18" viewBox="0 0 100 100" className="-rotate-12 opacity-50">
               <polygon points="0,0 100,50 0,100" fill="#f4f2f2ff" />
             </svg>
-            <svg width="16" height="16" viewBox="0 0 100 100" className="rotate-12 opacity-40">
+            <svg width="16" height="16" viewBox="0 0 100 100" className="rotate-12 opacity-40 animate-bounce" style={{ animationDelay: '0.5s' }}>
               <polygon points="0,0 100,50 0,100" fill="#000000" />
             </svg>
           </div>
         </div>
 
-        {/* Formulaire conditionnel */}
-        <div className="px-2 sm:px-4 md:px-6 lg:px-8 mt-10">
+        {/* Formulaire de recherche */}
+        <div className="px-2 sm:px-4 md:px-6 lg:px-8 mt-8 sm:mt-10">
           {typeSearch === "" ? (
             <BookingForm />
           ) : (
@@ -87,12 +143,14 @@ export default function HeroSection({ typeSearch = "", onSearchSubmit }: HeroSec
           )}
         </div>
 
-        {/* Testimonials et Download - Affiché uniquement si pas de recherche */}
-        {typeSearch === "" ? (
-          <div>
+        {/* Section témoignages - uniquement sur la page d'accueil */}
+        {typeSearch === "" && (
+          <div className="mt-16">
             <TestimonialsAndDownload />
           </div>
-        ) : null}
+        )}
+
+       
       </div>
     </section>
   );

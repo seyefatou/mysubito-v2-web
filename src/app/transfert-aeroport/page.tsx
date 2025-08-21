@@ -8,6 +8,60 @@ import VehicleList from "@/components/VehiclesList";
 import StatSection from "@/components/ui/stats";
 import Footer from "@/components/Footer";
 
+// Interface pour les trajets aéroport
+interface TrajetAeroport {
+  id: number;
+  villeDepartId: number;
+  villeArriveeId: number;
+  vehiculeId: number;
+  prixAllerSimple: number;
+  prixAllerRetour: number;
+  statut: string;
+  prixAdresseSupplementaire: number;
+  prixSiegeBebe: number;
+  prixAnimalCompagnie: number;
+  createdAt: string;
+  updatedAt: string;
+  villeArrivee: {
+    id: number;
+    name: string;
+    description?: string;
+    image?: string[];
+    isAeroport: boolean;
+    statut: string;
+    pays?: string;
+    createdAt?: string;
+    updatedAt?: string;
+  };
+  villeDepart: {
+    id: number;
+    name: string;
+    description?: string;
+    image?: string[];
+    isAeroport: boolean;
+    statut: string;
+    pays?: string;
+    createdAt?: string;
+    updatedAt?: string;
+  };
+  vehicule: {
+    id: number;
+    marque: string;
+    model: string;
+    transmission: string;
+    nombrePlace: number;
+    petitBagage: number;
+    grandBagage: number;
+    statut: string;
+    ordre: number;
+    image: string[];
+    categorie: string;
+    climatisation: boolean;
+    createdAt: string;
+    updatedAt: string;
+  };
+}
+
 export default function TransfertAeroport() {
   const router = useRouter();
   const vehicleListRef = useRef<HTMLDivElement | null>(null);
@@ -15,6 +69,7 @@ export default function TransfertAeroport() {
     isValid: false,
     category: "",
     categoryName: "",
+    vehiclesList: [] as TrajetAeroport[], // AJOUT DE LA LISTE DES VÉHICULES
     searchDetails: undefined as {
       departure: string;
       arrival: string;
@@ -35,6 +90,7 @@ export default function TransfertAeroport() {
     isValid: boolean;
     category: string;
     categoryName: string;
+    vehiclesList?: TrajetAeroport[]; // TYPE OPTIONNEL
     searchDetails?: {
       departure: string;
       arrival: string;
@@ -45,7 +101,10 @@ export default function TransfertAeroport() {
       fromAirport: boolean;
     };
   }) => {
-    setSearchData(data);
+    setSearchData({
+      ...data,
+      vehiclesList: data.vehiclesList || [] // S'ASSURER QUE LA LISTE EXISTE
+    });
   };
 
   // Scroll automatique quand searchData devient valide
@@ -72,10 +131,11 @@ export default function TransfertAeroport() {
           </div>
 
 
-          {/* Contenu VehicleList */}
+          {/* Contenu VehicleList - PASSER LA LISTE DES VÉHICULES */}
           <div className="bg-white relative z-10">
             <VehicleList 
               categoryName={searchData.categoryName} 
+              vehiclesList={searchData.vehiclesList} // PASSER LA LISTE ICI
               searchData={searchData.searchDetails}
             />
           </div>
