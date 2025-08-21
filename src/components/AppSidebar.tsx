@@ -62,6 +62,11 @@ const usersItems = [
     url: "/admin/users/clients",
     icon: Users,
   },
+  {
+    title: "Chauffeurs",
+    url: "/admin/users/drivers",
+    icon: ShieldUser,
+  },
 ];
 
 const bookingsItems = [
