@@ -5,6 +5,7 @@ import Header from "./Header";
 import BookingForm from "./BookingForm";
 import TestimonialsAndDownload from "./TestimonialsAndDownload";
 import Image from "next/image";
+import TransferSearchComponent from "./ui/transfert-aeroport-search";
 
 export default function HeroSection() {
   return (
@@ -89,6 +90,7 @@ export default function HeroSection() {
         {/* Formulaire en bas */}
         <div className="px-2   w-full sm:px-4 md:px-6 lg:px-8 my-12">
           <BookingForm />
+          {/* <TransferSearchComponent /> */}
         </div>
         <div>
           <TestimonialsAndDownload />

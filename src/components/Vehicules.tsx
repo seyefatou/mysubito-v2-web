@@ -16,7 +16,7 @@ const vehicleTypes = [
   { name: "Taxi standard", image: "/assets/images/taxi.png" },
 ];
 
-export default function Vehicule() {
+export default function VehiculeSection() {
   return (
     <section className="bg-[#F0EFEF] relative py-8 sm:py-12 md:py-16 px-4 sm:px-6 md:px-8">
       <div className="max-w-7xl mx-auto">

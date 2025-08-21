@@ -12,12 +12,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import { authService, User as UserType } from "@/lib/auth-service";
 
 export default function Header() {
   const router = useRouter();
+  const pathname = usePathname();
   const [language] = useState("FR");
   const [currency] = useState("XOF");
   const [region, setRegion] = useState("Sénégal");
@@ -210,7 +211,7 @@ export default function Header() {
       name: "Accueil",
       icon: null,
       link: "/",
-      isActive: true,
+      isActive: pathname === "/",
     },
     {
       name: "Transfert-Aeroport",
@@ -223,7 +224,9 @@ export default function Header() {
         />
       ),
       link: "/transfert-aeroport",
-      isActive: false,
+      isActive:
+        pathname === "/transfert-aeroport" ||
+        pathname.startsWith("/transfert-aeroport"),
     },
     {
       name: "Inter-Villes",
@@ -236,13 +239,14 @@ export default function Header() {
         />
       ),
       link: "/inter-villes",
-      isActive: false,
+      isActive:
+        pathname === "/inter-villes" || pathname.startsWith("/inter-villes"),
     },
   ];
 
   return (
     <header
-      className={`fixed top-0 left-0 w-full max-sm:bg-gradient-to-bl  max-sm:from-[#f24c74]  max-sm:to-[#f67773]  max-sm:shadow-lg sm:h-4 rounded-b-4xl  z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 w-full max-sm:bg-gradient-to-bl  max-sm:from-[#f24c74]  max-sm:to-[#f67773]  max-sm:shadow-lg sm:h-4 rounded-b-4xl  z-[9999] transition-all duration-300 ${
         isScrolled ? "bg- " : "bg-"
       }`}
     >

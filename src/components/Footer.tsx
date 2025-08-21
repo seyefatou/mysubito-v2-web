@@ -22,7 +22,7 @@ export default function Footer() {
   return (
     <footer className="bg-white relative text-white">
       <div className="bg-black">
-        <svg
+        {/* <svg
           width="1063"
           height="30"
           viewBox="0 0 1063 30"
@@ -38,7 +38,7 @@ export default function Footer() {
             d="M1060.49 1.3893e-05C1113.72 -1.52883e-05 303 1.05629e-05 303 1.05629e-05L303 30C303 30 807.992 30 893.259 30C978.525 30 950.904 7.39723e-05 1060.49 1.3893e-05Z"
             fill="#F0EFEF"
           />
-        </svg>
+        </svg> */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 items-center justify-center">
           {/* Bloc gauche : Newsletter */}
           <div className="flex flex-col items-center">

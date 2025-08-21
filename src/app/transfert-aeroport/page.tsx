@@ -7,6 +7,20 @@ import VillesDispo from "@/components/Villes-dispo";
 import VehicleList from "@/components/VehiclesList";
 import StatSection from "@/components/ui/stats";
 import Footer from "@/components/Footer";
+import HeroSectionTransfertAeroport from "@/components/HeroSection-transfert-aeroport";
+
+// Interface pour les locations
+interface Location {
+  id: number;
+  name: string;
+  description?: string;
+  image?: string[];
+  isAeroport: boolean;
+  statut: string;
+  pays?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
 
 // Interface pour les trajets aéroport
 interface TrajetAeroport {
@@ -66,18 +80,17 @@ export default function TransfertAeroport() {
   const router = useRouter();
   const vehicleListRef = useRef<HTMLDivElement | null>(null);
   const [searchData, setSearchData] = useState({
-    isValid: false,
+    isValid: false, // CHANGER À FALSE POUR CACHER PAR DÉFAUT
     category: "",
     categoryName: "",
-    vehiclesList: [] as TrajetAeroport[], // AJOUT DE LA LISTE DES VÉHICULES
+    vehiclesList: [] as TrajetAeroport[],
     searchDetails: undefined as
       | {
           departure: string;
           arrival: string;
-          departureDate: Date | null;
-          returnDate?: Date | null;
-          tripType: "one_way" | "round_trip";
-          tripDirection: "aeroport" | "inter_city";
+          departureDate: Date;
+          tripType: "one_way";
+          tripDirection: "aeroport";
           fromAirport: boolean;
         }
       | undefined,
@@ -92,7 +105,7 @@ export default function TransfertAeroport() {
     isValid: boolean;
     category: string;
     categoryName: string;
-    vehiclesList?: TrajetAeroport[]; // TYPE OPTIONNEL
+    vehiclesList?: TrajetAeroport[];
     searchDetails?: {
       departure: string;
       arrival: string;
@@ -103,26 +116,43 @@ export default function TransfertAeroport() {
       fromAirport: boolean;
     };
   }) => {
+    console.log("🔍 Recherche soumise:", data);
     setSearchData({
-      ...data,
-      vehiclesList: data.vehiclesList || [], // S&apos;ASSURER QUE LA LISTE EXISTE
+      isValid: data.isValid,
+      category: data.category,
+      categoryName: data.categoryName,
+      vehiclesList: data.vehiclesList || [],
+      searchDetails:
+        data.searchDetails && data.searchDetails.departureDate
+          ? {
+              departure: data.searchDetails.departure,
+              arrival: data.searchDetails.arrival,
+              departureDate: data.searchDetails.departureDate,
+              tripType: "one_way" as const,
+              tripDirection: "aeroport" as const,
+              fromAirport: data.searchDetails.fromAirport,
+            }
+          : undefined,
     });
   };
 
-  // Scroll automatique quand searchData devient valide
+  // Scroll automatique à chaque recherche
   useEffect(() => {
     if (searchData.isValid && vehicleListRef.current) {
-      vehicleListRef.current.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+      // Petit délai pour s'assurer que le DOM est mis à jour
+      setTimeout(() => {
+        vehicleListRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }, 100);
     }
-  }, [searchData.isValid]);
+  }, [searchData.vehiclesList]); // Changé de searchData.isValid à searchData.vehiclesList
 
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
-      <HeroSection typeSearch="flight" onSearchSubmit={handleSearchSubmit} />
+      <HeroSectionTransfertAeroport onSearchSubmit={handleSearchSubmit} />
 
       {/* VehicleList avec vague décorative */}
       {searchData.isValid && (
@@ -152,7 +182,7 @@ export default function TransfertAeroport() {
             />
           </div>
           {/* Stats Section */}
-          <StatSection />
+          {/* <StatSection /> */}
         </div>
       )}
 
