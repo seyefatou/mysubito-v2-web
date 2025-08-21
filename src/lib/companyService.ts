@@ -82,7 +82,7 @@ class CompanyService {
 
     // Mettre à jour une compagnie
     async updateCompany(id: number, company: CompanyForm): Promise<CompanyResponse> {
-        const response = await fetch(`${API_BASE_URL}/compagny/${id}/update`, {
+        const response = await fetch(`${API_BASE_URL}/compagny/${id}`, {
             method: "PUT",
             headers: this.getAuthHeaders(),
             body: JSON.stringify(company),

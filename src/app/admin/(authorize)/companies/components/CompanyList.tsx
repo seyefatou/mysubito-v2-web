@@ -112,6 +112,8 @@ export default function CompanyList({ onViewUsers }: Props) {
             <div className="col-span-12 lg:col-span-4">
                 <CompanyForm
                     editingCompany={editingCompany}
+                    setEditingCompany={setEditingCompany}
+                    
                     onSuccess={fetchCompanies}
                 />
             </div>
