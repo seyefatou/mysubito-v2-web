@@ -49,18 +49,23 @@ const menuItems = [
 const usersItems = [
   {
     title: "Administrateurs",
-    url: "/admins",
+    url: "/admin/users/administrateurs",
     icon: ShieldUser,
   },
   {
     title: "Entreprises",
-    url: "/admin/entreprises",
+    url: "/admin/companies",
     icon: Building2,
   },
   {
     title: "Clients",
-    url: "/admin/clients",
+    url: "/admin/users/clients",
     icon: Users,
+  },
+  {
+    title: "Chauffeurs",
+    url: "/admin/users/drivers",
+    icon: ShieldUser,
   },
 ];
 
