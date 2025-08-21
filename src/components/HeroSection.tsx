@@ -4,6 +4,7 @@ import React from "react";
 import Header from "./Header";
 import BookingForm from "./BookingForm";
 import TestimonialsAndDownload from "./TestimonialsAndDownload";
+import Image from "next/image";
 
 export default function HeroSection() {
   return (
@@ -31,9 +32,12 @@ export default function HeroSection() {
             <span className="text-black font-extrabold drop-shadow-2xl">
               Découvrez votre
             </span>
-            <img
+            <Image
               src="/assets/images/avion.png"
               alt="avion"
+              width={200}
+              height={200}
+              quality={100}
               className="inline-block w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 lg:w-24 lg:h-24 xl:w-28 xl:h-28"
             />
           </h2>
@@ -45,7 +49,7 @@ export default function HeroSection() {
           </div>
 
           {/* Texte d’intro */}
-          <p className="mt-6 text-base sm:text-lg font-light text-gray-700 max-w-3xl leading-relaxed">
+          <p className="mt-6  text-sm sm:text-lg font-light text-gray-700 max-w-3xl leading-relaxed">
             Voyagez l’esprit tranquille vers la ville de votre choix. Nous
             mettons à votre disposition un service de transfert haut de gamme,
             alliant confort, sécurité et ponctualité. Que ce soit pour un trajet

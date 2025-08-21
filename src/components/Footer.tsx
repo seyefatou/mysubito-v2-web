@@ -6,7 +6,7 @@ export default function Footer() {
     { name: "DAKAR", image: "/assets/images/monument.jpg" },
     { name: "SAINT-LOUIS", image: "/assets/images/saint_louis.png" },
     { name: "SALY", image: "/assets/images/saly.jpg" },
-    { name: "TAMBACOUNDA", image: "/assets/images/tamba.jpg" },
+    // { name: "TAMBACOUNDA", image: "/assets/images/tamba.jpg" },
   ];
 
   const gallery = [
@@ -20,8 +20,25 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="bg-white text-white">
+    <footer className="bg-white relative text-white">
       <div className="bg-black">
+        <svg
+          width="1063"
+          height="30"
+          viewBox="0 0 1063 30"
+          fill="none"
+          className=" bottom-0 left-0 w-full  self-center"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M2.51079 1.66096e-05C-50.7163 -1.25717e-05 760 1.3279e-05 760 1.3279e-05L760 30C760 30 255.008 30 169.741 30C84.4745 30 112.096 7.66888e-05 2.51079 1.66096e-05Z"
+            fill="#F0EFEF"
+          />
+          <path
+            d="M1060.49 1.3893e-05C1113.72 -1.52883e-05 303 1.05629e-05 303 1.05629e-05L303 30C303 30 807.992 30 893.259 30C978.525 30 950.904 7.39723e-05 1060.49 1.3893e-05Z"
+            fill="#F0EFEF"
+          />
+        </svg>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 items-center justify-center">
           {/* Bloc gauche : Newsletter */}
           <div className="flex flex-col items-center">
@@ -66,13 +83,13 @@ export default function Footer() {
               {destinations.map((dest, i) => (
                 <div
                   key={i}
-                  className="relative h-20 sm:h-24 md:h-28 w-full rounded-lg overflow-hidden"
+                  className="relative h-20 bg-gray-800 sm:h-24 md:h-28 w-full rounded-lg overflow-hidden"
                 >
                   <Image
                     src={dest.image}
                     alt={dest.name}
                     fill
-                    className="object-cover"
+                    className="object-cover opacity-35"
                   />
                   <div className="absolute inset-0 flex items-center justify-center">
                     <span className="font-bold text-white text-sm sm:text-base md:text-lg">

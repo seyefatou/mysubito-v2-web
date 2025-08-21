@@ -4,7 +4,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
-import { motion } from "framer-motion";
+import Image from "next/image";
 
 export default function TestimonialsAndDownload() {
   return (
@@ -43,10 +43,11 @@ export default function TestimonialsAndDownload() {
           >
             <SwiperSlide>
               <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3 p-3 sm:p-4 bg-white/80 backdrop-blur-sm rounded-lg">
-                <img
+                <Image
                   src="/assets/logo/logo_subito.png"
                   alt="Logo"
-                  className="w-16 h-8 sm:w-20 sm:h-10 md:w-24 md:h-12 flex-shrink-0"
+                  width={40}
+                  height={40}
                 />
                 <div className="flex flex-col sm:border-l-2 sm:pl-3 border-[#f24c74] flex-1 text-center sm:text-left">
                   <p className="italic text-gray-700 text-sm sm:text-base leading-relaxed">
@@ -62,10 +63,11 @@ export default function TestimonialsAndDownload() {
             </SwiperSlide>
             <SwiperSlide>
               <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3 p-3 sm:p-4 bg-white/80 backdrop-blur-sm rounded-lg">
-                <img
+                <Image
                   src="/assets/logo/logo_subito.png"
                   alt="Logo"
-                  className="w-16 h-8 sm:w-20 sm:h-10 md:w-24 md:h-12 flex-shrink-0"
+                  width={40}
+                  height={40}
                 />
                 <div className="flex flex-col sm:border-l-2 sm:pl-3 border-[#f24c74] flex-1 text-center sm:text-left">
                   <p className="italic text-gray-700 text-sm sm:text-base leading-relaxed">
@@ -79,8 +81,6 @@ export default function TestimonialsAndDownload() {
                 </div>
               </div>
             </SwiperSlide>
-
-            {/* Ajouter d'autres témoignages ici */}
           </Swiper>
         </div>
       </div>

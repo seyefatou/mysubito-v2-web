@@ -242,20 +242,20 @@ export default function Header() {
 
   return (
     <header
-      className={`fixed top-0 left-0 w-full h-44 z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 w-full max-sm:bg-gradient-to-bl  max-sm:from-[#f24c74]  max-sm:to-[#f67773]  max-sm:shadow-lg sm:h-4 rounded-b-4xl  z-50 transition-all duration-300 ${
         isScrolled ? "bg- " : "bg-"
       }`}
     >
-      <div className="flex items-center justify-between lg:pl-10 py-2 sm:py-0  h-16 sm:h-[64px]">
+      <div className="flex items-center justify-between  lg:pl-10 py-2 sm:py-0  h-16 sm:h-[64px]">
         {/* Logo */}
-        <div className="text-lg sm:text-xl  font-semibold text-black flex items-center gap-1">
-          <Image
+        <div className="text-lg sm:text-xl  font-semibold text-black flex items-center ">
+          {/* <Image
             src="/assets/logo/logo_subito.png"
             alt="Mysubito"
-            width={100}
+            width={32}
             height={32}
             // className="sm:w-8 sm:h-8"
-          />
+          /> */}
           <span className="hidden sm:inline">Mysubito</span>
           <span className="text-xs sm:text-sm font-normal hidden sm:inline">
             .net
@@ -453,13 +453,13 @@ export default function Header() {
 
         {/* Mobile Menu Button */}
         <button
-          className="lg:hidden bg-white border border-gray-300 rounded-full p-1.5 sm:p-2 shadow-sm"
+          className="lg:hidden bg-white border border-gray-300 rounded-full max-sm:mr-6 p-1.5 sm:p-2 shadow-sm"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
         >
           {isMobileMenuOpen ? (
             <X className="w-5 h-5 sm:w-6 sm:h-6" />
           ) : (
-            <Menu className="w-5 h-5 sm:w-6 sm:h-6" />
+            <Icon icon="radix-icons:hamburger-menu" width="20" height="20" />
           )}
         </button>
       </div>

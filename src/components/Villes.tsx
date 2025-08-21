@@ -3,105 +3,155 @@
 import { Icon } from "@iconify/react/dist/iconify.js";
 import { Star } from "lucide-react";
 import { useState, useEffect } from "react";
+import axios from "axios";
 
-const villes = [
-  {
-    id: 1,
-    image:
-      "https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=400&h=300&fit=crop",
-    titre: "DAKAR - SAINT-LOUIS",
-    note: 4.93,
-    distance: "315 km",
-    duree: "5H",
-  },
-  {
-    id: 2,
-    image:
-      "https://images.unsplash.com/photo-1577717903315-1691ae25ab3f?w=400&h=300&fit=crop",
-    titre: "DAKAR - SAINT-LOUIS",
-    note: 4.93,
-    distance: "315 km",
-    duree: "5H",
-  },
-  {
-    id: 3,
-    image:
-      "https://images.unsplash.com/photo-1544644181-1484b3fdfc62?w=400&h=300&fit=crop",
-    titre: "DAKAR - SAINT-LOUIS",
-    note: 4.93,
-    distance: "315 km",
-    duree: "5H",
-  },
-  {
-    id: 4,
-    image:
-      "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=300&fit=crop",
-    titre: "DAKAR - SAINT-LOUIS",
-    note: 4.93,
-    distance: "315 km",
-    duree: "5H",
-  },
-  {
-    id: 5,
-    image:
-      "https://images.unsplash.com/photo-1564769662533-4f00a87b4056?w=400&h=300&fit=crop",
-    titre: "DAKAR - SAINT-LOUIS",
-    note: 4.93,
-    distance: "315 km",
-    duree: "5H",
-  },
-  {
-    id: 6,
-    image:
-      "https://images.unsplash.com/photo-1539650116574-75c0c6d73c2e?w=400&h=300&fit=crop",
-    titre: "DAKAR - SAINT-LOUIS",
-    note: 4.93,
-    distance: "315 km",
-    duree: "5H",
-  },
+interface Ville {
+  id: number;
+  name: string;
+  description: string;
+  image: string[];
+  isAeroport: boolean;
+  statut: string;
+  pays: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface TrajetInterVille {
+  id: number;
+  villeDepartId: number;
+  villeArriveeId: number;
+  vehiculeId: number;
+  prixAllerSimple: number;
+  prixAllerRetour: number;
+  statut: string;
+  prixAdresseSupplementaire: number;
+  prixSiegeBebe: number;
+  prixAnimalCompagnie: number;
+  createdAt: string;
+  updatedAt: string;
+  villeArrivee: Ville;
+  villeDepart: Ville;
+  vehicule: {
+    id: number;
+    marque: string;
+    model: string;
+    transmission: string;
+    nombrePlace: number;
+    petitBagage: number;
+    grandBagage: number;
+    statut: string;
+    ordre: number;
+    image: string[];
+    categorie: string;
+    climatisation: boolean;
+    createdAt: string;
+    updatedAt: string;
+  };
+}
+
+interface TrajetsApiResponse {
+  message: string;
+  status: number;
+  data: {
+    list: TrajetInterVille[];
+    active: number;
+    total: number;
+    page: number;
+    pageSize: number;
+  };
+}
+
+// Images par défaut pour les villes
+const defaultImages = [
+  "https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=400&h=300&fit=crop",
+  "https://images.unsplash.com/photo-1577717903315-1691ae25ab3f?w=400&h=300&fit=crop",
+  "https://images.unsplash.com/photo-1544644181-1484b3fdfc62?w=400&h=300&fit=crop",
+  "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=300&fit=crop",
+  "https://images.unsplash.com/photo-1564769662533-4f00a87b4056?w=400&h=300&fit=crop",
+  "https://images.unsplash.com/photo-1539650116574-75c0c6d73c2e?w=400&h=300&fit=crop",
 ];
 
 export default function Villes() {
-  const [currentIndex, setCurrentIndex] = useState(2);
+  const [trajets, setTrajets] = useState<TrajetInterVille[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+
+  // Charger les trajets inter-villes depuis l'API
+  useEffect(() => {
+    const fetchTrajets = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        const response = await axios.get<TrajetsApiResponse>(
+          "https://api.mysubito.net/v1/trajet-inter-ville?page=1&pageSize=10"
+        );
+
+        if (response.data.status === 200) {
+          // Filtrer seulement les trajets actifs
+          const trajetsActifs = response.data.data.list.filter(
+            (trajet) => trajet.statut === "ACTIVE"
+          );
+          setTrajets(trajetsActifs);
+          setCurrentIndex(0);
+        } else {
+          setError("Erreur lors du chargement des trajets");
+        }
+      } catch (err) {
+        console.error("Erreur lors du chargement des trajets:", err);
+        setError("Impossible de charger les trajets");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchTrajets();
+  }, []);
 
   // Auto-play functionality
   useEffect(() => {
-    if (!isAutoPlaying) return;
+    if (!isAutoPlaying || trajets.length === 0) return;
 
     const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % villes.length);
+      setCurrentIndex((prev) => (prev + 1) % trajets.length);
     }, 4000);
 
     return () => clearInterval(interval);
-  }, [isAutoPlaying]);
+  }, [isAutoPlaying, trajets.length]);
 
   const nextSlide = () => {
-    setCurrentIndex((prev) => (prev + 1) % villes.length);
+    if (trajets.length === 0) return;
+    setCurrentIndex((prev) => (prev + 1) % trajets.length);
   };
 
   const prevSlide = () => {
-    setCurrentIndex((prev) => (prev - 1 + villes.length) % villes.length);
+    if (trajets.length === 0) return;
+    setCurrentIndex((prev) => (prev - 1 + trajets.length) % trajets.length);
   };
 
-  const goToSlide = (index) => {
+  const goToSlide = (index: number) => {
     setCurrentIndex(index);
   };
 
   const getVisibleSlides = () => {
+    if (trajets.length === 0) return [];
+
     const slides = [];
     for (let i = -2; i <= 2; i++) {
-      const index = (currentIndex + i + villes.length) % villes.length;
+      const index = (currentIndex + i + trajets.length) % trajets.length;
       slides.push({
-        ville: villes[index],
+        trajet: trajets[index],
         position: i,
         index: index,
+        uniqueKey: `${trajets[index].id}-${i}-${index}-${currentIndex}`,
       });
     }
     return slides;
   };
 
-  const getSlideStyle = (position) => {
+  const getSlideStyle = (position: number) => {
     const baseTransform = position * 350; // Réduit de 400 à 350 pour un espacement modéré
 
     if (position === 0) {
@@ -144,14 +194,14 @@ export default function Villes() {
           </div>
         </div>
         <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3 sm:mb-4">
-          Villes disponibles pour vos transferts
+          Trajets inter-villes disponibles
         </h2>
         <p className="text-sm sm:text-base text-gray-600 leading-relaxed px-2 sm:px-0">
-          Nous vous proposons des transferts confortables et sécurisés vers
-          plusieurs villes. Que ce soit pour un déplacement professionnel, un
-          voyage touristique ou un transfert aéroportuaire, choisissez la ville
-          qui correspond à votre besoin et profitez d'un service fiable,
-          ponctuel et adapté à vos exigences.
+          Découvrez nos trajets inter-villes confortables et sécurisés. Que ce
+          soit pour un déplacement professionnel, un voyage touristique ou un
+          trajet quotidien, choisissez le trajet qui correspond à votre besoin
+          et profitez d&apos;un service fiable, ponctuel et adapté à vos
+          exigences.
         </p>
       </div>
 
@@ -161,6 +211,28 @@ export default function Villes() {
         onMouseEnter={() => setIsAutoPlaying(false)}
         onMouseLeave={() => setIsAutoPlaying(true)}
       >
+        {isLoading && (
+          <div className="absolute inset-0 flex items-center justify-center bg-gray-100/50 backdrop-blur-sm z-20">
+            <div className="flex items-center gap-3">
+              <div className="w-6 h-6 border-2 border-[#F24B74] border-t-transparent rounded-full animate-spin" />
+              <span className="text-gray-600 font-medium">
+                Chargement des villes...
+              </span>
+            </div>
+          </div>
+        )}
+
+        {error && (
+          <div className="absolute inset-0 flex items-center justify-center bg-red-50/80 backdrop-blur-sm z-20">
+            <div className="text-center">
+              <Icon
+                icon="mdi:alert-circle"
+                className="w-12 h-12 text-red-500 mx-auto mb-2"
+              />
+              <p className="text-red-600 font-medium">{error}</p>
+            </div>
+          </div>
+        )}
         {/* Navigation buttons */}
         <button
           onClick={prevSlide}
@@ -201,58 +273,105 @@ export default function Villes() {
         </button>
 
         {/* Container des slides */}
-        <div className="absolute inset-0 flex items-center gap-3 sm:gap-4 md:gap-6 justify-center">
-          {getVisibleSlides().map(({ ville, position, index }) => (
+        <div className="absolute inset-0 flex items-center  gap-3 sm:gap-4 md:gap-6 justify-center">
+          {getVisibleSlides().map(({ trajet, position, index, uniqueKey }) => (
             <div
-              key={`${ville.id}-${index}`}
-              className="absolute w-64 sm:w-72 md:w-80 transition-all duration-700 ease-out cursor-pointer"
+              key={uniqueKey}
+              className="absolute w-64 sm:w-72 md:w-80   ease-in-out  py-3 transition-all duration-700 cursor-pointer"
               style={getSlideStyle(position)}
               onClick={() => goToSlide(index)}
             >
-              <div
-                className="w-full h-full rounded-3xl shadow-xl overflow-hidden"
-                style={{
-                  backgroundImage: `url('${ville.image}')`,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                }}
-              >
-                <div className="relative h-48 sm:h-56 md:h-64">
-                  <div className="absolute top-2 sm:top-3 left-2 sm:left-3 bg-white/90 text-gray-800 text-xs sm:text-sm px-2 sm:px-3 py-1 rounded-full shadow font-semibold flex items-center gap-1">
-                    <Star className="w-3 h-3 sm:w-4 sm:h-4" />
-                    {ville.note}
-                  </div>
-                  <div className="absolute top-2 sm:top-3 right-2 sm:right-3">
-                    <button className="w-8 h-8 sm:w-10 sm:h-10 bg-white/80 hover:bg-white text-[#F24B74] rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 text-sm sm:text-base">
-                      ♥
-                    </button>
+              <div className="w-full h-full rounded-3xl  -2xl  overflow-hidden bg-gradient-to-br from-white to-gray-50 border border-gray-200">
+                {/* Header avec image et infos principales */}
+                <div className="relative h-32 sm:h-36">
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      backgroundImage: `url('${trajet.vehicule.image && trajet.vehicule.image.length > 0 ? trajet.vehicule.image[0] : defaultImages[trajet.id % defaultImages.length]}')`,
+                      backgroundSize: "cover",
+                      backgroundPosition: "center",
+                    }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-br from-[#F24B74]/30 to-[#F67773]/30"></div>
+
+                  {/* Titre principal */}
+                  <div className="absolute bg-white/90 py-3 bottom-4 rounded-r-3xl px-5">
+                    <h3 className="text-gray-800 font-extrabold text-lg sm:text-xl font- drop--lg">
+                      {trajet.villeDepart.name} → {trajet.villeArrivee.name}
+                    </h3>
+                    <p className="text-[#F24B74] text-sm mt-1">
+                      Trajet confortable et sécurisé
+                    </p>
                   </div>
                 </div>
-                <div className="flex items-center justify-between px-3 sm:px-4 py-1 shadow-2xl rounded-t-4xl border rounded-b-2xl bg-gray-300 border-gray-300">
-                  <div className="px-2 sm:px-4">
-                    <h3 className="text-sm sm:text-base md:text-lg font-bold text-gray-800">
-                      {ville.titre}
-                    </h3>
-                    <div className="flex items-center justify-between text-xs sm:text-sm text-gray-600">
-                      <span className="font-medium flex items-center gap-1">
-                        <Icon
-                          icon="game-icons:path-distance"
-                          className="w-3 h-3 sm:w-4 sm:h-4"
-                        />
-                        {ville.distance}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Icon
-                          icon="ant-design:field-time-outlined"
-                          className="w-3 h-3 sm:w-4 sm:h-4"
-                        />
-                        {ville.duree}
+
+                {/* Section des prix avec design moderne */}
+                <div className="p-3 sm:p-4">
+                  {/* Prix principal en vedette */}
+                  {/* <div className="text-center mb-3">
+                    <div className="inline-flex items-center gap-2 bg-gradient-to-r from-[#F24B74] to-[#F67773] text-white px-3 py-1.5 rounded-full">
+                      <Icon icon="mdi:currency-cfa" className="w-4 h-4" />
+                      <span className="text-sm font-bold">
+                        À partir de {trajet.prixAllerSimple.toLocaleString()}{" "}
+                        CFA
                       </span>
                     </div>
+                  </div> */}
+
+                  {/* Grille des prix */}
+                  <div className="grid grid-cols-2 gap-2 mb-3">
+                    {/* Aller simple */}
+                    <div className="bg-white rounded-xl p-3  border border-gray-100 text-center hover:shadow-md transition-all duration-300">
+                      <div className="flex items-center justify-center gap-2 mb-1">
+                        <Icon
+                          icon="mdi:arrow-right"
+                          className="w-4 h-4 text-[#F24B74]"
+                        />
+                        <span className="text-sm font-medium text-gray-600">
+                          Aller simple
+                        </span>
+                      </div>
+                      <div className="text-lg font-bold text-[#F24B74]">
+                        {trajet.prixAllerSimple.toLocaleString()}
+                      </div>
+                      <div className="text-sm text-gray-500">CFA</div>
+                    </div>
+
+                    {/* Aller-retour */}
+                    <div className="bg-gradient-to-br  rounded-xl p-3  border border-gray-100 text-center hover:shadow-md transition-all duration-300">
+                      <div className="flex items-center justify-center gap-2 mb-1">
+                        <Icon
+                          icon="mdi:swap-horizontal"
+                          className="w-4 h-4 text-[#F24B74]"
+                        />
+                        <span className="text-sm font-medium text-gray-600">
+                          Aller-retour
+                        </span>
+                      </div>
+                      <div className="text-lg font-bold text-[#F24B74]">
+                        {trajet.prixAllerRetour.toLocaleString()}
+                      </div>
+                      <div className="text-sm text-gray-500">CFA</div>
+                    </div>
                   </div>
-                  <button className="bg-[#F24B74] hover:bg-[#d13d63] text-white w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shadow-md transition-all duration-300 hover:scale-110 text-sm sm:text-base">
-                    →
-                  </button>
+
+                  {/* Footer avec infos et action */}
+                  <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2 text-sm text-gray-500">
+                        <Icon icon="mdi:car" className="w-4 h-4" />
+                        <span>{trajet.vehicule.categorie}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-sm text-gray-500">
+                        <Icon icon="mdi:account-group" className="w-4 h-4" />
+                        <span>{trajet.vehicule.nombrePlace} places</span>
+                      </div>
+                    </div>
+                    <button className="bg-gradient-to-r from-[#F24B74] to-[#F67773] hover:from-[#d13d63] hover:to-[#e55a59] text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg transition-all duration-300 hover:scale-105 flex items-center gap-2">
+                      <Icon icon="mdi:calendar-check" className="w-4 h-4" />
+                      Réserver
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -279,8 +398,8 @@ export default function Villes() {
             </h4>
             <p className="text-sm sm:text-base text-gray-300 leading-relaxed">
               Que ce soit pour un déplacement local ou un voyage à
-              l'international, trouvez facilement les villes que nous desservons
-              avec fiabilité et confort.
+              l&apos;international, trouvez facilement les villes que nous
+              desservons avec fiabilité et confort.
             </p>
           </div>
           <div className="sm:col-span-2 md:col-span-1">
@@ -289,7 +408,8 @@ export default function Villes() {
             </h4>
             <p className="text-sm sm:text-base text-gray-300 leading-relaxed">
               Du Sénégal aux quatre coins du monde, profitez de notre réseau de
-              transferts pour voyager sereinement d'une ville à l'autre.
+              transferts pour voyager sereinement d&apos;une ville à
+              l&apos;autre.
             </p>
           </div>
         </div>

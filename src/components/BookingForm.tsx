@@ -53,6 +53,25 @@ interface TrajetAeroport {
   vehicule: Vehicle;
 }
 
+interface TrajetInterVille {
+  id: number;
+  villeDepartId: number;
+  villeArriveeId: number;
+  vehiculeId: number;
+  prix: number;
+  statut: string;
+  prixAdresseSupplementaire: number;
+  prixSiegeBebe: number;
+  prixAnimalCompagnie: number;
+  createdAt: string;
+  updatedAt: string;
+  villeArrivee: City;
+  villeDepart: City;
+  vehicule: Vehicle;
+}
+
+type Trajet = TrajetAeroport | TrajetInterVille;
+
 export default function BookingForm() {
   const [tripType, setTripType] = useState<"aeroport_shuttle" | "inter_city">(
     "aeroport_shuttle"
@@ -97,6 +116,19 @@ export default function BookingForm() {
           returnArrivalCity: defaultAirport,
         }));
       }
+    } else if (tripType === "inter_city" && cities.length > 1) {
+      // Pour les trajets inter-villes, utiliser les deux premières villes
+      const defaultCity1 = cities[0] || "Dakar";
+      const defaultCity2 = cities[1] || "Touba";
+
+      setFormData((prev) => ({
+        ...prev,
+        departureCity: defaultCity1,
+        arrivalCity: defaultCity2,
+        vehicleCategory: "Berline",
+        returnDepartureCity: defaultCity2,
+        returnArrivalCity: defaultCity1,
+      }));
     }
   };
 
@@ -134,11 +166,23 @@ export default function BookingForm() {
   const [isLoadingCities, setIsLoadingCities] = useState(true);
 
   // États pour les résultats de recherche
-  const [searchResults, setSearchResults] = useState<TrajetAeroport[]>([]);
+  const [searchResults, setSearchResults] = useState<Trajet[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [showResults, setShowResults] = useState(false);
 
   const vehicleCategories = ["Berline", "SUV", "Van", "Minibus", "Bus", "Luxe"];
+
+  // Fonction helper pour obtenir le prix selon le type de trajet
+  const getTrajetPrix = (
+    trajet: Trajet,
+    type: "aller" | "retour" = "aller"
+  ) => {
+    if ("prixAllerSimple" in trajet) {
+      return type === "aller" ? trajet.prixAllerSimple : trajet.prixAllerRetour;
+    } else {
+      return trajet.prix;
+    }
+  };
 
   // Charger les villes et aéroports depuis l'API
   useEffect(() => {
@@ -208,8 +252,12 @@ export default function BookingForm() {
 
   // Mettre à jour les valeurs quand le type de trajet change
   useEffect(() => {
-    if (tripType === "aeroport_shuttle" && !isLoadingCities) {
-      updateFormDataForDirection(airportDirection);
+    if (!isLoadingCities) {
+      if (tripType === "aeroport_shuttle") {
+        updateFormDataForDirection(airportDirection);
+      } else if (tripType === "inter_city") {
+        updateFormDataForDirection(airportDirection);
+      }
     }
   }, [tripType, airportDirection, isLoadingCities]);
 
@@ -227,46 +275,44 @@ export default function BookingForm() {
       // Préparer les paramètres de recherche
       const searchParams = new URLSearchParams();
       searchParams.append("page", "1");
-      // Retirer pageSize temporairement pour tester
-      // searchParams.append("pageSize", "10");
+      searchParams.append("pageSize", "10");
 
       console.log(
         "Paramètres de recherche avant API:",
         searchParams.toString()
       );
 
-      // Pour le transfert aéroport
-      if (tripType === "aeroport_shuttle") {
-        // Trouver les IDs des villes/aéroports sélectionnés
-        const departureCityData = citiesData.find(
-          (city) => city.name === (formData.departureCity as string)
-        );
-        const arrivalCityData = citiesData.find(
-          (city) => city.name === (formData.arrivalCity as string)
-        );
+      // Trouver les IDs des villes sélectionnés
+      const departureCityData = citiesData.find(
+        (city) => city.name === (formData.departureCity as string)
+      );
+      const arrivalCityData = citiesData.find(
+        (city) => city.name === (formData.arrivalCity as string)
+      );
 
-        // Ajouter les paramètres spécifiques au transfert aéroport
-        if (departureCityData) {
-          searchParams.append("villeDepartId", departureCityData.id.toString());
-        }
-        if (arrivalCityData) {
-          searchParams.append("villeArriveeId", arrivalCityData.id.toString());
-        }
-
-        // Ajouter la catégorie de véhicule
-        if (formData.vehicleCategory) {
-          searchParams.append(
-            "vehiculeCategorie",
-            formData.vehicleCategory as string
-          );
-        }
-
-        // Retirer vehiculeId car il n'est peut-être pas nécessaire
-        // searchParams.append("vehiculeId", "1");
+      // Ajouter les paramètres communs
+      if (departureCityData) {
+        searchParams.append("villeDepartId", departureCityData.id.toString());
+      }
+      if (arrivalCityData) {
+        searchParams.append("villeArriveeId", arrivalCityData.id.toString());
       }
 
-      // Construire l'URL de recherche
-      const searchUrl = `https://api.mysubito.net/v1/trajet-aeroport?${searchParams.toString()}`;
+      // Ajouter la catégorie de véhicule
+      if (formData.vehicleCategory) {
+        searchParams.append(
+          "vehiculeCategorie",
+          formData.vehicleCategory as string
+        );
+      }
+
+      // Construire l'URL de recherche selon le type de trajet
+      let searchUrl = "";
+      if (tripType === "aeroport_shuttle") {
+        searchUrl = `https://api.mysubito.net/v1/trajet-aeroport?${searchParams.toString()}`;
+      } else if (tripType === "inter_city") {
+        searchUrl = `https://api.mysubito.net/v1/trajet-inter-ville?${searchParams.toString()}`;
+      }
 
       console.log("URL de recherche:", searchUrl);
       console.log("Paramètres:", {
@@ -334,11 +380,15 @@ export default function BookingForm() {
       case 0: // Point de départ
         if (tripType === "aeroport_shuttle") {
           return airportDirection === "to_airport" ? cities : airports;
+        } else if (tripType === "inter_city") {
+          return cities;
         }
         return cities;
       case 1: // Point d'arrivée
         if (tripType === "aeroport_shuttle") {
           return airportDirection === "to_airport" ? airports : cities;
+        } else if (tripType === "inter_city") {
+          return cities;
         }
         return cities;
       case 3: // Catégorie de véhicule
@@ -346,11 +396,15 @@ export default function BookingForm() {
       case 4: // Retour - Point de départ
         if (tripType === "aeroport_shuttle") {
           return airportDirection === "to_airport" ? airports : cities;
+        } else if (tripType === "inter_city") {
+          return cities;
         }
         return cities;
       case 5: // Retour - Point d'arrivée
         if (tripType === "aeroport_shuttle") {
           return airportDirection === "to_airport" ? cities : airports;
+        } else if (tripType === "inter_city") {
+          return cities;
         }
         return cities;
       default:
@@ -658,7 +712,8 @@ export default function BookingForm() {
                                 className="w-3 h-3 sm:w-4 sm:h-4"
                               />
                               <span>
-                                {trajet.vehicule.marque} {trajet.vehicule.model}
+                                {trajet.vehicule?.marque}{" "}
+                                {trajet.vehicule?.model}
                               </span>
                             </div>
                             <div className="flex items-center gap-1 sm:gap-2">
@@ -666,7 +721,9 @@ export default function BookingForm() {
                                 icon="mdi:account-group"
                                 className="w-3 h-3 sm:w-4 sm:h-4"
                               />
-                              <span>{trajet.vehicule.nombrePlace} places</span>
+                              <span>
+                                {trajet.vehicule?.nombrePlace || 4} places
+                              </span>
                             </div>
                             <div className="flex items-center gap-1 sm:gap-2">
                               <Icon
@@ -674,12 +731,12 @@ export default function BookingForm() {
                                 className="w-3 h-3 sm:w-4 sm:h-4"
                               />
                               <span>
-                                {trajet.vehicule.petitBagage +
-                                  trajet.vehicule.grandBagage}{" "}
+                                {(trajet.vehicule?.petitBagage || 0) +
+                                  (trajet.vehicule?.grandBagage || 0)}{" "}
                                 bagages
                               </span>
                             </div>
-                            {trajet.vehicule.climatisation && (
+                            {trajet.vehicule?.climatisation && (
                               <div className="flex items-center gap-1 sm:gap-2">
                                 <Icon
                                   icon="mdi:snowflake"
@@ -693,14 +750,14 @@ export default function BookingForm() {
 
                         <div className="text-center sm:text-right w-full sm:w-auto">
                           <div className="text-2xl sm:text-3xl font-bold text-[#f24c74]">
-                            {trajet.prixAllerSimple} CFA
+                            {getTrajetPrix(trajet, "aller")} CFA
                           </div>
                           <div className="text-xs sm:text-sm text-gray-500">
                             Aller simple
                           </div>
                           {roundTrip === "round_trip" && (
                             <div className="text-lg sm:text-xl font-semibold text-gray-800 mt-1 sm:mt-2">
-                              {trajet.prixAllerRetour} CFA
+                              {getTrajetPrix(trajet, "retour")} CFA
                               <div className="text-xs text-gray-500">
                                 Aller-retour
                               </div>

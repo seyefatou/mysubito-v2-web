@@ -18,7 +18,7 @@ const vehicleTypes = [
 
 export default function Vehicule() {
   return (
-    <section className="bg-gray-200 min-h-screen py-8 sm:py-12 md:py-16 px-4 sm:px-6 md:px-8">
+    <section className="bg-[#F0EFEF] relative py-8 sm:py-12 md:py-16 px-4 sm:px-6 md:px-8">
       <div className="max-w-7xl mx-auto">
         {/* Bloc 1 : Titre + Texte + Depuis 2016 */}
         <div className="flex flex-col lg:flex-row items-start justify-between gap-8 sm:gap-10 md:gap-12 mb-8 sm:mb-12 md:mb-16">
