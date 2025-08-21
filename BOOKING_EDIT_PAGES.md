@@ -1,345 +1,253 @@
-# Pages de Modification des Réservations
+# 📝 Pages de Modification des Réservations
 
-Ce document décrit l'architecture et l'utilisation des pages de modification des réservations dans l'application MySubito.
+Ce document décrit l'architecture et l'implémentation des pages de modification des réservations pour tous les types de services.
 
-## Structure des Pages
+## 🏗️ Architecture Générale
 
-### 1. Navette Aéroport
+### Structure des Dossiers
 
-- **Route**: `/admin/bookings/airport/[id]/edit`
-- **Fichier**: `src/app/admin/(authorize)/bookings/airport/[id]/edit/page.tsx`
+```
+src/app/admin/(authorize)/bookings/
+├── airport/[id]/
+│   ├── page.tsx          # Page de détail des navettes aéroport
+│   └── edit/
+│       └── page.tsx      # Page de modification des navettes aéroport
+├── inter-city/[id]/
+│   ├── page.tsx          # Page de détail des réservations inter-villes
+│   └── edit/
+│       └── page.tsx      # Page de modification des réservations inter-villes
+├── rental/[id]/
+│   ├── page.tsx          # Page de détail des locations de véhicules
+│   └── edit/
+│       └── page.tsx      # Page de modification des locations de véhicules
+└── page.tsx               # Page principale de liste des réservations
+```
+
+## 🔧 Services API
+
+### 1. Service Navettes Aéroport (`airportShuttleService.ts`)
+
+- **Interface**: `AirportShuttleDetail`, `AirportShuttleUpdateData`
+- **Fonctions**: `fetchAirportShuttleDetail`, `updateAirportShuttle`
+- **Endpoint**: `/bookings/airport-shuttle/{id}`
+
+### 2. Service Inter-Villes (`interCityService.ts`)
+
+- **Interface**: `InterCityDetail`, `InterCityUpdateData`
+- **Fonctions**: `fetchInterCityDetail`, `updateInterCity`
+- **Endpoint**: `/bookings/inter-city/{id}`
+
+### 3. Service Location (`rentalService.ts`)
+
+- **Interface**: `RentalDetail`, `RentalUpdateData`
+- **Fonctions**: `fetchRentalDetail`, `updateRental`
+- **Endpoint**: `/bookings/rental/{id}`
+
+## 🧭 Système de Navigation
+
+### Configuration Centralisée (`bookingEditRoutes.ts`)
+
+```typescript
+export const BOOKING_EDIT_ROUTES = {
+  airport: {
+    detail: (id) => `/admin/bookings/airport/${id}`,
+    edit: (id) => `/admin/bookings/airport/${id}/edit`,
+  },
+  interCity: {
+    detail: (id) => `/admin/bookings/inter-city/${id}`,
+    edit: (id) => `/admin/bookings/inter-city/${id}/edit`,
+  },
+  rental: {
+    detail: (id) => `/admin/bookings/rental/${id}`,
+    edit: (id) => `/admin/bookings/rental/${id}/edit`,
+  },
+};
+```
+
+### Fonctions Utilitaires
+
+- `getEditUrl(bookingType, id)`: Génère l'URL de modification
+- `getDetailUrl(bookingType, id)`: Génère l'URL de détail
+- `getBookingTypeFromServiceType(serviceType)`: Détermine le type de réservation
+
+## 🎯 Composants Réutilisables
+
+### 1. `EditBookingButton`
+
+- **Props**: `bookingId`, `serviceType`, `variant`, `size`, `children`
+- **Fonctionnalité**: Bouton de modification avec navigation automatique
+- **Utilisation**: Dans les pages de détail pour rediriger vers l'édition
+
+### 2. `BookingRowActions`
+
+- **Props**: `bookingId`, `serviceType`, `variant`, `size`, `showView`, `showEdit`
+- **Fonctionnalité**: Actions de ligne (Voir/Modifier) avec navigation automatique
+- **Utilisation**: Dans les tableaux de réservations
+
+## 📱 Pages de Modification
+
+### 1. Page Navettes Aéroport (`/airport/[id]/edit`)
+
 - **Fonctionnalités**:
-  - ✅ Modification des informations client
-  - ✅ Modification des détails du voyage
-  - ✅ Sélection des villes et trajets
-  - ✅ Configuration des options aéroport (vol, bagages, etc.)
-  - ✅ Gestion du paiement
-  - ✅ **Mise à jour via API** (nouveau !)
+  - ✅ Chargement des données existantes
+  - ✅ Sélection des villes (départ/arrivée)
+  - ✅ Affichage des véhicules disponibles en cartes
+  - ✅ Calcul automatique du prix total
+  - ✅ Mise à jour via API
+  - ✅ Validation des champs requis
 
-### 2. Inter-Villes
+- **Logique de Prix**:
+  - Prix de base selon le type de service (aller simple/aller-retour)
+  - Suppléments pour adresse supplémentaire
+  - Suppléments pour sièges bébé
+  - Suppléments pour animaux de compagnie
 
-- **Route**: `/admin/bookings/inter-city/[id]/edit`
-- **Fichier**: `src/app/admin/(authorize)/bookings/inter-city/[id]/edit/page.tsx`
+### 2. Page Inter-Villes (`/inter-city/[id]/edit`)
+
 - **Fonctionnalités**:
-  - ✅ Modification des informations client
-  - ✅ Modification des détails du voyage
-  - ✅ Sélection des villes et trajets
-  - ✅ Configuration des options inter-villes
-  - ✅ Gestion du paiement
-  - 🔄 Mise à jour via API (en cours)
+  - ✅ Chargement des données existantes
+  - ✅ Sélection des villes (départ/arrivée)
+  - ✅ Affichage des véhicules disponibles en cartes
+  - ✅ Calcul automatique du prix total
+  - ✅ Mise à jour via API
+  - ✅ Validation des champs requis
 
-### 3. Location de Véhicule
+- **Logique de Prix**:
+  - Prix de base selon le type de service (aller simple/aller-retour)
+  - Suppléments pour adresse supplémentaire
+  - Suppléments pour sièges bébé
+  - Suppléments pour animaux de compagnie
 
-- **Route**: `/admin/bookings/rental/[id]/edit`
-- **Fichier**: `src/app/admin/(authorize)/bookings/rental/[id]/edit/page.tsx`
+### 3. Page Location (`/rental/[id]/edit`)
+
 - **Fonctionnalités**:
-  - ✅ Modification des informations client (avec permis de conduire)
-  - ✅ Modification des détails de la location
+  - ✅ Chargement des données existantes
   - ✅ Sélection du véhicule
-  - ✅ Configuration des options supplémentaires
-  - ✅ Gestion du paiement
-  - 🔄 Mise à jour via API (en cours)
+  - ✅ Configuration des dates et heures
+  - ✅ Calcul automatique du prix total
+  - ✅ Mise à jour via API
+  - ✅ Validation des champs requis
 
-## Composants Réutilisables
+- **Logique de Prix**:
+  - Prix journalier × nombre de jours
+  - Suppléments pour assurance
+  - Suppléments pour carburant
+  - Caution
 
-### EditBookingButton
+## 🔄 Flux de Données
 
-Bouton de modification qui redirige vers la page d'édition appropriée.
+### 1. Chargement des Données
 
-```tsx
-import { EditBookingButton } from "@/components/EditBookingButton";
+```typescript
+useEffect(() => {
+  // Charger les détails de la réservation
+  const response = await fetchServiceDetail(bookingId);
 
-<EditBookingButton type="airport" id={bookingId} />;
+  if (response.success && response.data) {
+    // Remplir le formulaire avec les données existantes
+    setFormData({...});
+    setVilleDepartId(data.villeDepartId);
+    setVilleArriveeId(data.villeArriveeId);
+    setTrajetId(data.trajetId);
+  }
+}, [bookingId]);
 ```
 
-### EditBookingHeader
+### 2. Mise à Jour des Données
 
-En-tête de page avec navigation de retour.
+```typescript
+const handleSubmit = async (e: React.FormEvent) => {
+  // Validation des champs
+  if (!validateForm()) return;
 
-```tsx
-import { EditBookingHeader } from "@/components/EditBookingHeader";
+  // Préparation des données
+  const updateData = {
+    ...formData,
+    trajetId: selectedTrajetId,
+  };
 
-<EditBookingHeader
-  type="airport"
-  id={bookingId}
-  title="Modifier la Réservation"
-  description="Modifiez les informations de la réservation"
-/>;
+  // Appel API
+  const response = await updateService(bookingId, updateData);
+
+  if (response.success) {
+    toast.success("Réservation mise à jour");
+    router.push(getDetailUrl(bookingType, bookingId));
+  }
+};
 ```
 
-### ClientInfoForm
+## 🎨 Interface Utilisateur
 
-Formulaire pour les informations client.
+### Design des Cartes de Véhicules
 
-```tsx
-import { ClientInfoForm } from "@/components/ClientInfoForm";
+- **Sélection visuelle** avec bordure bleue et fond bleu clair
+- **Indicateur de sélection** avec icône de validation
+- **Informations complètes** du véhicule (modèle, catégorie, statut)
+- **Prix et suppléments** clairement affichés
+- **Bouton de sélection** avec état visuel
 
-<ClientInfoForm
-  formData={formData}
-  onInputChange={handleInputChange}
-  showLicense={false} // true pour les locations
-/>;
-```
+### Responsive Design
 
-### FormActions
+- **Grille adaptative** selon la taille d'écran
+- **Colonnes multiples** sur desktop, colonne unique sur mobile
+- **Espacement cohérent** entre les éléments
 
-Actions de formulaire (sauvegarder/annuler).
+## 🧪 Tests et Démonstration
 
-```tsx
-import { FormActions } from "@/components/FormActions";
+### Composant `BookingActionsDemo`
 
-<FormActions
-  onSubmit={handleSubmit}
-  onCancel={handleCancel}
-  submitting={submitting}
-  submitText="Mettre à jour"
-  cancelText="Annuler"
-/>;
-```
+- **Test des composants** de navigation
+- **Vérification des routes** générées
+- **Simulation** de différents types de réservations
 
-### BookingSummary
+### Page de Test `/test-api`
 
-Résumé de la réservation avec calcul automatique du prix.
+- **Test direct** des services API
+- **Validation** des réponses
+- **Débogage** des erreurs
 
-```tsx
-import { BookingSummary } from "@/components/BookingSummary";
+## 🚀 Déploiement et Utilisation
 
-<BookingSummary
-  items={[
-    { label: "Client", value: formData.clientName },
-    { label: "Date", value: formData.pickupDate },
-    { label: "Prix", value: formData.totalPrice, isPrice: true },
-  ]}
-/>;
-```
+### 1. Navigation Automatique
 
-### BookingRowActions
+- Les boutons "Modifier" redirigent automatiquement vers la bonne page
+- La logique de routage est centralisée et maintenue
 
-Actions de ligne dans le tableau des réservations (voir et modifier).
+### 2. Gestion des Erreurs
 
-```tsx
-import { BookingRowActions } from "@/components/BookingRowActions";
+- **Validation côté client** avant envoi à l'API
+- **Messages d'erreur** clairs et informatifs
+- **Fallback** en cas d'échec de l'API
 
-<BookingRowActions
-  booking={booking}
-  onView={(route) => router.push(route)}
-  onEdit={(route) => router.push(route)}
-/>;
-```
+### 3. Performance
 
-## Configuration des Routes
+- **Chargement différé** des données
+- **Mise en cache** des villes et trajets
+- **Optimisation** des re-renders React
 
-Les routes sont centralisées dans `src/config/bookingEditRoutes.ts` :
+## 📋 Checklist de Validation
 
-```tsx
-import { getEditUrl, getDetailUrl } from "@/config/bookingEditRoutes";
+### ✅ Fonctionnalités Implémentées
 
-// Générer l'URL de modification
-const editUrl = getEditUrl("airport", bookingId);
+- [x] Services API pour tous les types de réservations
+- [x] Pages de modification complètes
+- [x] Navigation automatique et centralisée
+- [x] Composants réutilisables
+- [x] Validation des formulaires
+- [x] Gestion des erreurs
+- [x] Interface utilisateur cohérente
+- [x] Documentation complète
 
-// Générer l'URL de retour
-const detailUrl = getDetailUrl("airport", bookingId);
-```
+### 🔄 Fonctionnalités en Cours
 
-## Navigation Intégrée
+- [ ] Tests unitaires et d'intégration
+- [ ] Optimisation des performances
+- [ ] Gestion avancée des erreurs
+- [ ] Historique des modifications
 
-### 1. Depuis la Page Principale des Réservations
+### 🎯 Prochaines Étapes
 
-La page principale des réservations (`/admin/bookings`) inclut maintenant des boutons de modification dans chaque ligne du tableau :
-
-- **Bouton Œil** : Redirige vers la page de détails
-- **Bouton Crayon** : Redirige vers la page de modification
-
-Les routes sont automatiquement déterminées selon le type de service :
-
-- `airport_shuttle` → `/admin/bookings/airport/[id]/edit`
-- `inter_city` → `/admin/bookings/inter-city/[id]/edit`
-- `rental` → `/admin/bookings/rental/[id]/edit`
-
-### 2. Depuis les Pages de Détails
-
-Chaque page de détails inclut un bouton de modification qui redirige vers la page d'édition correspondante.
-
-### 3. Navigation de Retour
-
-Chaque page de modification inclut un bouton de retour qui ramène à la page de détails correspondante.
-
-## API et Mise à Jour
-
-### 1. Service de Mise à Jour
-
-Le service `airportShuttleService` inclut maintenant une fonction de mise à jour :
-
-```tsx
-import { updateAirportShuttle } from "@/lib/airportShuttleService";
-
-const response = await updateAirportShuttle(bookingId, updateData);
-if (response.success) {
-  // Mise à jour réussie
-  toast.success("Réservation mise à jour avec succès");
-} else {
-  // Erreur lors de la mise à jour
-  toast.error("Erreur lors de la mise à jour");
-}
-```
-
-### 2. Structure des Données de Mise à Jour
-
-```tsx
-interface AirportShuttleUpdateData {
-  // Informations client
-  clientName: string;
-  clientEmail?: string;
-  clientPhone: string;
-  clientAddress: string;
-
-  // Informations de réservation
-  pickupDate: string;
-  pickupTime: string;
-  pickupLocation: string;
-  passengers: number;
-  totalPrice: number;
-  paymentMethod?: string;
-
-  // Informations spécifiques aéroport
-  flightNumber?: string;
-  serviceType: string;
-  adresseSupplement: number;
-  siegeBebes: number;
-  animalDeCompagnie: boolean;
-  smallBags: number;
-  largeBags: number;
-  specialRequests?: string;
-
-  // Informations de trajet
-  trajetAeroportId?: number;
-}
-```
-
-### 3. Endpoint API
-
-L'endpoint de mise à jour est configuré pour appeler :
-
-```
-PUT ${process.env.NEXT_PUBLIC_API_URL}/bookings/airport-shuttle/${id}
-```
-
-## Utilisation
-
-### 1. Dans une page de détails
-
-```tsx
-import { EditBookingButton } from "@/components/EditBookingButton";
-
-export default function BookingDetailPage() {
-  return (
-    <div>
-      {/* ... autres éléments ... */}
-      <EditBookingButton type="airport" id={bookingId} />
-    </div>
-  );
-}
-```
-
-### 2. Navigation depuis une page de modification
-
-```tsx
-import { EditBookingHeader } from "@/components/EditBookingHeader";
-
-export default function EditBookingPage() {
-  return (
-    <div>
-      <EditBookingHeader
-        type="airport"
-        id={bookingId}
-        title="Modifier la Réservation"
-        description="Modifiez les informations de la réservation"
-      />
-      {/* ... formulaire ... */}
-    </div>
-  );
-}
-```
-
-### 3. Dans le tableau des réservations
-
-```tsx
-import { BookingRowActions } from "@/components/BookingRowActions";
-
-export default function BookingsTable() {
-  return (
-    <table>
-      {/* ... en-têtes ... */}
-      <tbody>
-        {bookings.map((booking) => (
-          <tr key={booking.id}>
-            {/* ... autres colonnes ... */}
-            <td>
-              <BookingRowActions
-                booking={booking}
-                onView={(route) => router.push(route)}
-                onEdit={(route) => router.push(route)}
-              />
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-```
-
-## Validation et Gestion d'Erreurs
-
-Chaque page de modification inclut :
-
-- Validation des champs obligatoires
-- Gestion des erreurs de chargement
-- Gestion des erreurs de soumission
-- Messages de succès/erreur avec toast
-- État de chargement pendant les opérations
-
-## État de Développement
-
-- ✅ Structure des pages créée
-- ✅ Composants réutilisables implémentés
-- ✅ Navigation entre pages configurée
-- ✅ Intégration dans la page principale des réservations
-- ✅ Boutons de modification fonctionnels
-- ✅ **API de mise à jour implémentée pour navette aéroport**
-- 🔄 API de mise à jour pour inter-villes (en cours)
-- 🔄 API de mise à jour pour location (en cours)
-- 🔄 Tests à ajouter
-
-## Prochaines Étapes
-
-1. ✅ **Implémenter la logique de mise à jour** dans les services ✅
-2. **Étendre la mise à jour** aux autres types de réservations
-3. **Ajouter la validation côté client** avancée
-4. **Intégrer avec l'API** de mise à jour pour tous les types
-5. **Ajouter des tests** unitaires
-6. **Implémenter la gestion des erreurs** avancée
-7. **Ajouter des confirmations** avant modification
-8. **Implémenter l'historique** des modifications
-
-## Composant de Démonstration
-
-Un composant de démonstration est disponible pour tester les fonctionnalités :
-
-```tsx
-import { BookingActionsDemo } from "@/components/BookingActionsDemo";
-
-// Utilisez ce composant pour tester les actions de réservation
-<BookingActionsDemo />;
-```
-
-## Composant d'Affichage des Données
-
-Un composant de démonstration des données API est disponible :
-
-```tsx
-import { DataDisplayDemo } from "@/components/DataDisplayDemo";
-
-// Utilisez ce composant pour visualiser la structure des données
-<DataDisplayDemo />;
-```
+- [ ] Implémentation des tests automatisés
+- [ ] Ajout de fonctionnalités avancées
+- [ ] Optimisation de l'expérience utilisateur
+- [ ] Monitoring et analytics

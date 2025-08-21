@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   fetchBookings,
@@ -33,21 +32,16 @@ import {
   Search,
   Filter,
   Calendar,
-  MapPin,
   Car,
   User,
   Phone,
   Clock,
-  Edit,
-  Eye,
 } from "lucide-react";
 import { formatPrice } from "@/lib/formatPrice";
 
 // Types importés depuis le service
 
 export default function BookingsPage() {
-  const router = useRouter();
-
   // État pour les données des réservations
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
@@ -221,26 +215,6 @@ export default function BookingsPage() {
     setCurrentPage(totalPages);
   };
 
-  // Fonction pour obtenir la couleur du badge selon le statut
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "confirmed":
-        return "bg-green-100 text-green-800";
-      case "pending":
-        return "bg-yellow-100 text-yellow-800";
-      case "rejected":
-        return "bg-red-100 text-red-800";
-      case "deleted":
-        return "bg-gray-100 text-gray-800";
-      case "cancelled":
-        return "bg-orange-100 text-orange-800";
-      case "completed":
-        return "bg-blue-100 text-blue-800";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
-  };
-
   // Fonction pour formater la date
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("fr-FR");
@@ -305,8 +279,8 @@ export default function BookingsPage() {
           return newStats;
         });
 
-        // Message de succès
-        console.log(
+        // Message de succès (toast)
+        toast.success(
           `Statut de la réservation ${bookingId} changé vers ${newStatus}`
         );
       } else {
@@ -581,9 +555,6 @@ export default function BookingsPage() {
                     Client
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-700">
-                    Adresse
-                  </th>
-                  <th className="text-left py-3 px-4 font-medium text-gray-700">
                     Date & Heure
                   </th>
                   <th className="text-left py-3 px-4 font-medium text-gray-700">
@@ -624,17 +595,6 @@ export default function BookingsPage() {
                         <p className="text-sm text-gray-500 flex items-center gap-1">
                           <Phone className="w-3 h-3" />
                           {booking.clientPhone}
-                        </p>
-                      </div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <div>
-                        <p className="font-medium text-gray-900">
-                          {booking.pickupLocation}
-                        </p>
-                        <p className="text-sm text-gray-500 flex items-center gap-1">
-                          <MapPin className="w-3 h-3" />
-                          {booking.clientAddress}
                         </p>
                       </div>
                     </td>
@@ -842,9 +802,10 @@ export default function BookingsPage() {
                     </td>
                     <td className="py-3 px-4">
                       <BookingRowActions
-                        booking={booking}
-                        onView={(route) => router.push(route)}
-                        onEdit={(route) => router.push(route)}
+                        bookingId={booking.id}
+                        serviceType={booking.serviceType}
+                        variant="ghost"
+                        size="sm"
                       />
                     </td>
                   </tr>

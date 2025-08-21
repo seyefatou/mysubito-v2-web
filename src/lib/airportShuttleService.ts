@@ -13,12 +13,13 @@ export interface AirportShuttleDetail {
     siegeBebes: number;
     animalDeCompagnie: boolean;
     driverId?: number;
-    driver?: any;
+    driver?: unknown;
     smallBags: number;
     largeBags: number;
     specialRequests?: string;
     trajetAeroportId?: number;
     trajetAeroport?: TrajetAeroport;
+    isOneWay: boolean;
   };
   id: number;
   bookingCode: string;
@@ -54,8 +55,8 @@ export interface AirportShuttleUpdateData {
   clientAddress: string;
 
   // Informations de réservation
-  pickupDate: string;
-  pickupTime: string;
+  pickupDateAller: string;
+  pickupTimeAller: string;
   pickupLocation: string;
   passengers: number;
   totalPrice: number;
@@ -63,7 +64,7 @@ export interface AirportShuttleUpdateData {
 
   // Informations spécifiques aéroport
   flightNumber?: string;
-  serviceType: string;
+  serviceType: "airport_shuttle";
   adresseSupplement: number;
   siegeBebes: number;
   animalDeCompagnie: boolean;
@@ -77,7 +78,7 @@ export interface AirportShuttleUpdateData {
 
 export interface AirportShuttleUpdateResponse {
   success: boolean;
-  data?: any;
+  data?: unknown;
   message?: string;
 }
 
@@ -115,18 +116,11 @@ export const fetchAirportShuttleDetail = async (
       );
     }
 
-    console.log(
-      "API URL:",
-      `${process.env.NEXT_PUBLIC_API_URL}/bookings/airport-shuttle/${id}/detail`
-    );
-    console.log("Response status:", response.status);
-
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
 
     const data = await response.json();
-    console.log("Raw API response:", data); // Debug log
 
     // Vérifier que les données sont présentes
     if (!data || (!data.data && !data.id)) {

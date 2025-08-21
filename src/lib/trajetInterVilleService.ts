@@ -2,12 +2,17 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:3003/v1";
 
 import { apiService } from "./api";
+import { Ville } from "./catographieService";
+import { Vehicule } from "./vehiculeService";
 
 export interface TrajetInterVille {
   id?: number;
   villeDepartId: number;
+  villeDepart?: Ville;
   villeArriveeId: number;
+  villeArrivee?: Ville;
   vehiculeId: number;
+  vehicule?: Vehicule;
   prixAllerSimple: number;
   prixAllerRetour: number;
   statut: string;
@@ -106,6 +111,15 @@ class TrajetInterVilleService {
   async deleteTrajet(id: number): Promise<TrajetInterVilleResponse> {
     const response = await fetch(`${API_BASE_URL}/trajet-inter-ville/${id}`, {
       method: "DELETE",
+      headers: this.getAuthHeaders(),
+    });
+    const data = await response.json();
+    return data;
+  }
+
+  async getTrajetById(id: number): Promise<TrajetInterVilleResponse> {
+    const response = await fetch(`${API_BASE_URL}/trajet-inter-ville/${id}`, {
+      method: "GET",
       headers: this.getAuthHeaders(),
     });
     const data = await response.json();

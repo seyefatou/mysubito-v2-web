@@ -15,9 +15,6 @@ import {
   Plane,
   Car,
   CreditCard,
-  Package,
-  Baby,
-  PawPrint,
   ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -29,7 +26,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { fetchBookings, type Booking } from "@/lib/bookingsService";
 import { formatPrice } from "@/lib/formatPrice";
 
@@ -58,9 +54,6 @@ export default function BookingOverviewPage() {
 
           if (foundBooking) {
             setBooking(foundBooking);
-            toast.success("Réservation chargée", {
-              description: "Vue d'ensemble de la réservation affichée",
-            });
           } else {
             setError("Réservation non trouvée");
             toast.error("Réservation non trouvée", {
@@ -88,9 +81,6 @@ export default function BookingOverviewPage() {
   }, [bookingId]);
 
   const handleBack = () => {
-    toast.info("Retour à la liste", {
-      description: "Retour à la gestion des réservations",
-    });
     router.push("/admin/bookings");
   };
 
@@ -120,9 +110,6 @@ export default function BookingOverviewPage() {
         detailRoute = `/admin/bookings/${booking.id}`;
     }
 
-    toast.info("Ouverture des détails complets", {
-      description: `Affichage des détails complets de la réservation ${booking.bookingCode}`,
-    });
     router.push(detailRoute);
   };
 

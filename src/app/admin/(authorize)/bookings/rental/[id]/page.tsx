@@ -32,6 +32,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { fetchBookings, type Booking } from "@/lib/bookingsService";
+import { EditBookingButton } from "@/components/EditBookingButton";
 import { formatPrice } from "@/lib/formatPrice";
 
 export default function RentalBookingDetailPage() {
@@ -215,10 +216,7 @@ export default function RentalBookingDetailPage() {
               Retour à la liste
             </Button>
           </div>
-          <Button onClick={handleEdit}>
-            <Edit className="w-4 h-4 mr-2" />
-            Modifier
-          </Button>
+          <EditBookingButton bookingId={bookingId} serviceType="rental" />
         </div>
 
         <div className="flex items-center justify-between">

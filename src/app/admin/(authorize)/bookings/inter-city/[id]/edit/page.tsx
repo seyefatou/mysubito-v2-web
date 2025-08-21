@@ -1,18 +1,13 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { ArrowLeft, Loader2, Save, X, Car } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Card,
@@ -21,58 +16,72 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { ArrowLeft, Car, Save, X, Loader2 } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { SimpleSearchSelect } from "@/components/ui/simple-search-select";
+
 import { cartographieService, type Ville } from "@/lib/catographieService";
 import {
   trajetInterVilleService,
   type TrajetInterVille,
 } from "@/lib/trajetInterVilleService";
+import {
+  fetchInterCityDetail,
+  updateInterCity,
+  type InterCityDetail,
+  type InterCityUpdateData,
+} from "@/lib/interCityService";
 import { formatPrice } from "@/lib/formatPrice";
-import { SimpleSearchSelect } from "@/components/ui/simple-search-select";
-import { Separator } from "@/components/ui/separator";
 
-export default function EditInterCityPage() {
+export default function EditInterCityBookingPage() {
   const params = useParams();
   const router = useRouter();
+
+  const bookingId = params.id as string;
+
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const bookingId = params.id as string;
-
   // Villes et trajets
   const [cities, setCities] = useState<Ville[]>([]);
-  const [villeDepartId, setVilleDepartId] = useState<number | "">("");
-  const [villeArriveeId, setVilleArriveeId] = useState<number | "">("");
+  const [villeDepartId, setVilleDepartId] = useState<number | null>(null);
+  const [villeArriveeId, setVilleArriveeId] = useState<number | null>(null);
   const [trajets, setTrajets] = useState<TrajetInterVille[]>([]);
-  const [trajetInterVilleId, setTrajetInterVilleId] = useState<number | "">("");
+  const [trajetInterVilleId, setTrajetInterVilleId] = useState<number | null>(
+    null
+  );
+
+  const [originalData, setOriginalData] = useState<InterCityDetail | null>(
+    null
+  );
 
   const [formData, setFormData] = useState({
-    // Informations client
     clientName: "",
     clientEmail: "",
     clientPhone: "",
     clientAddress: "",
-
-    // Informations de réservation
     pickupDate: "",
     pickupTime: "",
     pickupLocation: "",
-    destination: "",
     passengers: 1,
-    totalPrice: 0,
-
-    // Informations spécifiques inter-villes
-    serviceType: "one_way" as "one_way" | "round_trip",
     paymentMethod: "cash" as string,
+
+    serviceType: "one_way" as "one_way" | "round_trip",
     adresseSupplement: 0,
     siegeBebes: 0,
     animalDeCompagnie: false,
     smallBags: 0,
     largeBags: 0,
-
-    // Autres
     specialRequests: "",
+
+    totalPrice: 0,
   });
 
   const handleInputChange = (
@@ -82,7 +91,7 @@ export default function EditInterCityPage() {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  // Charger les villes et trajets au montage
+  // Charger villes + détails
   useEffect(() => {
     let mounted = true;
     (async () => {
@@ -90,35 +99,81 @@ export default function EditInterCityPage() {
         setLoading(true);
         setError(null);
 
-        // TODO: Charger les détails de la réservation existante
-        // const response = await fetchInterCityDetail(bookingId);
+        const [villesRes, detailRes] = await Promise.all([
+          cartographieService.getVilles({ pageSize: 200 }),
+          fetchInterCityDetail(bookingId),
+        ]);
 
-        // Charger les villes
-        const villesRes = await cartographieService.getVilles({
-          pageSize: 200,
-        });
-        if (mounted && villesRes?.data?.list) {
-          setCities(villesRes.data.list);
+        if (!mounted) return;
+
+        const villesList = villesRes?.data?.list || [];
+        setCities(villesList);
+
+        if (!detailRes.success || !detailRes.data) {
+          setError(detailRes.message || "Réservation inter‑ville non trouvée");
+          return;
         }
 
-        // Charger les trajets inter-villes
-        const trajetsRes = await trajetInterVilleService.getTrajetsInterVille({
-          pageSize: 200,
+        const data = detailRes.data;
+        setOriginalData(data);
+
+
+        // Normaliser le serviceType attendu par l'API: one_way | round_trip
+        const rawServiceType = (data.interCityBooking?.serviceType ||
+          data.serviceType) as string;
+        const normalizedServiceType =
+          rawServiceType === "round_trip" ? "round_trip" : "one_way";
+
+        // Préremplir formulaire
+        setFormData({
+          clientName: data.clientName || "",
+          clientEmail: data.clientEmail || "",
+          clientPhone: data.clientPhone || "",
+          clientAddress: data.clientAddress || "",
+          pickupDate: data.pickupDate
+            ? new Date(data.pickupDate).toISOString().split("T")[0]
+            : "",
+          pickupTime: data.pickupTime || "",
+          pickupLocation: data.pickupLocation || "",
+          passengers: data.passengers || 1,
+          paymentMethod: data.paymentMethod || "cash",
+
+          serviceType: normalizedServiceType,
+          adresseSupplement:
+            Number(data.interCityBooking.adresseSupplement) || 0,
+          siegeBebes: Number(data.interCityBooking.siegeBebes) || 0,
+          animalDeCompagnie: !!data.interCityBooking.animalDeCompagnie,
+          smallBags: Number(data.interCityBooking.smallBags) || 0,
+          largeBags: Number(data.interCityBooking.largeBags) || 0,
+          specialRequests: data.interCityBooking.specialRequests || "",
+
+          totalPrice: Number(data.totalPrice) || 0,
         });
-        if (mounted && trajetsRes?.data?.list) {
-          setTrajets(trajetsRes.data.list);
+
+        // Villes / trajet actuels
+        if (data.interCityBooking.trajetInterVille?.villeDepart?.id) {
+          setVilleDepartId(
+            Number(data.interCityBooking.trajetInterVille.villeDepart.id)
+          );
         }
-      } catch (err) {
-        const errorMsg = "Erreur lors du chargement des données";
-        setError(errorMsg);
-        toast.error(errorMsg, {
-          description: "Vérifiez votre connexion et réessayez",
-        });
-        console.error("Erreur:", err);
+        if (data.interCityBooking.trajetInterVille?.villeArrivee?.id) {
+          setVilleArriveeId(
+            Number(data.interCityBooking.trajetInterVille.villeArrivee.id)
+          );
+        }
+        if (data.interCityBooking.trajetInterVilleId) {
+          setTrajetInterVilleId(
+            Number(data.interCityBooking.trajetInterVilleId)
+          );
+        } else if (mounted) {
+          // Seulement afficher l'erreur si le composant est toujours monté
+          setError("Réservation non trouvée");
+        }
+      } catch (e) {
+        console.error(e);
+        setError("Erreur lors du chargement des données");
       } finally {
-        if (mounted) {
-          setLoading(false);
-        }
+        if (mounted) setLoading(false);
       }
     })();
 
@@ -127,51 +182,161 @@ export default function EditInterCityPage() {
     };
   }, [bookingId]);
 
-  // Mettre à jour les trajets quand les villes changent
+  // Charger les trajets quand les villes changent
   useEffect(() => {
-    if (villeDepartId && villeArriveeId) {
-      const filteredTrajets = trajets.filter(
-        (trajet) =>
-          trajet.villeDepartId === villeDepartId &&
-          trajet.villeArriveeId === villeArriveeId
-      );
-      if (filteredTrajets.length > 0) {
-        setTrajetInterVilleId(filteredTrajets[0].id);
-        // Mettre à jour le prix
-        setFormData((prev) => ({
-          ...prev,
-          totalPrice: filteredTrajets[0].prix,
-        }));
+    (async () => {
+      if (!villeDepartId || !villeArriveeId) {
+        setTrajets([]);
+        setTrajetInterVilleId(null);
+        return;
       }
+      try {
+        setLoading(true);
+        const res = await trajetInterVilleService.getTrajets({
+          villeDepartId: Number(villeDepartId),
+          villeArriveeId: Number(villeArriveeId),
+          pageSize: 200,
+        });
+        const list = res?.data?.list || [];
+        setTrajets(list);
+
+        // Rétablir trajet sélectionné si toujours présent sinon 1er
+        if (
+          trajetInterVilleId &&
+          list.some((t) => t.id === trajetInterVilleId)
+        ) {
+          // keep current
+        } else {
+          setTrajetInterVilleId(list.length > 0 ? Number(list[0].id) : null);
+        }
+      } catch (e) {
+        console.error("Erreur chargement des trajets", e);
+        toast.error("Impossible de charger les trajets inter‑villes");
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [villeDepartId, villeArriveeId]);
+
+  const selectedTrajet = useMemo(() => {
+    if (!trajetInterVilleId) return undefined;
+    return trajets.find((t) => t.id === trajetInterVilleId);
+  }, [trajetInterVilleId, trajets]);
+
+  const calculateTotalPrice = () => {
+    if (!selectedTrajet) return 0;
+
+    let total =
+      formData.serviceType === "round_trip"
+        ? selectedTrajet.prixAllerRetour
+        : selectedTrajet.prixAllerSimple;
+
+    if (formData.adresseSupplement && formData.adresseSupplement > 0) {
+      total +=
+        formData.adresseSupplement *
+        (selectedTrajet.prixAdresseSupplementaire || 0);
     }
-  }, [villeDepartId, villeArriveeId, trajets]);
+    if (
+      formData.siegeBebes &&
+      formData.siegeBebes > 0 &&
+      selectedTrajet.prixSiegeBebe
+    ) {
+      total += formData.siegeBebes * selectedTrajet.prixSiegeBebe;
+    }
+    if (formData.animalDeCompagnie && selectedTrajet.prixAnimalCompagnie) {
+      total += selectedTrajet.prixAnimalCompagnie;
+    }
+
+    return total;
+  };
+
+  useEffect(() => {
+    const price = calculateTotalPrice();
+    if (price >= 0) {
+      setFormData((prev) => ({ ...prev, totalPrice: price }));
+    }
+  }, [
+    selectedTrajet,
+    formData.serviceType,
+    formData.adresseSupplement,
+    formData.siegeBebes,
+    formData.animalDeCompagnie,
+  ]);
+
+  const handleBack = () =>
+    router.push(`/admin/bookings/inter-city/${bookingId}`);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (
+      !formData.clientName ||
+      !formData.clientPhone ||
+      !formData.clientAddress ||
+      !formData.pickupDate ||
+      !formData.pickupTime ||
+      !formData.passengers ||
+      !formData.serviceType ||
+      !trajetInterVilleId ||
+      !villeDepartId ||
+      !villeArriveeId
+    ) {
+      toast.error(
+        "Veuillez remplir tous les champs requis, y compris les villes et le trajet."
+      );
+      return;
+    }
+
     try {
       setSubmitting(true);
 
-      // TODO: Implémenter la logique de mise à jour
-      toast.success("Réservation mise à jour avec succès", {
-        description: "Les modifications ont été enregistrées",
-      });
+      const updateData: InterCityUpdateData = {
+        clientName: formData.clientName,
+        clientEmail: formData.clientEmail || undefined,
+        clientPhone: formData.clientPhone,
+        clientAddress: formData.clientAddress,
 
-      // Rediriger vers la page de détails
-      router.push(`/admin/bookings/inter-city/${bookingId}`);
-    } catch (err) {
-      const errorMsg = "Erreur lors de la mise à jour de la réservation";
-      toast.error(errorMsg, {
-        description: "Vérifiez votre connexion et réessayez",
+        pickupDate: formData.pickupDate,
+        pickupTime: formData.pickupTime,
+        pickupLocation: formData.pickupLocation,
+        passengers: formData.passengers,
+        totalPrice: formData.totalPrice,
+        paymentMethod: formData.paymentMethod,
+
+        serviceType: formData.serviceType,
+        // API attend un booléen pour adresseSupplement
+        adresseSupplement:
+          !!formData.adresseSupplement &&
+          Number(formData.adresseSupplement) > 0,
+        siegeBebes: formData.siegeBebes,
+        animalDeCompagnie: formData.animalDeCompagnie,
+        smallBags: formData.smallBags,
+        largeBags: formData.largeBags,
+        specialRequests: formData.specialRequests || undefined,
+
+        interCityTrajetId:
+          typeof trajetInterVilleId === "number" && trajetInterVilleId > 0
+            ? trajetInterVilleId
+            : undefined,
+      };
+
+      // Debug
+
+      const resp = await updateInterCity(bookingId, updateData);
+      if (resp.success) {
+        router.push(`/admin/bookings/inter-city/${bookingId}`);
+        return;
+      }
+
+      toast.error("Erreur lors de la mise à jour", {
+        description: resp.message || "Vérifiez les données et réessayez",
       });
-      console.error("Erreur:", err);
+    } catch (err) {
+      console.error(err);
+      toast.error("Erreur lors de la mise à jour de la réservation");
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const handleBack = () => {
-    router.push(`/admin/bookings/inter-city/${bookingId}`);
   };
 
   if (loading) {
@@ -179,9 +344,9 @@ export default function EditInterCityPage() {
       <div className="container mx-auto py-8 px-4">
         <div className="flex items-center justify-center min-h-[400px]">
           <div className="text-center">
-            <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-blue-600" />
+            <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-green-600" />
             <p className="text-gray-600">
-              Chargement des données de la réservation...
+              Chargement des données de la réservation…
             </p>
           </div>
         </div>
@@ -189,16 +354,17 @@ export default function EditInterCityPage() {
     );
   }
 
-  if (error) {
+  if (error || !originalData) {
     return (
       <div className="container mx-auto py-8 px-4">
         <div className="text-center py-8">
           <Button variant="outline" onClick={handleBack} className="mb-4">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Retour aux détails
+            <ArrowLeft className="w-4 h-4 mr-2" /> Retour aux détails
           </Button>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Erreur</h2>
-          <p className="text-gray-600">{error}</p>
+          <p className="text-gray-600">
+            {error || "Impossible de charger les données de la réservation"}
+          </p>
         </div>
       </div>
     );
@@ -206,35 +372,32 @@ export default function EditInterCityPage() {
 
   return (
     <div className="container mx-auto py-8 px-4">
-      {/* En-tête */}
+      {/* En‑tête */}
       <div className="mb-8">
         <div className="flex items-center justify-between mb-4">
           <Button variant="outline" onClick={handleBack}>
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Retour aux détails
+            <ArrowLeft className="w-4 h-4 mr-2" /> Retour aux détails
           </Button>
         </div>
-
         <div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Modifier la Réservation Inter-Villes
+            Modifier la Réservation #{originalData.bookingCode}
           </h1>
           <p className="text-gray-600">
-            Modifiez les informations de la réservation inter-villes
+            Modifiez les informations de la réservation inter‑villes
           </p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit}>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Colonne principale - Formulaire */}
+          {/* Colonne principale */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Informations client */}
+            {/* Client */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Car className="w-5 h-5" />
-                  Informations Client
+                  <Car className="w-5 h-5" /> Informations Client
                 </CardTitle>
                 <CardDescription>
                   Modifiez les informations du client
@@ -290,7 +453,7 @@ export default function EditInterCityPage() {
               </CardContent>
             </Card>
 
-            {/* Détails du voyage */}
+            {/* Détails de réservation */}
             <Card>
               <CardHeader>
                 <CardTitle>Détails du Voyage</CardTitle>
@@ -342,17 +505,6 @@ export default function EditInterCityPage() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="destination">Destination *</Label>
-                    <Input
-                      id="destination"
-                      value={formData.destination}
-                      onChange={(e) =>
-                        handleInputChange("destination", e.target.value)
-                      }
-                      required
-                    />
-                  </div>
-                  <div>
                     <Label htmlFor="passengers">Nombre de passagers *</Label>
                     <Input
                       id="passengers"
@@ -372,123 +524,285 @@ export default function EditInterCityPage() {
               </CardContent>
             </Card>
 
-            {/* Sélection des villes et trajets */}
+            {/* Configuration du trajet */}
             <Card>
               <CardHeader>
-                <CardTitle>Trajet et Prix</CardTitle>
+                <CardTitle>Configuration du Trajet</CardTitle>
                 <CardDescription>
-                  Sélectionnez les villes et le trajet pour calculer le prix
+                  Sélectionnez les villes de départ et d&apos;arrivée pour
+                  déterminer le trajet et le véhicule
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label>Ville de départ</Label>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label>Ville de Départ *</Label>
                     <SimpleSearchSelect
-                      placeholder="Sélectionner une ville de départ"
-                      options={cities.map((city) => ({
-                        value: city.id.toString(),
-                        label: city.nom,
+                      options={cities.map((v) => ({
+                        value: String(v.id),
+                        label: v.name,
                       }))}
-                      value={villeDepartId.toString()}
-                      onValueChange={(value) =>
-                        setVilleDepartId(parseInt(value))
+                      value={
+                        villeDepartId === null ? "" : String(villeDepartId)
                       }
+                      onValueChange={(val: string) =>
+                        setVilleDepartId(Number(val))
+                      }
+                      placeholder="Sélectionner la ville de départ"
                     />
                   </div>
-                  <div>
-                    <Label>Ville d&apos;arrivée</Label>
+                  <div className="space-y-2">
+                    <Label>Ville d&apos;Arrivée *</Label>
                     <SimpleSearchSelect
-                      placeholder="Sélectionner une ville d'arrivée"
-                      options={cities.map((city) => ({
-                        value: city.id.toString(),
-                        label: city.nom,
+                      options={cities.map((v) => ({
+                        value: String(v.id),
+                        label: v.name,
                       }))}
-                      value={villeArriveeId.toString()}
-                      onValueChange={(value) =>
-                        setVilleArriveeId(parseInt(value))
+                      value={
+                        villeArriveeId === null ? "" : String(villeArriveeId)
                       }
+                      onValueChange={(val: string) =>
+                        setVilleArriveeId(Number(val))
+                      }
+                      placeholder="Sélectionner la ville d'arrivée"
                     />
                   </div>
-                </div>
-
-                {villeDepartId && villeArriveeId && (
-                  <div>
-                    <Label>Trajet sélectionné</Label>
+                  <div className="space-y-2">
+                    <Label>Méthode de Paiement</Label>
                     <Select
-                      value={trajetInterVilleId.toString()}
-                      onValueChange={(value) =>
-                        setTrajetInterVilleId(parseInt(value))
+                      value={formData.paymentMethod}
+                      onValueChange={(val) =>
+                        handleInputChange("paymentMethod", val)
                       }
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Sélectionner un trajet" />
+                        <SelectValue placeholder="Choisir une méthode" />
                       </SelectTrigger>
                       <SelectContent>
-                        {trajets
-                          .filter(
-                            (trajet) =>
-                              trajet.villeDepartId === villeDepartId &&
-                              trajet.villeArriveeId === villeArriveeId
-                          )
-                          .map((trajet) => (
-                            <SelectItem
-                              key={trajet.id}
-                              value={trajet.id.toString()}
-                            >
-                              {trajet.villeDepart.nom} →{" "}
-                              {trajet.villeArrivee.nom} -{" "}
-                              {formatPrice(trajet.prix)}
-                            </SelectItem>
-                          ))}
+                        <SelectItem value="cash">Espèces</SelectItem>
+                        <SelectItem value="card">Carte</SelectItem>
+                        <SelectItem value="mobile_money">
+                          Mobile Money
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
+                </div>
+
+                {/* Cartes véhicules */}
+                {trajets.length > 0 && (
+                  <div className="space-y-3">
+                    <Label>Véhicules Disponibles *</Label>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {trajets.map((trajet) => (
+                        <div
+                          key={trajet.id}
+                          className={`relative p-4 border-2 rounded-lg cursor-pointer transition-all hover:shadow-md ${
+                            trajetInterVilleId === Number(trajet.id)
+                              ? "border-blue-500 bg-blue-50"
+                              : "border-gray-200 hover:border-gray-300"
+                          }`}
+                          onClick={() =>
+                            setTrajetInterVilleId(Number(trajet.id))
+                          }
+                        >
+                          {trajetInterVilleId === Number(trajet.id) && (
+                            <div className="absolute top-2 right-2 w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
+                              <svg
+                                className="w-3 h-3 text-white"
+                                fill="currentColor"
+                                viewBox="0 0 20 20"
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                  clipRule="evenodd"
+                                />
+                              </svg>
+                            </div>
+                          )}
+
+                          <div className="space-y-3">
+                            <div className="text-center">
+                              <div className="text-lg font-semibold text-gray-900">
+                                {trajet.vehicule?.model || "Modèle inconnu"} (
+                                {trajet.vehicule?.categorie ||
+                                  "Catégorie inconnue"}
+                                )
+                              </div>
+                              <div className="text-sm text-gray-500">
+                                {trajet.statut === "ACTIVE" ? (
+                                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                    Disponible
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                    {trajet.statut}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="space-y-2 text-sm">
+                              <div className="flex justify-between">
+                                <span className="text-gray-600">Marque:</span>
+                                <span className="font-medium">
+                                  {trajet.vehicule?.marque || "N/A"}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-gray-600">Places:</span>
+                                <span className="font-medium">
+                                  {trajet.vehicule?.nombrePlace || "N/A"}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-gray-600">
+                                  Transmission:
+                                </span>
+                                <span className="font-medium">
+                                  {trajet.vehicule?.transmission || "N/A"}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-gray-600">
+                                  Climatisation:
+                                </span>
+                                <span className="font-medium">
+                                  {trajet.vehicule?.climatisation
+                                    ? "Oui"
+                                    : "Non"}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="space-y-2">
+                              <div className="flex justify-between items-center">
+                                <span className="text-sm text-gray-600">
+                                  Aller simple:
+                                </span>
+                                <span className="font-semibold text-gray-900">
+                                  {formatPrice(trajet.prixAllerSimple)}
+                                </span>
+                              </div>
+                              <div className="flex justify-between items-center">
+                                <span className="text-sm text-gray-600">
+                                  Aller-retour:
+                                </span>
+                                <span className="font-semibold text-gray-900">
+                                  {formatPrice(trajet.prixAllerRetour)}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="space-y-1 text-xs text-gray-500">
+                              {trajet.prixAdresseSupplementaire > 0 && (
+                                <div>
+                                  Supplément adresse:{" "}
+                                  {formatPrice(
+                                    trajet.prixAdresseSupplementaire
+                                  )}
+                                </div>
+                              )}
+                              {trajet.prixSiegeBebe &&
+                                trajet.prixSiegeBebe > 0 && (
+                                  <div>
+                                    Siège bébé:{" "}
+                                    {formatPrice(trajet.prixSiegeBebe)}
+                                  </div>
+                                )}
+                              {trajet.prixAnimalCompagnie &&
+                                trajet.prixAnimalCompagnie > 0 && (
+                                  <div>
+                                    Animal:{" "}
+                                    {formatPrice(trajet.prixAnimalCompagnie)}
+                                  </div>
+                                )}
+                            </div>
+
+                            <button
+                              type="button"
+                              className={`w-full py-2 px-3 rounded-md text-sm font-medium transition-colors ${
+                                trajetInterVilleId === Number(trajet.id)
+                                  ? "bg-blue-600 text-white"
+                                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                              }`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setTrajetInterVilleId(Number(trajet.id));
+                              }}
+                            >
+                              {trajetInterVilleId === Number(trajet.id)
+                                ? "Sélectionné"
+                                : "Sélectionner"}
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 )}
 
-                <div>
-                  <Label htmlFor="totalPrice">Prix total</Label>
-                  <Input
-                    id="totalPrice"
-                    type="number"
-                    step="0.01"
-                    value={formData.totalPrice}
-                    onChange={(e) =>
-                      handleInputChange(
-                        "totalPrice",
-                        parseFloat(e.target.value)
-                      )
-                    }
-                    required
-                  />
+                {/* Messages */}
+                {villeDepartId &&
+                  villeArriveeId &&
+                  trajets.length === 0 &&
+                  !loading && (
+                    <div className="p-4 border border-orange-200 bg-orange-50 rounded-md">
+                      <div className="text-orange-800 text-sm">
+                        Aucun trajet disponible pour ces villes. Essayez une
+                        autre combinaison.
+                      </div>
+                    </div>
+                  )}
+                {loading && (
+                  <div className="p-4 border border-blue-200 bg-blue-50 rounded-md">
+                    <div className="flex items-center gap-2 text-blue-800">
+                      <div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                      <span>Chargement des véhicules disponibles...</span>
+                    </div>
+                  </div>
+                )}
+
+                {/* Total */}
+                <div className="p-4 bg-green-50 border border-green-200 rounded-md">
+                  <div className="flex justify-between items-center">
+                    <span className="text-lg font-semibold text-green-800">
+                      Prix total calculé automatiquement:
+                    </span>
+                    <span className="text-2xl font-bold text-green-600">
+                      {formatPrice(formData.totalPrice)}
+                    </span>
+                  </div>
+                  <p className="text-sm text-green-700 mt-1">
+                    Le prix inclut automatiquement les suppléments éventuels.
+                  </p>
                 </div>
               </CardContent>
             </Card>
 
-            {/* Détails spécifiques inter-villes */}
+            {/* Détails inter‑villes */}
             <Card>
               <CardHeader>
-                <CardTitle>Détails Inter-Villes</CardTitle>
+                <CardTitle>Détails Inter‑Villes</CardTitle>
                 <CardDescription>
-                  Informations spécifiques au service inter-villes
+                  Informations spécifiques au service inter‑villes
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="serviceType">Type de service</Label>
+                    <Label>Type de service</Label>
                     <Select
                       value={formData.serviceType}
-                      onValueChange={(value) =>
-                        handleInputChange("serviceType", value)
-                      }
+                      onValueChange={(v) => handleInputChange("serviceType", v)}
                     >
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="one_way">Aller simple</SelectItem>
-                        <SelectItem value="round_trip">Aller-Retour</SelectItem>
+                        <SelectItem value="round_trip">Aller-retour</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -504,7 +818,7 @@ export default function EditInterCityPage() {
                       onChange={(e) =>
                         handleInputChange(
                           "adresseSupplement",
-                          parseInt(e.target.value)
+                          parseInt(e.target.value || "0", 10)
                         )
                       }
                     />
@@ -519,7 +833,7 @@ export default function EditInterCityPage() {
                       onChange={(e) =>
                         handleInputChange(
                           "siegeBebes",
-                          parseInt(e.target.value)
+                          parseInt(e.target.value || "0", 10)
                         )
                       }
                     />
@@ -532,7 +846,10 @@ export default function EditInterCityPage() {
                       min="0"
                       value={formData.smallBags}
                       onChange={(e) =>
-                        handleInputChange("smallBags", parseInt(e.target.value))
+                        handleInputChange(
+                          "smallBags",
+                          parseInt(e.target.value || "0", 10)
+                        )
                       }
                     />
                   </div>
@@ -544,7 +861,10 @@ export default function EditInterCityPage() {
                       min="0"
                       value={formData.largeBags}
                       onChange={(e) =>
-                        handleInputChange("largeBags", parseInt(e.target.value))
+                        handleInputChange(
+                          "largeBags",
+                          parseInt(e.target.value || "0", 10)
+                        )
                       }
                     />
                   </div>
@@ -571,48 +891,15 @@ export default function EditInterCityPage() {
                     onChange={(e) =>
                       handleInputChange("specialRequests", e.target.value)
                     }
-                    placeholder="Demandes particulières du client..."
                     rows={3}
                   />
                 </div>
               </CardContent>
             </Card>
-
-            {/* Informations de paiement */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Paiement</CardTitle>
-                <CardDescription>Méthode de paiement et statut</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <Label htmlFor="paymentMethod">Méthode de paiement</Label>
-                  <Select
-                    value={formData.paymentMethod}
-                    onValueChange={(value) =>
-                      handleInputChange("paymentMethod", value)
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="cash">Espèces</SelectItem>
-                      <SelectItem value="card">Carte bancaire</SelectItem>
-                      <SelectItem value="mobile_money">Mobile Money</SelectItem>
-                      <SelectItem value="bank_transfer">
-                        Virement bancaire
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </CardContent>
-            </Card>
           </div>
 
-          {/* Colonne latérale - Actions et résumé */}
+          {/* Colonne latérale */}
           <div className="space-y-6">
-            {/* Résumé de la réservation */}
             <Card>
               <CardHeader>
                 <CardTitle>Résumé</CardTitle>
@@ -649,10 +936,77 @@ export default function EditInterCityPage() {
                     {formatPrice(formData.totalPrice)}
                   </span>
                 </div>
+
+                {/* Détail du Calcul */}
+                {selectedTrajet && (
+                  <div className="space-y-3 pt-2 border-t">
+                    <h4 className="font-medium text-gray-900">
+                      Détail du Calcul
+                    </h4>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">Prix de base:</span>
+                        <span className="font-medium">
+                          {formatPrice(
+                            formData.serviceType === "round_trip"
+                              ? selectedTrajet.prixAllerRetour || 0
+                              : selectedTrajet.prixAllerSimple || 0
+                          )}
+                        </span>
+                      </div>
+                      {formData.adresseSupplement &&
+                        formData.adresseSupplement > 0 && (
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">
+                              Supplément adresse ({formData.adresseSupplement}
+                              x):
+                            </span>
+                            <span className="font-medium text-orange-600">
+                              +
+                              {formatPrice(
+                                formData.adresseSupplement *
+                                  (selectedTrajet.prixAdresseSupplementaire ||
+                                    0)
+                              )}
+                            </span>
+                          </div>
+                        )}
+                      {formData.siegeBebes &&
+                        formData.siegeBebes > 0 &&
+                        selectedTrajet.prixSiegeBebe && (
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">
+                              Sièges bébé ({formData.siegeBebes}x):
+                            </span>
+                            <span className="font-medium text-orange-600">
+                              +
+                              {formatPrice(
+                                formData.siegeBebes *
+                                  (selectedTrajet.prixSiegeBebe || 0)
+                              )}
+                            </span>
+                          </div>
+                        )}
+                      {formData.animalDeCompagnie &&
+                        selectedTrajet.prixAnimalCompagnie && (
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">
+                              Animal de compagnie:
+                            </span>
+                            <span className="font-medium text-orange-600">
+                              +
+                              {formatPrice(
+                                selectedTrajet.prixAnimalCompagnie || 0
+                              )}
+                            </span>
+                          </div>
+                        )}
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
 
-            {/* Actions */}
             <Card>
               <CardHeader>
                 <CardTitle>Actions</CardTitle>
@@ -661,13 +1015,12 @@ export default function EditInterCityPage() {
                 <Button type="submit" className="w-full" disabled={submitting}>
                   {submitting ? (
                     <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Mise à jour...
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Mise à
+                      jour…
                     </>
                   ) : (
                     <>
-                      <Save className="w-4 h-4 mr-2" />
-                      Mettre à jour
+                      <Save className="w-4 h-4 mr-2" /> Mettre à jour
                     </>
                   )}
                 </Button>
@@ -677,8 +1030,7 @@ export default function EditInterCityPage() {
                   onClick={handleBack}
                   className="w-full"
                 >
-                  <X className="w-4 h-4 mr-2" />
-                  Annuler
+                  <X className="w-4 h-4 mr-2" /> Annuler
                 </Button>
               </CardContent>
             </Card>

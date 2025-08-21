@@ -1,36 +1,77 @@
-// Configuration des routes de modification des réservations
+// Configuration centralisée des routes de modification des réservations
+
 export const BOOKING_EDIT_ROUTES = {
+  // Navettes aéroport
   airport: {
-    path: "/admin/bookings/airport",
-    editPath: "/admin/bookings/airport",
-    label: "Navette Aéroport",
+    detail: (id: string | number) => `/admin/bookings/airport/${id}`,
+    edit: (id: string | number) => `/admin/bookings/airport/${id}/edit`,
   },
+  // Réservations inter-villes
   interCity: {
-    path: "/admin/bookings/inter-city",
-    editPath: "/admin/bookings/inter-city",
-    label: "Inter-Villes",
+    detail: (id: string | number) => `/admin/bookings/inter-city/${id}`,
+    edit: (id: string | number) => `/admin/bookings/inter-city/${id}/edit`,
   },
+  // Réservations de location
   rental: {
-    path: "/admin/bookings/rental",
-    editPath: "/admin/bookings/rental",
-    label: "Location de Véhicule",
+    detail: (id: string | number) => `/admin/bookings/rental/${id}`,
+    edit: (id: string | number) => `/admin/bookings/rental/${id}/edit`,
   },
 } as const;
 
-// Fonction utilitaire pour générer l'URL de modification
+export type BookingType = keyof typeof BOOKING_EDIT_ROUTES;
+
+/**
+ * Génère l'URL de modification pour un type de réservation donné
+ */
 export function getEditUrl(
-  type: keyof typeof BOOKING_EDIT_ROUTES,
-  id: string
+  bookingType: BookingType,
+  id: string | number
 ): string {
-  const route = BOOKING_EDIT_ROUTES[type];
-  return `${route.editPath}/${id}/edit`;
+  return BOOKING_EDIT_ROUTES[bookingType].edit(id);
 }
 
-// Fonction utilitaire pour générer l'URL de retour
+/**
+ * Génère l'URL de détail pour un type de réservation donné
+ */
 export function getDetailUrl(
-  type: keyof typeof BOOKING_EDIT_ROUTES,
-  id: string
+  bookingType: BookingType,
+  id: string | number
 ): string {
-  const route = BOOKING_EDIT_ROUTES[type];
-  return `${route.path}/${id}`;
+  return BOOKING_EDIT_ROUTES[bookingType].detail(id);
+}
+
+/**
+ * Détermine le type de réservation à partir du serviceType
+ */
+export function getBookingTypeFromServiceType(
+  serviceType: string
+): BookingType | null {
+  switch (serviceType) {
+    case "airport_to_city":
+    case "city_to_airport":
+    case "round_trip":
+      return "airport";
+    case "inter_city":
+      return "interCity";
+    case "rental":
+      return "rental";
+    default:
+      return null;
+  }
+}
+
+/**
+ * Détermine le type de réservation à partir du serviceType
+ */
+export function getBookingServiceType(serviceType: string): BookingType | null {
+  switch (serviceType) {
+    case "airport_shuttle":
+      return "airport";
+    case "inter_city":
+      return "interCity";
+    case "rental":
+      return "rental";
+    default:
+      return null;
+  }
 }

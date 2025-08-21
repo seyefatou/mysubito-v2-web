@@ -24,15 +24,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EditBookingButton } from "@/components/EditBookingButton";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import {
   fetchAirportShuttleDetail,
   type AirportShuttleDetail,
@@ -59,7 +52,6 @@ export default function AirportShuttleDetailPage() {
         const response = await fetchAirportShuttleDetail(bookingId);
 
         if (response.success) {
-          console.log(response.data);
           setAirportShuttleDetail(response.data || null);
         } else {
           setError("Réservation de navette aéroport non trouvée");
@@ -127,16 +119,14 @@ export default function AirportShuttleDetailPage() {
     }
   };
 
-  const getServiceTypeText = (serviceType: string) => {
-    switch (serviceType) {
-      case "airport_to_city":
-        return "Aéroport → Ville";
-      case "city_to_airport":
-        return "Ville → Aéroport";
-      case "round_trip":
+  const getServiceTypeText = (oneWay: boolean) => {
+    switch (oneWay) {
+      case true:
+        return "Aller simple";
+      case false:
         return "Aller-Retour";
       default:
-        return serviceType;
+        return oneWay;
     }
   };
 
@@ -209,7 +199,10 @@ export default function AirportShuttleDetailPage() {
               Retour à la liste
             </Button>
           </div>
-          <EditBookingButton type="airport" id={bookingId} />
+          <EditBookingButton
+            bookingId={bookingId}
+            serviceType="airport_to_city"
+          />
         </div>
 
         <div className="flex items-center justify-between">
@@ -355,8 +348,8 @@ export default function AirportShuttleDetailPage() {
                   <label className="text-sm font-medium text-gray-500">
                     Type de service
                   </label>
-                  <Badge variant="outline" className="mt-1">
-                    {getServiceTypeText(airportShuttle.serviceType)}
+                  <Badge variant="outline" className="m-1">
+                    {getServiceTypeText(airportShuttle.isOneWay)}
                   </Badge>
                 </div>
                 <div>
@@ -539,7 +532,13 @@ export default function AirportShuttleDetailPage() {
               <CardTitle className="text-lg">Actions Rapides</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Button variant="outline" className="w-full justify-start">
+              <Button
+                onClick={() =>
+                  router.push(`/admin/bookings/airport/${bookingId}/edit`)
+                }
+                variant="outline"
+                className="w-full justify-start"
+              >
                 <Edit className="w-4 h-4 mr-2" />
                 Modifier la réservation
               </Button>

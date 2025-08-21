@@ -2,76 +2,95 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { Edit, Eye } from "lucide-react";
-import { type Booking } from "@/lib/bookingsService";
+import { Eye, Edit } from "lucide-react";
+import { useRouter } from "next/navigation";
+import {
+  getDetailUrl,
+  getEditUrl,
+  getBookingServiceType,
+} from "@/config/bookingEditRoutes";
 
 interface BookingRowActionsProps {
-  booking: Booking;
-  onView: (route: string) => void;
-  onEdit: (route: string) => void;
+  bookingId: string | number;
+  serviceType: string;
+  variant?:
+    | "default"
+    | "destructive"
+    | "outline"
+    | "secondary"
+    | "ghost"
+    | "link";
+  size?: "default" | "sm" | "lg" | "icon";
+  className?: string;
+  showView?: boolean;
+  showEdit?: boolean;
 }
 
 export function BookingRowActions({
-  booking,
-  onView,
-  onEdit,
+  bookingId,
+  serviceType,
+  variant = "outline",
+  size = "sm",
+  className = "",
+  showView = true,
+  showEdit = true,
 }: BookingRowActionsProps) {
-  // Fonction pour obtenir la route de détail selon le type de service
-  const getDetailRoute = (booking: Booking) => {
-    switch (booking.serviceType) {
-      case "airport_shuttle":
-        return `/admin/bookings/airport/${booking.id}`;
-      case "inter_city":
-        return `/admin/bookings/inter-city/${booking.id}`;
-      case "rental":
-        return `/admin/bookings/rental/${booking.id}`;
-      default:
-        return `/admin/bookings/${booking.id}`;
-    }
-  };
-
-  // Fonction pour obtenir la route de modification selon le type de service
-  const getEditRoute = (booking: Booking) => {
-    switch (booking.serviceType) {
-      case "airport_shuttle":
-        return `/admin/bookings/airport/${booking.id}/edit`;
-      case "inter_city":
-        return `/admin/bookings/inter-city/${booking.id}/edit`;
-      case "rental":
-        return `/admin/bookings/rental/${booking.id}/edit`;
-      default:
-        return `/admin/bookings/${booking.id}/edit`;
-    }
-  };
+  const router = useRouter();
 
   const handleView = () => {
-    const detailRoute = getDetailRoute(booking);
-    onView(detailRoute);
+    // Déterminer le type de réservation à partir du serviceType
+    const bookingType = getBookingServiceType(serviceType);
+
+    if (!bookingType) {
+      console.error(`Type de réservation non reconnu: ${serviceType}`);
+      return;
+    }
+
+    // Générer l'URL de détail
+    const detailUrl = getDetailUrl(bookingType, bookingId);
+
+    // Naviguer vers la page de détail
+    router.push(detailUrl);
   };
 
   const handleEdit = () => {
-    const editRoute = getEditRoute(booking);
-    onEdit(editRoute);
+    // Déterminer le type de réservation à partir du serviceType
+    const bookingType = getBookingServiceType(serviceType);
+
+    if (!bookingType) {
+      console.error(`Type de réservation non reconnu: ${serviceType}`);
+      return;
+    }
+
+    // Générer l'URL de modification
+    const editUrl = getEditUrl(bookingType, bookingId);
+
+    // Naviguer vers la page de modification
+    router.push(editUrl);
   };
 
   return (
-    <div className="flex items-center gap-1">
-      <Button
-        size="sm"
-        variant="ghost"
-        title={`Voir les détails complets de la réservation ${booking.bookingCode}`}
-        onClick={handleView}
-      >
-        <Eye className="w-4 h-4" />
-      </Button>
-      <Button
-        size="sm"
-        variant="ghost"
-        title={`Modifier la réservation ${booking.bookingCode}`}
-        onClick={handleEdit}
-      >
-        <Edit className="w-4 h-4" />
-      </Button>
+    <div className={`flex items-center gap-2 ${className}`}>
+      {showView && (
+        <Button
+          variant={variant}
+          size={size}
+          onClick={handleView}
+          title="Voir les détails"
+        >
+          <Eye className="w-4 h-4 mr-2" />
+        </Button>
+      )}
+      {showEdit && (
+        <Button
+          variant={variant}
+          size={size}
+          onClick={handleEdit}
+          title="Modifier la réservation"
+        >
+          <Edit className="w-4 h-4 mr-2" />
+        </Button>
+      )}
     </div>
   );
 }

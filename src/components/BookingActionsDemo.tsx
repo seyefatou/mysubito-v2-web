@@ -1,88 +1,120 @@
 "use client";
 
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { EditBookingButton } from "./EditBookingButton";
 import { BookingRowActions } from "./BookingRowActions";
-import { type Booking } from "@/lib/bookingsService";
-
-// Données de démonstration
-const demoBookings: Partial<Booking>[] = [
-  {
-    id: 1,
-    bookingCode: "AIR001",
-    serviceType: "airport_shuttle",
-    clientName: "Jean Dupont",
-    clientPhone: "+221 77 123 45 67",
-    status: "confirmed",
-    totalPrice: 15000,
-  },
-  {
-    id: 2,
-    bookingCode: "INT001",
-    serviceType: "inter_city",
-    clientName: "Marie Martin",
-    clientPhone: "+221 76 987 65 43",
-    status: "pending",
-    totalPrice: 8000,
-  },
-  {
-    id: 3,
-    bookingCode: "REN001",
-    serviceType: "rental",
-    clientName: "Pierre Durand",
-    clientPhone: "+221 75 555 44 33",
-    status: "completed",
-    totalPrice: 25000,
-  },
-];
 
 export function BookingActionsDemo() {
-  const handleView = (route: string) => {
-    console.log("Navigation vers:", route);
-    // Ici vous pourriez utiliser router.push(route)
-  };
-
-  const handleEdit = (route: string) => {
-    console.log("Modification vers:", route);
-    // Ici vous pourriez utiliser router.push(route)
-  };
+  // Données de test pour différents types de réservations
+  const testBookings = [
+    {
+      id: 1,
+      serviceType: "airport_to_city",
+      bookingCode: "AS001",
+      clientName: "Jean Dupont",
+    },
+    {
+      id: 2,
+      serviceType: "inter_city",
+      bookingCode: "IC001",
+      clientName: "Marie Martin",
+    },
+    {
+      id: 3,
+      serviceType: "rental",
+      bookingCode: "R001",
+      clientName: "Pierre Durand",
+    },
+  ];
 
   return (
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Démonstration des Actions de Réservation</CardTitle>
+          <CardTitle>Test des Composants de Navigation</CardTitle>
+          <CardDescription>
+            Testez les boutons de modification et de navigation pour chaque type
+            de réservation
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <h3 className="text-lg font-semibold">Boutons de Modification</h3>
-          <div className="flex gap-4">
-            <EditBookingButton type="airport" id="1" />
-            <EditBookingButton type="interCity" id="2" />
-            <EditBookingButton type="rental" id="3" />
-          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {testBookings.map((booking) => (
+              <Card key={booking.id} className="p-4">
+                <div className="space-y-3">
+                  <div>
+                    <h4 className="font-semibold">{booking.clientName}</h4>
+                    <p className="text-sm text-gray-600">
+                      #{booking.bookingCode}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {booking.serviceType}
+                    </p>
+                  </div>
 
-          <h3 className="text-lg font-semibold mt-6">Actions de Ligne</h3>
-          <div className="space-y-2">
-            {demoBookings.map((booking) => (
-              <div
-                key={booking.id}
-                className="flex items-center justify-between p-3 border rounded-lg"
-              >
-                <div>
-                  <span className="font-medium">{booking.bookingCode}</span>
-                  <span className="text-gray-500 ml-2">
-                    - {booking.clientName}
-                  </span>
-                  <span className="text-gray-500 ml-2">
-                    ({booking.serviceType})
-                  </span>
+                  <div className="space-y-2">
+                    <EditBookingButton
+                      bookingId={booking.id}
+                      serviceType={booking.serviceType}
+                      variant="outline"
+                      size="sm"
+                    >
+                      Modifier
+                    </EditBookingButton>
+
+                    <BookingRowActions
+                      bookingId={booking.id}
+                      serviceType={booking.serviceType}
+                      variant="outline"
+                      size="sm"
+                      showView={true}
+                      showEdit={true}
+                    />
+                  </div>
                 </div>
-                <BookingRowActions
-                  booking={booking as Booking}
-                  onView={handleView}
-                  onEdit={handleEdit}
-                />
+              </Card>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Test des Routes de Navigation</CardTitle>
+          <CardDescription>
+            Vérifiez que les routes sont correctement générées
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-2 text-sm">
+            {testBookings.map((booking) => (
+              <div key={booking.id} className="p-2 border rounded">
+                <strong>{booking.serviceType}:</strong>
+                <div className="text-gray-600">
+                  Détail: /admin/bookings/
+                  {booking.serviceType === "airport_to_city"
+                    ? "airport"
+                    : booking.serviceType === "inter_city"
+                      ? "inter-city"
+                      : "rental"}
+                  /{booking.id}
+                </div>
+                <div className="text-gray-600">
+                  Édition: /admin/bookings/
+                  {booking.serviceType === "airport_to_city"
+                    ? "airport"
+                    : booking.serviceType === "inter_city"
+                      ? "inter-city"
+                      : "rental"}
+                  /{booking.id}/edit
+                </div>
               </div>
             ))}
           </div>

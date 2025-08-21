@@ -23,16 +23,10 @@ import {
   Building2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { fetchBookings, type Booking } from "@/lib/bookingsService";
+import { EditBookingButton } from "@/components/EditBookingButton";
 import { formatPrice } from "@/lib/formatPrice";
 
 export default function InterCityBookingDetailPage() {
@@ -60,9 +54,6 @@ export default function InterCityBookingDetailPage() {
 
           if (foundBooking && foundBooking.serviceType === "inter_city") {
             setBooking(foundBooking);
-            toast.success("Détails du trajet inter-ville chargés", {
-              description: "Tous les détails de la réservation sont affichés",
-            });
           } else {
             setError("Réservation inter-ville non trouvée");
             toast.error("Réservation non trouvée", {
@@ -91,25 +82,11 @@ export default function InterCityBookingDetailPage() {
   }, [bookingId]);
 
   const handleBack = () => {
-    toast.info("Retour à la vue d&apos;ensemble", {
-      description: "Retour à la vue d&apos;ensemble de la réservation",
-    });
     router.push(`/admin/bookings/${bookingId}`);
   };
 
   const handleBackToList = () => {
-    toast.info("Retour à la liste", {
-      description: "Retour à la gestion des réservations",
-    });
     router.push("/admin/bookings");
-  };
-
-  const handleEdit = () => {
-    toast.info("Édition de la réservation", {
-      description: "Redirection vers le formulaire d&apos;édition",
-    });
-    // Ici vous pourriez rediriger vers une page d&apos;édition
-    // router.push(`/admin/bookings/${bookingId}/edit`);
   };
 
   const getStatusColor = (status: string) => {
@@ -229,10 +206,7 @@ export default function InterCityBookingDetailPage() {
               Retour à la liste
             </Button>
           </div>
-          <Button onClick={handleEdit}>
-            <Edit className="w-4 h-4 mr-2" />
-            Modifier
-          </Button>
+          <EditBookingButton bookingId={bookingId} serviceType="inter_city" />
         </div>
 
         <div className="flex items-center justify-between">
@@ -563,7 +537,13 @@ export default function InterCityBookingDetailPage() {
               <CardTitle className="text-lg">Actions Rapides</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Button variant="outline" className="w-full justify-start">
+              <Button
+                onClick={() =>
+                  router.push(`/admin/bookings/inter-city/${bookingId}/edit`)
+                }
+                variant="outline"
+                className="w-full justify-start"
+              >
                 <Edit className="w-4 h-4 mr-2" />
                 Modifier la réservation
               </Button>

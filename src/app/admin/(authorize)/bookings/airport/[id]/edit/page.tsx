@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -61,8 +61,8 @@ export default function EditAirportShuttlePage() {
     clientAddress: "",
 
     // Informations de réservation
-    pickupDate: "",
-    pickupTime: "",
+    pickupDateAller: "",
+    pickupTimeAller: "",
     pickupLocation: "",
     destination: "",
     passengers: 1,
@@ -106,13 +106,6 @@ export default function EditAirportShuttlePage() {
         if (mounted) {
           const villesList = res?.data?.list || [];
           setCities(villesList);
-
-          // Toast de succès
-          if (villesList.length > 0) {
-            toast.success(`${villesList.length} villes chargées`, {
-              description: "Villes disponibles pour la sélection",
-            });
-          }
         }
       } catch (e) {
         console.error("Erreur chargement des villes", e);
@@ -143,11 +136,9 @@ export default function EditAirportShuttlePage() {
 
         // Charger les détails de la réservation existante
         const response = await fetchAirportShuttleDetail(bookingId);
-        console.log("Response from API:", response);
 
         if (response.success && response.data && mounted) {
           const data = response.data;
-          console.log("Data loaded:", data);
           setOriginalData(data);
 
           // Remplir le formulaire avec les données existantes
@@ -156,10 +147,10 @@ export default function EditAirportShuttlePage() {
             clientEmail: data.clientEmail || "",
             clientPhone: data.clientPhone || "",
             clientAddress: data.clientAddress || "",
-            pickupDate: data.pickupDate
+            pickupDateAller: data.pickupDate
               ? new Date(data.pickupDate).toISOString().split("T")[0]
               : "",
-            pickupTime: data.pickupTime || "",
+            pickupTimeAller: data.pickupTime || "",
             pickupLocation: data.pickupLocation || "",
             destination:
               data.airportShuttle.trajetAeroport?.villeArrivee?.name || "",
@@ -254,11 +245,7 @@ export default function EditAirportShuttlePage() {
         }
 
         // Toast de succès ou d'information
-        if (list.length > 0) {
-          toast.success(`${list.length} trajet(s) trouvé(s)`, {
-            description: "Trajets disponibles pour la sélection",
-          });
-        } else {
+        if (list.length < 0) {
           toast.info("Aucun trajet trouvé", {
             description: "Vérifiez les villes sélectionnées",
           });
@@ -277,7 +264,7 @@ export default function EditAirportShuttlePage() {
   }, [villeDepartId, villeArriveeId, originalData]);
 
   // Fonction pour calculer le prix total automatiquement - Même logique que la création
-  const calculateTotalPrice = () => {
+  const calculateTotalPrice = useCallback(() => {
     if (!trajetAeroportId) return 0;
 
     const selectedTrajet = trajets.find((t) => t.id === trajetAeroportId);
@@ -313,7 +300,14 @@ export default function EditAirportShuttlePage() {
     }
 
     return totalPrice;
-  };
+  }, [
+    trajetAeroportId,
+    formData.serviceType,
+    formData.adresseSupplement,
+    formData.siegeBebes,
+    formData.animalDeCompagnie,
+    trajets,
+  ]);
 
   // Mettre à jour le prix total automatiquement - Même logique que la création
   useEffect(() => {
@@ -327,6 +321,7 @@ export default function EditAirportShuttlePage() {
     formData.adresseSupplement,
     formData.siegeBebes,
     formData.animalDeCompagnie,
+    calculateTotalPrice,
   ]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -342,8 +337,8 @@ export default function EditAirportShuttlePage() {
       !formData.clientName ||
       !formData.clientPhone ||
       !formData.clientAddress ||
-      !formData.pickupDate ||
-      !formData.pickupTime ||
+      !formData.pickupDateAller ||
+      !formData.pickupTimeAller ||
       !formData.passengers ||
       !formData.serviceType ||
       !trajetAeroportId ||
@@ -368,8 +363,8 @@ export default function EditAirportShuttlePage() {
         clientAddress: formData.clientAddress,
 
         // Informations de réservation
-        pickupDate: formData.pickupDate,
-        pickupTime: formData.pickupTime,
+        pickupDateAller: formData.pickupDateAller,
+        pickupTimeAller: formData.pickupTimeAller,
         pickupLocation: formData.pickupLocation,
         passengers: formData.passengers,
         totalPrice: formData.totalPrice,
@@ -377,7 +372,7 @@ export default function EditAirportShuttlePage() {
 
         // Informations spécifiques aéroport
         flightNumber: formData.flightNumber || undefined,
-        serviceType: formData.serviceType,
+        serviceType: "airport_shuttle",
         adresseSupplement: formData.adresseSupplement,
         siegeBebes: formData.siegeBebes,
         animalDeCompagnie: formData.animalDeCompagnie,
@@ -393,16 +388,13 @@ export default function EditAirportShuttlePage() {
       };
 
       // Debug: Afficher les données envoyées
-      console.log("Données de mise à jour:", updateData);
-      console.log("trajetAeroportId:", trajetAeroportId);
-      console.log("Type de trajetAeroportId:", typeof trajetAeroportId);
 
       // Appeler le service de mise à jour
       const response = await updateAirportShuttle(bookingId, updateData);
 
       if (response.success) {
         toast.success("Réservation mise à jour avec succès", {
-          description: "Les modifications ont été enregistrées",
+          description: "Redirection vers la liste des réservations",
         });
         router.push(`/admin/bookings/airport/${bookingId}`);
       } else {
@@ -554,29 +546,29 @@ export default function EditAirportShuttlePage() {
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="pickupDate">
+                    <Label htmlFor="pickupDateAller">
                       Date de prise en charge *
                     </Label>
                     <Input
-                      id="pickupDate"
+                      id="pickupDateAller"
                       type="date"
-                      value={formData.pickupDate}
+                      value={formData.pickupDateAller}
                       onChange={(e) =>
-                        handleInputChange("pickupDate", e.target.value)
+                        handleInputChange("pickupDateAller", e.target.value)
                       }
                       required
                     />
                   </div>
                   <div>
-                    <Label htmlFor="pickupTime">
+                    <Label htmlFor="pickupTimeAller">
                       Heure de prise en charge *
                     </Label>
                     <Input
-                      id="pickupTime"
+                      id="pickupTimeAller"
                       type="time"
-                      value={formData.pickupTime}
+                      value={formData.pickupTimeAller}
                       onChange={(e) =>
-                        handleInputChange("pickupTime", e.target.value)
+                        handleInputChange("pickupTimeAller", e.target.value)
                       }
                       required
                     />
@@ -983,7 +975,7 @@ export default function EditAirportShuttlePage() {
                   </div>
                   <div>
                     <Label htmlFor="adresseSupplement">
-                      Distance supplémentaire (km)
+                      Adresse supplémentaire
                     </Label>
                     <Input
                       id="adresseSupplement"
@@ -1114,8 +1106,8 @@ export default function EditAirportShuttlePage() {
                 <div className="flex justify-between">
                   <span className="text-gray-600">Date:</span>
                   <span className="font-medium">
-                    {formData.pickupDate
-                      ? new Date(formData.pickupDate).toLocaleDateString(
+                    {formData.pickupDateAller
+                      ? new Date(formData.pickupDateAller).toLocaleDateString(
                           "fr-FR"
                         )
                       : "-"}
@@ -1124,7 +1116,7 @@ export default function EditAirportShuttlePage() {
                 <div className="flex justify-between">
                   <span className="text-gray-600">Heure:</span>
                   <span className="font-medium">
-                    {formData.pickupTime || "-"}
+                    {formData.pickupTimeAller || "-"}
                   </span>
                 </div>
                 <div className="flex justify-between">

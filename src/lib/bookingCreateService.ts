@@ -8,8 +8,11 @@ export interface CreateAirportBookingRequest {
   clientEmail?: string;
   clientPhone: string;
   clientAddress: string;
-  pickupDate: string;
-  pickupTime: string;
+  pickupDateAller: string;
+  pickupTimeAller: string;
+  isOneWay: boolean;
+  pickupDateRetour?: string;
+  pickupTimeRetour?: string;
   passengers: number;
   paymentMethod?: string;
   serviceType: "airport_to_city" | "city_to_airport" | "round_trip";
@@ -46,4 +49,3 @@ export async function createAirportBooking(
   const data = await response.json();
   return data;
 }
-

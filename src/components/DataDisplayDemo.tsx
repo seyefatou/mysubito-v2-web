@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { formatPrice } from "@/lib/formatPrice";
 
-// Données de démonstration basées sur l'objet retourné par l'API
+// Données de démonstration basées sur l\'objet retourné par l\'API
 const demoData = {
   id: 4,
   bookingCode: "BKG-9522D6BC",
@@ -293,7 +293,7 @@ export function DataDisplayDemo() {
               </div>
               <div>
                 <span className="text-sm font-medium text-gray-500">
-                  Ville d'arrivée:
+                  Ville d&apos;arrivée:
                 </span>
                 <p className="text-lg">
                   {demoData.airportShuttle.trajetAeroport.villeArrivee.name}

@@ -52,8 +52,8 @@ export default function CreateAirportShuttlePage() {
     clientAddress: "",
 
     // Informations de réservation
-    pickupDate: "",
-    pickupTime: "",
+    pickupDateAller: "",
+    pickupTimeAller: "",
     pickupLocation: "",
     destination: "",
     passengers: 1,
@@ -93,13 +93,6 @@ export default function CreateAirportShuttlePage() {
         if (mounted) {
           const villesList = res?.data?.list || [];
           setCities(villesList);
-
-          // Toast de succès
-          if (villesList.length > 0) {
-            toast.success(`${villesList.length} villes chargées`, {
-              description: "Villes disponibles pour la sélection",
-            });
-          }
         }
       } catch (e) {
         console.error("Erreur chargement des villes", e);
@@ -137,11 +130,7 @@ export default function CreateAirportShuttlePage() {
         setTrajetAeroportId(list.length > 0 ? Number(list[0].id) : "");
 
         // Toast de succès ou d'information
-        if (list.length > 0) {
-          toast.success(`${list.length} trajet(s) trouvé(s)`, {
-            description: "Trajets disponibles pour la sélection",
-          });
-        } else {
+        if (list.length < 0) {
           toast.info("Aucun trajet trouvé", {
             description: "Vérifiez les villes sélectionnées",
           });
@@ -170,8 +159,8 @@ export default function CreateAirportShuttlePage() {
         !formData.clientName ||
         !formData.clientPhone ||
         !formData.clientAddress ||
-        !formData.pickupDate ||
-        !formData.pickupTime ||
+        !formData.pickupDateAller ||
+        !formData.pickupTimeAller ||
         !formData.passengers ||
         !formData.serviceType ||
         !trajetAeroportId
@@ -188,8 +177,8 @@ export default function CreateAirportShuttlePage() {
         clientEmail: formData.clientEmail || undefined,
         clientPhone: formData.clientPhone,
         clientAddress: formData.clientAddress,
-        pickupDate: formData.pickupDate,
-        pickupTime: formData.pickupTime,
+        pickupDateAller: formData.pickupDateAller,
+        pickupTimeAller: formData.pickupTimeAller,
         passengers: Number(formData.passengers),
         paymentMethod: formData.paymentMethod || undefined,
         serviceType: formData.serviceType,
@@ -201,21 +190,16 @@ export default function CreateAirportShuttlePage() {
         largeBags: Number(formData.largeBags) || 0,
         specialRequests: formData.specialRequests || undefined,
         trajetAeroportId: Number(trajetAeroportId),
+        isOneWay: true,
       };
 
       const resp = await createAirportBooking(payload);
       if (resp?.status && resp.status >= 200 && resp.status < 300) {
-        toast.success("Réservation créée avec succès !", {
-          description: "Redirection vers la liste des réservations",
-        });
         router.push("/admin/bookings");
         return;
       }
       // fallback: certains backends renvoient 200/201 via message uniquement
       if (resp?.status === 200 || resp?.status === 201) {
-        toast.success("Réservation créée avec succès !", {
-          description: "Redirection vers la liste des réservations",
-        });
         router.push("/admin/bookings");
         return;
       }
@@ -244,9 +228,6 @@ export default function CreateAirportShuttlePage() {
   };
 
   const handleCancel = () => {
-    toast.info("Création annulée", {
-      description: "Retour à la liste des réservations",
-    });
     router.push("/admin/bookings");
   };
 
@@ -585,8 +566,8 @@ export default function CreateAirportShuttlePage() {
                               {/* En-tête du véhicule */}
                               <div className="text-center">
                                 <div className="text-lg font-semibold text-gray-900">
-                                  {trajet.vehicule.model} (
-                                  {trajet.vehicule.categorie})
+                                  {trajet.vehicule?.model} (
+                                  {trajet.vehicule?.categorie})
                                 </div>
                                 <div className="text-sm text-gray-500">
                                   {trajet.statut === "ACTIVE" ? (
@@ -724,29 +705,29 @@ export default function CreateAirportShuttlePage() {
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="pickupDate">
+                    <Label htmlFor="pickupDateAller">
                       Date de Prise en Charge *
                     </Label>
                     <Input
-                      id="pickupDate"
+                      id="pickupDateAller"
                       type="date"
-                      value={formData.pickupDate}
+                      value={formData.pickupDateAller}
                       onChange={(e) =>
-                        handleInputChange("pickupDate", e.target.value)
+                        handleInputChange("pickupDateAller", e.target.value)
                       }
                       required
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="pickupTime">
+                    <Label htmlFor="pickupTimeAller">
                       Heure de Prise en Charge *
                     </Label>
                     <Input
-                      id="pickupTime"
+                      id="pickupTimeAller"
                       type="time"
-                      value={formData.pickupTime}
+                      value={formData.pickupTimeAller}
                       onChange={(e) =>
-                        handleInputChange("pickupTime", e.target.value)
+                        handleInputChange("pickupTimeAller", e.target.value)
                       }
                       required
                     />
@@ -1072,13 +1053,13 @@ export default function CreateAirportShuttlePage() {
                     <div className="flex justify-between">
                       <span className="text-gray-600">Date:</span>
                       <span className="font-medium">
-                        {formData.pickupDate || "Non renseigné"}
+                        {formData.pickupDateAller || "Non renseigné"}
                       </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-600">Heure:</span>
                       <span className="font-medium">
-                        {formData.pickupTime || "Non renseigné"}
+                        {formData.pickupTimeAller || "Non renseigné"}
                       </span>
                     </div>
                     <div className="flex justify-between">
