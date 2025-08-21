@@ -14,6 +14,67 @@ import {
 // Type pour identifier les dropdowns
 type DropdownType = string | null;
 
+// Interface pour la réponse de l'API des villes
+interface VilleData {
+  id: number;
+  name: string;
+  description: string;
+  image: string[];
+  isAeroport: boolean;
+  statut: string;
+  pays: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface VillesResponse {
+  message: string;
+  status: number;
+  data: {
+    list: VilleData[];
+    active: number;
+    total: number;
+    page: number;
+    pageSize: number;
+  };
+}
+
+// Interfaces pour les véhicules et trajets
+interface VehiculeData {
+  id: number;
+  marque: string;
+  model: string;
+  transmission: string;
+  nombrePlace: number;
+  petitBagage: number;
+  grandBagage: number;
+  statut: string;
+  ordre: number;
+  image: string[];
+  categorie: string;
+  climatisation: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface TrajetInterVilleData {
+  id: number;
+  villeDepartId: number;
+  villeArriveeId: number;
+  vehiculeId: number;
+  prixAllerSimple: number;
+  prixAllerRetour: number;
+  statut: string;
+  prixAdresseSupplementaire: number;
+  prixSiegeBebe: number;
+  prixAnimalCompagnie: number;
+  createdAt: string;
+  updatedAt: string;
+  villeArrivee: VilleData;
+  villeDepart: VilleData;
+  vehicule: VehiculeData;
+}
+
 // Interface pour les données de recherche
 interface SearchData {
   tripType: "one_way" | "round_trip";
@@ -24,6 +85,7 @@ interface SearchData {
   vehicle: string | null;
   tripDirection: "inter_city";
   fromAirport: boolean;
+  vehiclesList?: TrajetInterVilleData[]; // Liste des véhicules disponibles
 }
 
 interface InterCitySearchProps {
@@ -62,25 +124,6 @@ function CityDisplay({
 }
 
 // ------------------- CitySelect -------------------
-const cities = [
-  "Dakar",
-  "Saint-Louis",
-  "Touba",
-  "Thiès",
-  "Ziguinchor",
-  "Kaolack",
-  "Mbour",
-  "Rufisque",
-  "Tambacounda",
-  "Diourbel",
-  "Fatick",
-  "Kaffrine",
-  "Kolda",
-  "Louga",
-  "Matam",
-  "Sédhiou",
-];
-
 function CitySelect({ 
   label, 
   dropdownId,
@@ -90,6 +133,7 @@ function CitySelect({
   selectedCity,
   onCityChange,
   excludeCity,
+  cities,
 }: { 
   label: string;
   dropdownId: string;
@@ -99,6 +143,7 @@ function CitySelect({
   selectedCity?: string;
   onCityChange?: (city: string) => void;
   excludeCity?: string;
+  cities: string[];
 }) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(selectedCity || "");
@@ -721,6 +766,9 @@ function VehicleSelect({
 export default function InterCitySearchComponent({ onSearch }: InterCitySearchProps) {
   const [roundTrip, setRoundTrip] = useState<"one_way" | "round_trip">("one_way");
   const [activeDropdown, setActiveDropdown] = useState<DropdownType>(null);
+  const [cities, setCities] = useState<string[]>([]);
+  const [citiesData, setCitiesData] = useState<VilleData[]>([]); // Stocker les données complètes des villes
+  const [loadingCities, setLoadingCities] = useState(true);
   
   // États pour l'aller
   const [departureCity, setDepartureCity] = useState<string>("");
@@ -735,6 +783,162 @@ export default function InterCitySearchComponent({ onSearch }: InterCitySearchPr
   
   // Validation des champs obligatoires
   const [showErrors, setShowErrors] = useState(false);
+  
+  // Récupérer les villes depuis l'API
+  useEffect(() => {
+    const fetchCities = async () => {
+      try {
+        setLoadingCities(true);
+        console.log("🚀 Chargement des villes depuis l'API...");
+        
+        const response = await fetch('https://api.mysubito.net/v1/villes', {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          }
+          // PAS de body pour une requête GET !
+        });
+        
+        console.log("📡 Status de la réponse:", response.status);
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error("❌ Erreur de réponse:", errorText);
+          throw new Error(`Erreur HTTP: ${response.status}`);
+        }
+        
+        const data: VillesResponse = await response.json();
+        console.log("✅ Données reçues:", data);
+        
+        if (data.status === 200 && data.data && data.data.list) {
+          // Filtrer pour ne garder que les villes qui ne sont pas des aéroports
+          const filteredCities = data.data.list.filter((ville: VilleData) => !ville.isAeroport);
+          
+          setCitiesData(filteredCities); // Stocker les données complètes avec les IDs
+          console.log(`✅ ${filteredCities.length} villes (non-aéroports) chargées`);
+          
+          // Afficher les villes avec leurs IDs dans la console
+          filteredCities.forEach(ville => {
+            console.log(`Ville: ${ville.name} (ID: ${ville.id})`);
+          });
+          
+          const citiesList = filteredCities
+            .map((ville: VilleData) => ville.name)
+            .sort(); // Trier alphabétiquement
+          
+          setCities(citiesList);
+        } else {
+          throw new Error("Format de réponse invalide");
+        }
+      } catch (error) {
+        console.error('❌ Erreur lors de la récupération des villes:', error);
+        
+        // Message d'erreur plus détaillé
+        if (error instanceof Error) {
+          console.error("Détails de l'erreur:", error.message);
+        }
+        
+        // En cas d'erreur, utiliser une liste de villes par défaut
+        setCities(['Dakar', 'Mbour', 'Saly Portudal']);
+        setCitiesData([
+          { id: 1, name: 'Dakar', isAeroport: false, statut: 'ACTIVE' } as VilleData,
+          { id: 3, name: 'Mbour', isAeroport: false, statut: 'ACTIVE' } as VilleData,
+          { id: 4, name: 'Saly Portudal', isAeroport: false, statut: 'ACTIVE' } as VilleData
+        ]);
+      } finally {
+        setLoadingCities(false);
+      }
+    };
+    
+    fetchCities();
+  }, []);
+  
+  // Fonction pour récupérer les véhicules depuis l'API
+  const fetchVehicles = async () => {
+    try {
+      // Trouver les IDs des villes sélectionnées
+      const departureCityData = citiesData.find(city => city.name === departureCity);
+      const arrivalCityData = citiesData.find(city => city.name === arrivalCity);
+      
+      if (!departureCityData || !arrivalCityData) {
+        console.error('Villes non trouvées dans les données chargées');
+        // console.log('Villes disponibles:', citiesData.map(c => ${c.name} (ID: ${c.id})));
+        return [];
+      }
+
+      // console.log(Départ: ${departureCityData.name} (ID: ${departureCityData.id}));
+      // console.log(Arrivée: ${arrivalCityData.name} (ID: ${arrivalCityData.id}));
+
+      // Mapper le type de véhicule sélectionné avec la catégorie API
+      let vehiculeCategorie = "";
+      if (departureVehicle) {
+        const categoryMap: { [key: string]: string } = {
+          "berline": "Berline",
+          "suv": "SUV",
+          "minibus": "Minivan",
+          "bus": "Van",
+          "utilitaire": "Utilitaire"
+        };
+        vehiculeCategorie = categoryMap[departureVehicle] || "";
+        console.log(`Catégorie de véhicule: ${vehiculeCategorie}`);
+      }
+
+      // Construire l'URL avec les query parameters
+      const params = new URLSearchParams({
+        villeDepartId: departureCityData.id.toString(),
+        villeArriveeId: arrivalCityData.id.toString(),
+        vehiculeCategorie: vehiculeCategorie
+      });
+
+      const url = `https://api.mysubito.net/v1/trajet-inter-ville?${params.toString()}`;
+      
+      console.log('🔍 Requête API trajets:', url);
+
+      // Utiliser GET au lieu de POST
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      });
+
+      console.log('📡 Status de la réponse:', response.status);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('❌ Erreur de réponse:', errorText);
+        throw new Error(`Erreur HTTP: ${response.status}`);
+      }
+
+      const data = await response.json();
+      console.log('✅ Réponse API trajets:', data);
+      
+      // Retourner la liste des trajets
+      const vehiclesList = data.data?.list || [];
+      // console.log(✅ ${vehiclesList.length} trajets/véhicules trouvés);
+      
+      // Afficher les détails de chaque trajet
+      vehiclesList.forEach((trajet: TrajetInterVilleData, index: number) => {
+        console.log(`
+Trajet ${index + 1}:
+- ID: ${trajet.id}
+- Véhicule: ${trajet.vehicule.marque} ${trajet.vehicule.model}
+- Catégorie: ${trajet.vehicule.categorie}
+- Prix Aller Simple: ${trajet.prixAllerSimple} FCFA
+- Prix Aller-Retour: ${trajet.prixAllerRetour} FCFA
+- Places: ${trajet.vehicule.nombrePlace}
+- Bagages: ${trajet.vehicule.petitBagage} petits, ${trajet.vehicule.grandBagage} grands
+- Climatisation: ${trajet.vehicule.climatisation ? "Oui" : "Non"}
+        `);
+      });
+      
+      return vehiclesList;
+      
+    } catch (error) {
+      console.error('❌ Erreur lors de la récupération des véhicules:', error);
+      return [];
+    }
+  };
   
   const isFormValid = () => {
     // Vérifier que les villes de départ et d'arrivée sont différentes
@@ -755,9 +959,7 @@ export default function InterCitySearchComponent({ onSearch }: InterCitySearchPr
     }
     
     // Pour l'aller-retour, vérifier seulement la date de retour (les villes sont automatiques)
-    const returnDateTimeValid = returnDateTime && returnDateTime ; // Retour après l'aller
-    
-  !!returnDateTime && !!departureDateTime && returnDateTime > departureDateTime;
+    const returnDateTimeValid = returnDateTime && returnDateTime > departureDateTime!;
 
     return departureValid && returnDateTimeValid;
   };
@@ -839,143 +1041,162 @@ export default function InterCitySearchComponent({ onSearch }: InterCitySearchPr
 
       {/* Formulaire */}
       <div className="bg-white rounded-b-3xl p-4 md:p-6 shadow-md">
-        <div className="flex flex-col gap-4 md:gap-6">
-          {/* Mode Aller Simple */}
-          <div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <CitySelect 
-                label="Ville de départ" 
-                dropdownId="depart-aller"
-                activeDropdown={activeDropdown}
-                setActiveDropdown={setActiveDropdown}
-                required={true}
-                selectedCity={departureCity}
-                onCityChange={setDepartureCity}
-                excludeCity={arrivalCity}
-              />
-              <CitySelect 
-                label="Ville d'arrivée" 
-                dropdownId="arrivee-aller"
-                activeDropdown={activeDropdown}
-                setActiveDropdown={setActiveDropdown}
-                required={true}
-                selectedCity={arrivalCity}
-                onCityChange={setArrivalCity}
-                excludeCity={departureCity}
-              />
-              <DateTimePicker 
-                label="Date & Heure départ" 
-                dropdownId="date-aller"
-                activeDropdown={activeDropdown}
-                setActiveDropdown={setActiveDropdown}
-                required={true}
-                selectedDateTime={departureDateTime}
-                onDateTimeChange={setDepartureDateTime}
-              />
-              <VehicleSelect 
-                dropdownId="vehicles-aller"
-                activeDropdown={activeDropdown}
-                setActiveDropdown={setActiveDropdown}
-                selectedVehicle={departureVehicle}
-                onVehicleChange={setDepartureVehicle}
-                isRoundTrip={roundTrip === "round_trip"}
-              />
-            </div>
+        {loadingCities ? (
+          <div className="flex justify-center items-center py-8">
+            <div className="text-gray-500">Chargement des villes...</div>
           </div>
-
-          {roundTrip === "round_trip" && (
-            <>
-              <div className="border-t pt-4 md:pt-6">
-                <h3 className="text-lg font-semibold text-gray-800 mb-2">Trajet de retour</h3>
-                <p className="text-sm text-gray-600 mb-4">
-                   Les villes sont automatiquement inversées par rapport à l'aller
-                </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  <CityDisplay 
-                    label="Ville de départ" 
-                    city={returnDepartureCity}
-                    required={true}
-                  />
-                  <CityDisplay 
-                    label="Ville d'arrivée" 
-                    city={returnArrivalCity}
-                    required={true}
-                  />
-                  <DateTimePicker 
-                    label="Date & Heure retour" 
-                    dropdownId="date-retour"
-                    activeDropdown={activeDropdown}
-                    setActiveDropdown={setActiveDropdown}
-                    required={true}
-                    selectedDateTime={returnDateTime}
-                    onDateTimeChange={setReturnDateTime}
-                  />
-                </div>
+        ) : (
+          <div className="flex flex-col gap-4 md:gap-6">
+            {/* Mode Aller Simple */}
+            <div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <CitySelect 
+                  label="Ville de départ" 
+                  dropdownId="depart-aller"
+                  activeDropdown={activeDropdown}
+                  setActiveDropdown={setActiveDropdown}
+                  required={true}
+                  selectedCity={departureCity}
+                  onCityChange={setDepartureCity}
+                  excludeCity={arrivalCity}
+                  cities={cities}
+                />
+                <CitySelect 
+                  label="Ville d'arrivée" 
+                  dropdownId="arrivee-aller"
+                  activeDropdown={activeDropdown}
+                  setActiveDropdown={setActiveDropdown}
+                  required={true}
+                  selectedCity={arrivalCity}
+                  onCityChange={setArrivalCity}
+                  excludeCity={departureCity}
+                  cities={cities}
+                />
+                <DateTimePicker 
+                  label="Date & Heure départ" 
+                  dropdownId="date-aller"
+                  activeDropdown={activeDropdown}
+                  setActiveDropdown={setActiveDropdown}
+                  required={true}
+                  selectedDateTime={departureDateTime}
+                  onDateTimeChange={setDepartureDateTime}
+                />
+                <VehicleSelect 
+                  dropdownId="vehicles-aller"
+                  activeDropdown={activeDropdown}
+                  setActiveDropdown={setActiveDropdown}
+                  selectedVehicle={departureVehicle}
+                  onVehicleChange={setDepartureVehicle}
+                  isRoundTrip={roundTrip === "round_trip"}
+                />
               </div>
-            </>
-          )}
-
-          {/* Messages d'erreur */}
-          {showErrors && !isFormValid() && (
-            <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
-              <p className="text-sm text-red-600 font-medium">Veuillez remplir tous les champs obligatoires :</p>
-              <ul className="text-xs text-red-500 mt-2 space-y-1">
-                {!departureCity && <li>• Ville de départ (aller)</li>}
-                {!arrivalCity && <li>• Ville d'arrivée (aller)</li>}
-                {departureCity && arrivalCity && departureCity === arrivalCity && <li>• Les villes de départ et d'arrivée doivent être différentes</li>}
-                {!departureDateTime && <li>• Date et heure de départ (aller)</li>}
-                {departureDateTime && departureDateTime < new Date(Date.now() + 4 * 60 * 60 * 1000) && <li>• La réservation doit être faite au minimum 4h à l'avance</li>}
-                {!departureVehicle && <li>• Type de véhicule (aller et retour)</li>}
-                {roundTrip === "round_trip" && !returnDateTime && <li>• Date et heure de retour</li>}
-                {roundTrip === "round_trip" && returnDateTime && departureDateTime && returnDateTime <= departureDateTime && <li>• La date de retour doit être après la date d'aller</li>}
-              </ul>
             </div>
-          )}
-          
-          {/* Boutons de recherche et réinitialiser */}
-          <div className="mt-4 flex gap-3 justify-center md:justify-end">
-            <button
-              onClick={resetForm}
-              className="bg-gray-200 text-gray-700 font-medium px-6 py-3 rounded-full hover:bg-gray-300 transition-colors text-base flex items-center gap-2"
-            >
-              <RotateCcw className="w-4 h-4" />
-              Réinitialiser
-            </button>
-            <button
-              onClick={() => {
-                if (!isFormValid()) {
-                  setShowErrors(true);
-                  alert("Veuillez remplir tous les champs obligatoires");
-                  return;
-                }
-                
-                setShowErrors(false);
-                const searchDataObj: SearchData = {
-                  tripType: roundTrip,
-                  departure: departureCity,
-                  arrival: arrivalCity,
-                  departureDate: departureDateTime,
-                  returnDate: returnDateTime,
-                  vehicle: departureVehicle,
-                  tripDirection: "inter_city",
-                  fromAirport: false
-                };
-                
-                // Remonter les données de recherche au composant parent
-                onSearch(searchDataObj);
-              }}
-              className={`font-medium px-8 py-3 rounded-full transition-opacity text-base ${
-                isFormValid() 
-                  ? 'bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white hover:opacity-90' 
-                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-              }`}
-              disabled={!isFormValid()}
-            >
-              Rechercher
-            </button>
-          </div>
 
-        </div>
+            {roundTrip === "round_trip" && (
+              <>
+                <div className="border-t pt-4 md:pt-6">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Trajet de retour</h3>
+                  <p className="text-sm text-gray-600 mb-4">
+                     Les villes sont automatiquement inversées par rapport à l'aller
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <CityDisplay 
+                      label="Ville de départ" 
+                      city={returnDepartureCity}
+                      required={true}
+                    />
+                    <CityDisplay 
+                      label="Ville d'arrivée" 
+                      city={returnArrivalCity}
+                      required={true}
+                    />
+                    <DateTimePicker 
+                      label="Date & Heure retour" 
+                      dropdownId="date-retour"
+                      activeDropdown={activeDropdown}
+                      setActiveDropdown={setActiveDropdown}
+                      required={true}
+                      selectedDateTime={returnDateTime}
+                      onDateTimeChange={setReturnDateTime}
+                    />
+                  </div>
+                </div>
+              </>
+            )}
+
+            {/* Messages d'erreur */}
+            {showErrors && !isFormValid() && (
+              <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+                <p className="text-sm text-red-600 font-medium">Veuillez remplir tous les champs obligatoires :</p>
+                <ul className="text-xs text-red-500 mt-2 space-y-1">
+                  {!departureCity && <li>• Ville de départ (aller)</li>}
+                  {!arrivalCity && <li>• Ville d'arrivée (aller)</li>}
+                  {departureCity && arrivalCity && departureCity === arrivalCity && <li>• Les villes de départ et d'arrivée doivent être différentes</li>}
+                  {!departureDateTime && <li>• Date et heure de départ (aller)</li>}
+                  {departureDateTime && departureDateTime < new Date(Date.now() + 4 * 60 * 60 * 1000) && <li>• La réservation doit être faite au minimum 4h à l'avance</li>}
+                  {!departureVehicle && <li>• Type de véhicule (aller et retour)</li>}
+                  {roundTrip === "round_trip" && !returnDateTime && <li>• Date et heure de retour</li>}
+                  {roundTrip === "round_trip" && returnDateTime && departureDateTime && returnDateTime <= departureDateTime && <li>• La date de retour doit être après la date d'aller</li>}
+                </ul>
+              </div>
+            )}
+            
+            {/* Boutons de recherche et réinitialiser */}
+            <div className="mt-4 flex gap-3 justify-center md:justify-end">
+              <button
+                onClick={resetForm}
+                className="bg-gray-200 text-gray-700 font-medium px-6 py-3 rounded-full hover:bg-gray-300 transition-colors text-base flex items-center gap-2"
+              >
+                <RotateCcw className="w-4 h-4" />
+                Réinitialiser
+              </button>
+              <button
+                onClick={async () => {
+                  if (!isFormValid()) {
+                    setShowErrors(true);
+                    alert("Veuillez remplir tous les champs obligatoires");
+                    return;
+                  }
+                  
+                  setShowErrors(false);
+                  
+                  console.log("🚀 Début de la recherche de véhicules...");
+                  
+                  // Récupérer les véhicules disponibles
+                  const vehiclesList = await fetchVehicles();
+                  
+                  // console.log(📊 Résultat: ${vehiclesList.length} véhicules trouvés);
+                  
+                  const searchDataObj: SearchData = {
+                    tripType: roundTrip,
+                    departure: departureCity,
+                    arrival: arrivalCity,
+                    departureDate: departureDateTime,
+                    returnDate: returnDateTime,
+                    vehicle: departureVehicle,
+                    tripDirection: "inter_city",
+                    fromAirport: false,
+                    vehiclesList: vehiclesList // Ajouter la liste des véhicules
+                  };
+                  
+                  console.log("📤 Envoi des données au composant parent:", searchDataObj);
+                  
+                  // Remonter les données de recherche au composant parent
+                  onSearch(searchDataObj);
+                }}
+                className={`font-medium px-8 py-3 rounded-full transition-opacity text-base ${
+                  isFormValid() 
+                    ? 'bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white hover:opacity-90' 
+                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                }`}
+                disabled={!isFormValid()}
+              >
+                Rechercher
+              </button>
+            </div>
+
+          </div>
+        )}
       </div>
     </div>
   );

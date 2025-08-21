@@ -1,14 +1,57 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Autoplay, Navigation, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 // Import des styles Swiper
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
+
+// Types
+interface Ville {
+  id: number;
+  name: string;
+  description: string;
+  image: string[];
+  isAeroport: boolean;
+  statut: string;
+  pays: string;
+}
+
+interface Vehicule {
+  id: number;
+  marque: string;
+  model: string;
+  transmission: string;
+  nombrePlace: number;
+  petitBagage: number;
+  grandBagage: number;
+  statut: string;
+  ordre: number;
+  image: string[];
+  categorie: string;
+  climatisation: boolean;
+}
+
+interface TrajetInterVille {
+  id: number;
+  villeDepartId: number;
+  villeArriveeId: number;
+  vehiculeId: number;
+  prixAllerSimple: number;
+  prixAllerRetour: number;
+  statut: string;
+  prixAdresseSupplementaire: number;
+  prixSiegeBebe: number;
+  prixAnimalCompagnie: number;
+  villeDepart: Ville;
+  villeArrivee: Ville;
+  vehicule: Vehicule;
+}
 
 // Icône avion
 const AirplaneIcon = () => (
@@ -27,76 +70,102 @@ const AirplaneIcon = () => (
   </svg>
 );
 
-const villes = [
-  {
-    id: 1,
-    image: "/assets/images/monument.jpg",
-    titre: "DAKAR - SAINT-LOUIS",
-    note: 4.93,
-    distance: "315 km",
-    duree: "5H",
-  },
-  {
-    id: 2,
-    image: "/assets/images/desert.jpg",
-    titre: "DAKAR - TAMBACOUNDA",
-    note: 4.85,
-    distance: "462 km",
-    duree: "7H",
-  },
-  {
-    id: 3,
-    image: "/assets/images/AIBD.jpg",
-    titre: "DAKAR - ZIGUINCHOR",
-    note: 4.91,
-    distance: "450 km",
-    duree: "6H30",
-  },
-  {
-    id: 4,
-    image: "/assets/images/saint_louis.png",
-    titre: "DAKAR - KAOLACK",
-    note: 4.88,
-    distance: "192 km",
-    duree: "3H",
-  },
-  {
-    id: 5,
-    image: "/assets/images/mosquee.jpg",
-    titre: "DAKAR - TOUBA",
-    note: 4.95,
-    distance: "194 km",
-    duree: "3H30",
-  },
-  {
-    id: 6,
-    image: "/assets/images/monument.jpg",
-    titre: "DAKAR - THIÈS",
-    note: 4.90,
-    distance: "70 km",
-    duree: "1H30",
-  },
-  {
-    id: 7,
-    image: "/assets/images/desert.jpg",
-    titre: "DAKAR - MBOUR",
-    note: 4.87,
-    distance: "80 km",
-    duree: "1H45",
-  },
-  {
-    id: 8,
-    image: "/assets/images/AIBD.jpg",
-    titre: "DAKAR - RICHARD TOLL",
-    note: 4.82,
-    distance: "350 km",
-    duree: "5H30",
-  },
-];
+export default function VillesDisponible() {
+  const router = useRouter();
+  const [trajets, setTrajets] = useState<TrajetInterVille[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-export default function VillesDispo() {
-  // Couleur des vagues (le fond autour)
-  const surroundingColor = "#FFFFFFFF";
+  useEffect(() => {
+    fetchTrajets();
+  }, []);
+
+  const fetchTrajets = async () => {
+    try {
+      const response = await fetch("https://api.mysubito.net/v1/trajet-inter-ville");
+      const result = await response.json();
+      
+      if (result.status === 200 && result.data?.list) {
+        // Filtrer uniquement les trajets actifs et sans doublons
+        const activeTrajects = result.data.list.filter((trajet: TrajetInterVille) => 
+          trajet.statut === "ACTIVE"
+        );
+        
+        // Créer une map pour éviter les doublons basés sur villeDepart-villeArrivee
+        const uniqueTrajects = new Map();
+        activeTrajects.forEach((trajet: TrajetInterVille) => {
+          const key = `${trajet.villeDepart.name}-${trajet.villeArrivee.name}`;
+          if (!uniqueTrajects.has(key)) {
+            uniqueTrajects.set(key, trajet);
+          }
+        });
+        
+        setTrajets(Array.from(uniqueTrajects.values()));
+      }
+    } catch (err) {
+      setError("Erreur lors du chargement des trajets");
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Générer une note aléatoire entre 4.80 et 4.99
+  const generateRating = () => {
+    return (4.80 + Math.random() * 0.19).toFixed(2);
+  };
+
+  const handleVoirClick = (trajet: TrajetInterVille) => {
+    // Préparer les données du trajet à transmettre
+    const trajetData = {
+      id: trajet.id,
+      titre: `${trajet.villeDepart.name} - ${trajet.villeArrivee.name}`,
+      prixAllerSimple: trajet.prixAllerSimple,
+      prixAllerRetour: trajet.prixAllerRetour,
+      villeDepart: trajet.villeDepart,
+      villeArrivee: trajet.villeArrivee,
+      image: trajet.villeArrivee.image?.[0] || trajet.villeDepart.image?.[0] || "/assets/images/header.jpg"
+    };
+
+    // Encoder les données pour l'URL
+    const queryParams = new URLSearchParams({
+      trajet: JSON.stringify(trajetData)
+    });
+
+    // Rediriger vers la page de détails
+    router.push(`/inter_villes/detail_trajet_inter_villes?${queryParams.toString()}`);
+  };
+
+  if (loading) {
+    return (
+      <div className="relative w-full bg-gradient-to-r from-[#f24c74] to-[#f67773] py-24">
+        <div className="text-center text-white">
+          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-white mx-auto"></div>
+          <p className="mt-4">Chargement des destinations...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="relative w-full bg-gradient-to-r from-[#f24c74] to-[#f67773] py-24">
+        <div className="text-center text-white">
+          <p>{error}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (trajets.length === 0) {
+    return (
+      <div className="relative w-full bg-gradient-to-r from-[#f24c74] to-[#f67773] py-24">
+        <div className="text-center text-white">
+          <p>Aucun trajet disponible pour le moment.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative w-full bg-gradient-to-r from-[#f24c74] to-[#f67773]">
@@ -168,9 +237,6 @@ export default function VillesDispo() {
         }
       `}</style>
 
-      {/* Vague en haut */}
-     
-
       {/* Contenu */}
       <div className="relative z-9 px-6 py-24 text-center text-white md:py-32">
         <div className="max-w-4xl mx-auto">
@@ -194,7 +260,7 @@ export default function VillesDispo() {
       <div className="relative mt-1 pb-20">
         {/* Conteneur principal */}
         <div className="relative">
-          {/* Zone des cartes (4/5 de la largeur) */}
+          {/* Zone des cartes */}
           <div className="w-full mx-auto">
             <Swiper
               className="villes-swiper"
@@ -225,7 +291,6 @@ export default function VillesDispo() {
                 640: { 
                   slidesPerView: 3,
                   spaceBetween: 20,
-
                 },
                 768: {
                   slidesPerView: 3,
@@ -241,19 +306,22 @@ export default function VillesDispo() {
                 }
               }}
             >
-              {villes.map((ville) => (
-                <SwiperSlide key={ville.id}>
+              {trajets.map((trajet) => (
+                <SwiperSlide key={trajet.id}>
                   <div className="transition-all duration-300 bg-white rounded-2xl shadow-lg overflow-hidden cursor-pointer hover:shadow-xl">
                     <div className="relative h-48 w-full">
                       <Image
-                        src={ville.image}
-                        alt={ville.titre}
+                        src={trajet.villeArrivee.image[0] || trajet.villeDepart.image[0] || "https://images.unsplash.com/photo-1623869675781-80aa31012a5a?w=800&h=600&fit=crop"}
+                        alt= {`${trajet.villeDepart.name} - ${trajet.villeArrivee.name}`} 
                         fill
                         className="object-cover"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = "/assets/images/default-city.jpg";
+                        }}
                       />
                       <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-gray-800 text-sm px-3 py-1 rounded-full shadow font-semibold flex items-center gap-1">
                         <span className="text-yellow-500">★</span>
-                        {ville.note}
+                        {generateRating()}
                       </div>
                       <div className="absolute top-3 right-3">
                         <button className="bg-white/20 backdrop-blur-sm text-white p-2 rounded-full hover:bg-white/30 transition">
@@ -265,23 +333,16 @@ export default function VillesDispo() {
                     </div>
                     <div className="p-4 bg-white">
                       <h3 className="text-lg font-semibold text-gray-800 mb-3">
-                        {ville.titre}
+                        {trajet.villeDepart.name.toUpperCase()} - {trajet.villeArrivee.name.toUpperCase()}
                       </h3>
                       <div className="flex items-center justify-between text-sm text-gray-600">
-                        <span className="flex items-center gap-1">
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                          </svg>
-                          {ville.distance}
+                        <span className="text-base font-medium text-gray-700">
+                          {new Intl.NumberFormat('fr-FR').format(trajet.prixAllerSimple)} XOF
                         </span>
-                        <span className="flex items-center gap-1">
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                          </svg>
-                          {ville.duree}
-                        </span>
-                        <button className="bg-[#f24c74] text-white px-4 py-1.5 rounded-full text-sm shadow hover:bg-[#e73c66] transition flex items-center gap-1">
+                        <button 
+                          onClick={() => handleVoirClick(trajet)}
+                          className="bg-[#f24c74] text-white px-4 py-1.5 rounded-full text-sm shadow hover:bg-[#e73c66] transition flex items-center gap-1"
+                        >
                           <span>Voir</span>
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -297,7 +358,7 @@ export default function VillesDispo() {
         </div>
       </div>
       
-      {/* Vague en bas - symétrie de celle du haut */}
+      {/* Vague en bas */}
       <div className="absolute bottom-0 left-0 w-full overflow-hidden leading-none">
         <svg
           xmlns="http://www.w3.org/2000/svg"

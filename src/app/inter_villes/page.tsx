@@ -1,118 +1,186 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import HeroSection from "@/components/HeroSection";
 import Footer from "@/components/Footer";
-import VillesDispo from "@/components/Villes-dispo";
-import VehicleList from "@/components/VehicleList";
+import VillesDisponible from "@/components/Villes-disponible";
+import VehicleListe from "@/components/VehicleListe";
+
+// Interface pour les trajets inter-villes
+interface TrajetInterVille {
+  id: number;
+  villeDepartId: number;
+  villeArriveeId: number;
+  vehiculeId: number;
+  prixAllerSimple: number;
+  prixAllerRetour: number;
+  statut: string;
+  prixAdresseSupplementaire: number;
+  prixSiegeBebe: number;
+  prixAnimalCompagnie: number;
+  createdAt: string;
+  updatedAt: string;
+  villeArrivee: {
+    id: number;
+    name: string;
+    description?: string;
+    image?: string[];
+    isAeroport: boolean;
+    statut: string;
+    pays?: string;
+    createdAt?: string;
+    updatedAt?: string;
+  };
+  villeDepart: {
+    id: number;
+    name: string;
+    description?: string;
+    image?: string[];
+    isAeroport: boolean;
+    statut: string;
+    pays?: string;
+    createdAt?: string;
+    updatedAt?: string;
+  };
+  vehicule: {
+    id: number;
+    marque: string;
+    model: string;
+    transmission: string;
+    nombrePlace: number;
+    petitBagage: number;
+    grandBagage: number;
+    statut: string;
+    ordre: number;
+    image: string[];
+    categorie: string;
+    climatisation: boolean;
+    createdAt: string;
+    updatedAt: string;
+  };
+}
 
 export default function HomePage() {
   const router = useRouter();
-
-  // États pour gérer la recherche et les résultats
-  const [searchData, setSearchData] = useState<any>(null);
-  const [showSearchResults, setShowSearchResults] = useState(false);
-  const [isSearching, setIsSearching] = useState(false);
-
-  // Fonction pour mapper les types de véhicules du formulaire avec les catégories des véhicules
-  const mapVehicleType = (vehicleType: string) => {
-    const mapping: { [key: string]: string } = {
-      "berline": "Berline",
-      "suv": "SUV", 
-      "minibus": "Minivan",
-      "bus": "Van",
-      "utilitaire": "Utilitaire"
-    };
-    return mapping[vehicleType] || vehicleType;
-  };
-
-  // Fonction appelée quand l'utilisateur fait une recherche
-  const handleSearch = (searchDataObj: any) => {
-    console.log("Recherche lancée:", searchDataObj);
-    setIsSearching(true);
-    setSearchData(searchDataObj);
-    setShowSearchResults(true);
-    
-    // Scroll vers la section résultats après un court délai
-    setTimeout(() => {
-      const section = document.getElementById("search-results-section");
-      section?.scrollIntoView({ behavior: "smooth" });
-      setIsSearching(false);
-    }, 100);
-  };
-
-  // Fonction pour réinitialiser la recherche
-  const resetSearch = () => {
-    setSearchData(null);
-    setShowSearchResults(false);
-    setIsSearching(false);
-  };
+  const vehicleListRef = useRef<HTMLDivElement | null>(null);
+  
+  const [searchData, setSearchData] = useState({
+    isValid: false,
+    category: "",
+    categoryName: "",
+    vehiclesList: [] as TrajetInterVille[],
+    searchDetails: undefined as
+      | {
+          departure: string;
+          arrival: string;
+          departureDate: Date | null;
+          returnDate?: Date | null;
+          tripType: "one_way" | "round_trip";
+          tripDirection: "aeroport" | "inter_city";
+          fromAirport: boolean;
+        }
+      | undefined,
+  });
 
   const isMaintenance = process.env.NEXT_PUBLIC_ENV;
   if (isMaintenance === "development") {
     router.push("/maintenance");
   }
 
+  // Fonction appelée quand l'utilisateur fait une recherche
+  const handleSearch = (data: any) => {
+    console.log("Recherche lancée:", data);
+    
+    setSearchData({
+      isValid: true,
+      category: data.vehicle || "",
+      categoryName: data.vehicle || "",
+      vehiclesList: data.vehiclesList || [],
+      searchDetails: {
+        departure: data.departure,
+        arrival: data.arrival,
+        departureDate: data.departureDate,
+        returnDate: data.returnDate,
+        tripType: data.tripType,
+        tripDirection: data.tripDirection,
+        fromAirport: data.fromAirport,
+      },
+    });
+  };
+
+  // Scroll automatique quand searchData devient valide
+  useEffect(() => {
+    if (searchData.isValid && vehicleListRef.current) {
+      vehicleListRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [searchData.isValid]);
+
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section avec formulaire de recherche */}
       <HeroSection onSearch={handleSearch} />
-      
-      {/* Section des résultats de recherche - s'affiche après une recherche */}
-      {showSearchResults && (
-        <div id="search-results-section" className="w-full max-w-6xl mx-auto mt-12 px-4">
-          <div className="bg-white rounded-3xl shadow-lg p-6">
-            {/* En-tête des résultats */}
-            <div className="flex justify-between items-center mb-6">
-              <div>
-                <h2 className="text-2xl font-bold text-gray-800">
-                  Véhicules disponibles
-                </h2>
-                {searchData && (
-                  <p className="text-gray-600 mt-1">
-                    {searchData.departure} → {searchData.arrival} • {" "}
-                    {searchData.departureDate && 
-                      new Date(searchData.departureDate).toLocaleDateString('fr-FR', { 
-                        day: 'numeric', 
-                        month: 'long',
-                        year: 'numeric'
-                      })
-                    }
-                  </p>
-                )}
-              </div>
-              
-              {/* Bouton pour nouvelle recherche */}
-              <button
-                onClick={resetSearch}
-                className="px-4 py-2 text-sm font-medium text-gray-600 bg-gray-100 rounded-full hover:bg-gray-200 transition-colors"
-              >
-                Nouvelle recherche
-              </button>
-            </div>
 
-            {/* Loader pendant la recherche */}
-            {isSearching && (
-              <div className="flex justify-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-pink-500"></div>
-              </div>
-            )}
-
-            {/* Liste des véhicules filtrés */}
-            {!isSearching && (
-              <VehicleList 
-                categoryName={searchData?.vehicle ? mapVehicleType(searchData.vehicle) : undefined}
-                searchData={searchData}
-                showFiltered={true}
+      {/* VehicleList avec vague décorative */}
+      {searchData.isValid && (
+        <div ref={vehicleListRef} className="relative">
+          {/* Vague en haut */}
+          <div className="absolute -top-10 left-0 flex justify-center w-full overflow-hidden leading-none">
+            <svg
+              width="1057"
+              height="49"
+              viewBox="0 0 1057 49"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M0 49C109.445 48.9999 81.8591 8.77383e-05 167.017 2.65388e-10L889.983 0C975.141 3.43323e-05 947.555 48.9999 1057 49L0 49Z"
+                fill="#FFFFFFFF"
               />
-            )}
+            </svg>
+          </div>
+
+          {/* Contenu VehicleList */}
+          <div className="bg-white relative z-10">
+            <VehicleListe
+              categoryName={searchData.categoryName}
+              vehiclesList={searchData.vehiclesList}
+              searchData={searchData.searchDetails}
+            />
           </div>
         </div>
       )}
-      
-      
-      <VillesDispo />
+
+      {/* Villes disponibles */}
+      <div className="relative">
+        {/* Vague en haut */}
+        <div className="absolute -top-10 left-0 flex justify-center w-full overflow-hidden leading-none">
+          <svg
+            width="1057"
+            height="49"
+            viewBox="0 0 1057 49"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#F15579FF" />
+                <stop offset="100%" stopColor="#FF706BFF" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M0 49C109.445 48.9999 81.8591 8.77383e-05 167.017 2.65388e-10L889.983 0C975.141 3.43323e-05 947.555 48.9999 1057 49L0 49Z"
+              fill="url(#grad1)"
+            ></path>
+          </svg>
+        </div>
+        <VillesDisponible />
+      </div>
+
+      {/* Footer */}
       <Footer />
     </div>
   );

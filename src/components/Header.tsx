@@ -95,7 +95,7 @@ export default function Header({
           className="sm:w-6 sm:h-6"
         />
       ),
-      link: "/inter-villes",
+      link: "/inter_villes",
     },
   ];
 
