@@ -1,13 +1,16 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
+import { useState } from "react";
 
 export default function BookingForm() {
-  const [tripType, setTripType] = useState<'aeroport_shuttle' | 'inter_city'>('aeroport_shuttle');
-  const [roundTrip, setRoundTrip] = useState<'one_way' | 'round_trip'>('one_way');
+  const [tripType, setTripType] = useState<"aeroport_shuttle" | "inter_city">(
+    "aeroport_shuttle"
+  );
+  const [roundTrip, setRoundTrip] = useState<"one_way" | "round_trip">(
+    "one_way"
+  );
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Form submitted');
   };
 
   return (
@@ -19,21 +22,21 @@ export default function BookingForm() {
           <div className="flex gap-4 justify-start">
             <button
               className={`px-4 py-2 rounded-full font-semibold transition ${
-                tripType === 'aeroport_shuttle'
-                  ? 'bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white'
-                  : 'bg-white-200 text-black'
+                tripType === "aeroport_shuttle"
+                  ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white"
+                  : "bg-white-200 text-black"
               }`}
-              onClick={() => setTripType('aeroport_shuttle')}
+              onClick={() => setTripType("aeroport_shuttle")}
             >
               Transfert Aéroport
             </button>
             <button
               className={`px-4 py-2 rounded-full font-semibold transition ${
-                tripType === 'inter_city'
-                  ? 'bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white'
-                  : 'bg-white-200 text-black'
+                tripType === "inter_city"
+                  ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white"
+                  : "bg-white-200 text-black"
               }`}
-              onClick={() => setTripType('inter_city')}
+              onClick={() => setTripType("inter_city")}
             >
               Inter-Villes
             </button>
@@ -43,22 +46,23 @@ export default function BookingForm() {
         {/* Bloc 2 : Aller simple / Aller Retour */}
         <div className="bg-white rounded-t-lg p-5  w-full md:w-1/3 flex justify-end">
           <div className="flex gap-4 mr-13">
-            <button className={`p-2 rounded-full font-semibold transition ${
-                roundTrip === 'one_way'
-                ? 'bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white'
-                : 'bg-white-200 text-black'
-            }`}
-            onClick={() => setRoundTrip('one_way')}
+            <button
+              className={`p-2 rounded-full font-semibold transition ${
+                roundTrip === "one_way"
+                  ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white"
+                  : "bg-white-200 text-black"
+              }`}
+              onClick={() => setRoundTrip("one_way")}
             >
               Aller - Simple
             </button>
             <button
-                className={`p-1 rounded-full font-semibold transition ${
-                    roundTrip === 'round_trip'
-                    ? 'bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white'
-                    : 'bg-white-200 text-black'
-                }`}
-                onClick={() => setRoundTrip('round_trip')}
+              className={`p-1 rounded-full font-semibold transition ${
+                roundTrip === "round_trip"
+                  ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white"
+                  : "bg-white-200 text-black"
+              }`}
+              onClick={() => setRoundTrip("round_trip")}
             >
               Aller - Retour
             </button>
@@ -68,12 +72,15 @@ export default function BookingForm() {
 
       {/* Bloc 3 : Formulaire */}
       <div className="bg-white rounded-b-lg p-4 shadow-md">
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-5 gap-3 divide-x">
+        <form
+          onSubmit={handleSubmit}
+          className="grid grid-cols-1 md:grid-cols-5 gap-3 divide-x"
+        >
           <div>
             <label className="block text-sm font-medium text-gray-700">
               Point de départ
             </label>
-             <select className="mt-1 block w-full rounded-md px-3 py-2">
+            <select className="mt-1 block w-full rounded-md px-3 py-2">
               <option>Dakar</option>
               <option>Touba</option>
               <option>Saint-Louis</option>

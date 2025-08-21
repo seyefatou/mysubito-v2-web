@@ -3,6 +3,7 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { toast } from "sonner";
 
 interface PaginationProps {
   currentPage: number;
@@ -21,6 +22,27 @@ export function Pagination({
 }: PaginationProps) {
   if (totalPages <= 1) return null;
 
+  const handlePageChange = (page: number) => {
+    onPageChange(page);
+    toast.info(`Page ${page} affichée`, {
+      description: `Navigation vers la page ${page} sur ${totalPages}`,
+    });
+  };
+
+  const handlePrevious = () => {
+    onPrevious();
+    toast.info("Page précédente", {
+      description: `Retour à la page ${currentPage - 1}`,
+    });
+  };
+
+  const handleNext = () => {
+    onNext();
+    toast.info("Page suivante", {
+      description: `Passage à la page ${currentPage + 1}`,
+    });
+  };
+
   return (
     <div className="flex items-center justify-between mt-6 pt-4 border-t">
       <div className="text-sm text-gray-500">
@@ -30,7 +52,7 @@ export function Pagination({
         <Button
           variant="outline"
           size="sm"
-          onClick={onPrevious}
+          onClick={handlePrevious}
           disabled={currentPage === 1}
         >
           <ChevronLeft className="w-4 h-4" />
@@ -40,7 +62,7 @@ export function Pagination({
             key={page}
             variant={currentPage === page ? "default" : "outline"}
             size="sm"
-            onClick={() => onPageChange(page)}
+            onClick={() => handlePageChange(page)}
             className="w-8 h-8 p-0"
           >
             {page}
@@ -49,7 +71,7 @@ export function Pagination({
         <Button
           variant="outline"
           size="sm"
-          onClick={onNext}
+          onClick={handleNext}
           disabled={currentPage === totalPages}
         >
           <ChevronRight className="w-4 h-4" />

@@ -2,12 +2,17 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:3003/v1";
 
 import { apiService } from "./api";
+import { Ville } from "./catographieService";
+import { Vehicule } from "./vehiculeService";
 
 export interface TrajetAeroport {
   id?: number;
   villeDepartId: number;
+  villeDepart?: Ville;
   villeArriveeId: number;
+  villeArrivee?: Ville;
   vehiculeId: number;
+  vehicule?: Vehicule;
   prixAllerSimple: number;
   prixAllerRetour: number;
   statut: string;

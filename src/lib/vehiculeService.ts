@@ -76,7 +76,6 @@ class VehiculeService {
       headers: this.getAuthHeaders(),
     });
     const data = await response.json();
-    console.log(data);
 
     return data;
   }

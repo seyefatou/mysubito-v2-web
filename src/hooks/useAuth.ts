@@ -41,8 +41,6 @@ export function useAuth() {
         setLoading(true);
         const response = await apiService.login(credentials);
 
-        console.log(`response : ${JSON.stringify(response)}`);
-
         if (response.status !== 200) {
           throw new Error(response.message || "Erreur lors de la connexion");
         }
@@ -97,7 +95,6 @@ export function useAuth() {
       setLoading(true);
       const response = await apiService.resetPassword(passwords);
 
-      console.log(`resetPassword: ${JSON.stringify(response)}`);
       if (response.status !== 200) {
         throw new Error(
           response.message || "Erreur lors de la réinitialisation"

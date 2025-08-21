@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { CheckCircle, Edit, X } from "lucide-react";
 import type { Ville } from "@/lib/catographieService";
 import Image from "next/image";
+import { toast } from "sonner";
 
 interface VilleItemProps {
   ville: Ville;
@@ -22,6 +23,29 @@ export function VilleItem({
   onDeleteImage,
   onToggleStatus,
 }: VilleItemProps) {
+  const handleEdit = () => {
+    onEdit(ville);
+    toast.info("Édition de la ville", {
+      description: `Modification de ${ville.name}`,
+    });
+  };
+
+  const handleDeleteImage = (villeId: number, imageUrl: string) => {
+    onDeleteImage(villeId, imageUrl);
+    toast.info("Suppression d'image", {
+      description: `Image supprimée de ${ville.name}`,
+    });
+  };
+
+  const handleToggleStatus = () => {
+    const newStatus = ville.statut === "ACTIVE" ? "DEACTIVATED" : "ACTIVE";
+    const statusLabel = newStatus === "ACTIVE" ? "activée" : "désactivée";
+
+    onToggleStatus(ville, newStatus);
+    toast.info(`Statut modifié`, {
+      description: `${ville.name} a été ${statusLabel}`,
+    });
+  };
   return (
     <div className="flex items-center justify-between p-4 border rounded-lg">
       <div className="flex-1">
@@ -59,7 +83,7 @@ export function VilleItem({
                 <span className="text-xs text-gray-500 hidden">IMG</span>
                 <button
                   type="button"
-                  onClick={() => onDeleteImage(ville.id, img)}
+                  onClick={() => handleDeleteImage(ville.id, img)}
                   disabled={loading}
                   className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-xs"
                   title="Supprimer cette image"
@@ -82,7 +106,7 @@ export function VilleItem({
         <Button
           variant="outline"
           size="sm"
-          onClick={() => onEdit(ville)}
+          onClick={handleEdit}
           disabled={loading}
         >
           <Edit className="w-4 h-4" />
@@ -90,12 +114,7 @@ export function VilleItem({
         <Button
           variant="outline"
           size="sm"
-          onClick={() =>
-            onToggleStatus(
-              ville,
-              ville.statut === "ACTIVE" ? "DEACTIVATED" : "ACTIVE"
-            )
-          }
+          onClick={handleToggleStatus}
           disabled={loading}
           className={
             ville.statut === "ACTIVE"
