@@ -806,185 +806,72 @@ function DateTimePicker({
   );
 }
 
-// ------------------- VehicleCategorySelect Component -------------------
-const vehicleCategories = [
-  { id: "sedan", name: "Berline" },
-  { id: "suv", name: "SUV" },
-  { id: "minivan", name: "Minivan" },
-  { id: "van", name: "Van" },
-];
-
-function VehicleCategorySelect({
-  dropdownId,
-  activeDropdown,
-  setActiveDropdown,
+// ------------------- TripTypeToggle Component -------------------
+function TripTypeToggle({
   value,
   onChange,
-  required = false,
-  error = false,
-  showDivider = false,
 }: {
-  dropdownId: string;
-  activeDropdown: DropdownType;
-  setActiveDropdown: (id: DropdownType) => void;
-  value: string;
-  onChange: (categoryId: string) => void;
-  required?: boolean;
-  error?: boolean;
-  showDivider?: boolean;
+  value: "one_way" | "round_trip";
+  onChange: (value: "one_way" | "round_trip") => void;
 }) {
-  const [query, setQuery] = useState("");
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 640);
-    };
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
-
-  const isOpen = activeDropdown === dropdownId;
-  const selectedCategory = vehicleCategories.find((cat) => cat.id === value);
-  const displayText = selectedCategory
-    ? selectedCategory.name
-    : "Sélectionner une catégorie";
-
-  const filtered = vehicleCategories.filter((cat) =>
-    cat.name.toLowerCase().includes(query.toLowerCase())
-  );
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        if (isOpen) setActiveDropdown(null);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isOpen, setActiveDropdown]);
-
-  const handleToggle = () => {
-    if (isOpen) {
-      setActiveDropdown(null);
-    } else {
-      setActiveDropdown(dropdownId);
-    }
-  };
-
-  const handleSelect = (categoryId: string) => {
-    onChange(categoryId);
-    setActiveDropdown(null);
-    setQuery("");
-  };
-
   return (
     <div className="flex items-center flex-1">
-      {showDivider && (
-        <div className="hidden md:block w-px h-10 mx-1.5 bg-gray-200" />
-      )}
-
-      <div className="field-container w-full relative" ref={dropdownRef}>
-        <div
-          onClick={handleToggle}
-          className={`flex items-center gap-1.5 px-3 py-2 w-full cursor-pointer rounded-lg transition-all ${
-            error
-              ? "bg-red-50 border border-red-300"
-              : "bg-white hover:bg-gray-50 "
-          }`}
-        >
-          <Icon
-            icon="mdi:car"
+      <div className="field-container w-full relative">
+        <div className="flex items-center gap-1.5 px-3 py-2 w-full rounded-lg bg-white">
+          {/* <Icon
+            icon="mdi:calendar-clock"
             className="w-4 h-4 text-gray-400 flex-shrink-0"
-          />
+          /> */}
           <div className="flex flex-col flex-1 min-w-0">
             <span className="text-xs font-semibold text-gray-400 truncate">
-              Catégorie de véhicule
-              {required && <span className="text-red-500 ml-0.5">*</span>}
+              Type de trajet
             </span>
-            <div className="flex items-center justify-between gap-2">
-              <span
-                className={`text-sm font-semibold truncate ${!value ? "text-gray-400" : "text-gray-800"}`}
-                title={displayText}
+            <div className="flex items-center gap-2 mt-1">
+              <span className="text-xs text-gray-600">Aller simple</span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onChange(value === "one_way" ? "round_trip" : "one_way");
+                }}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#f24c74] focus:ring-offset-2 ${
+                  value === "round_trip" ? "bg-[#f24c74]" : "bg-gray-200"
+                }`}
               >
-                {displayText}
-              </span>
-              <ChevronDown className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                    value === "round_trip" ? "translate-x-6" : "translate-x-1"
+                  }`}
+                />
+              </button>
+              <span className="text-xs text-gray-600">Aller retour</span>
             </div>
           </div>
         </div>
-
-        {isOpen && (
-          <>
-            {/* Overlay mobile */}
-            {isMobile && (
-              <div
-                className="fixed inset-0 bg-black bg-opacity-50 z-40"
-                onClick={() => setActiveDropdown(null)}
-              />
-            )}
-
-            <div
-              className={`${
-                isMobile
-                  ? "fixed bottom-0 left-0 right-0 rounded-t-2xl max-h-[85vh] transition-transform transform translate-y-0"
-                  : "absolute mt-2 w-full max-w-[380px] rounded-xl right-0 md:left-0"
-              } bg-white shadow-lg z-50`}
-            >
-              <div className="bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white px-4 py-3 sm:py-2 rounded-t-2xl sm:rounded-t-xl font-semibold flex items-center justify-between">
-                Choisir une catégorie
-                {isMobile && (
-                  <button
-                    onClick={() => setActiveDropdown(null)}
-                    className="p-1"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                )}
-              </div>
-
-              <div className="p-3 sm:p-2 border-b flex items-center">
-                <Search className="w-4 h-4 text-gray-400 mr-2" />
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Rechercher..."
-                  className="w-full text-sm outline-none"
-                  autoFocus={isMobile}
-                />
-              </div>
-
-              <ul className="max-h-60 sm:max-h-48 overflow-y-auto">
-                {filtered.map((category) => (
-                  <li
-                    key={category.id}
-                    onClick={() => handleSelect(category.id)}
-                    className="px-4 py-3 sm:py-2 hover:bg-gray-100 active:bg-gray-200 cursor-pointer text-sm border-b sm:border-0"
-                  >
-                    {category.name}
-                  </li>
-                ))}
-                {filtered.length === 0 && (
-                  <li className="px-4 py-3 sm:py-2 text-sm text-gray-400 text-center">
-                    Aucun résultat
-                  </li>
-                )}
-              </ul>
-            </div>
-          </>
-        )}
       </div>
     </div>
   );
 }
 
-export default function BookingForm() {
+export default function BookingForm({
+  onSearchSubmit,
+}: {
+  onSearchSubmit?: (data: {
+    isValid: boolean;
+    category: string;
+    categoryName: string;
+    vehiclesList: unknown[];
+    searchDetails: {
+      departure: string;
+      arrival: string;
+      departureDate: Date | null;
+      tripType: "one_way";
+      tripDirection: "aeroport";
+      fromAirport: boolean;
+    };
+  }) => void;
+} = {}) {
   const router = useRouter();
   const [tripType, setTripType] = useState<"aeroport_shuttle" | "inter_city">(
     "aeroport_shuttle"
@@ -1003,8 +890,7 @@ export default function BookingForm() {
   }>({
     departureCity: "",
     arrivalCity: "",
-    dateTime: new Date(2026, 0, 2, 12, 0), // 2 janvier 2026, 12h00
-    vehicleCategory: "sedan", // ID de la catégorie Berline
+    dateTime: new Date(), // Date d'aujourd'hui
     // Champs pour le retour
     returnDepartureCity: "",
     returnArrivalCity: "",
@@ -1035,11 +921,10 @@ export default function BookingForm() {
               ...prev,
               departureCity: defaultCity,
               arrivalCity: defaultAirport,
-              vehicleCategory: "sedan", // ID de la catégorie Berline
-              returnDepartureCity: defaultAirport,
-              returnArrivalCity: defaultCity,
-              // Laisser la date de retour vide pour que l'utilisateur puisse la choisir
-              returnDateTime: null,
+              // Ne pas remplir automatiquement les champs de retour
+              // returnDepartureCity: defaultAirport,
+              // returnArrivalCity: defaultCity,
+              // returnDateTime: null,
             };
           });
         } else {
@@ -1049,11 +934,10 @@ export default function BookingForm() {
               ...prev,
               departureCity: defaultAirport,
               arrivalCity: defaultCity,
-              vehicleCategory: "sedan", // ID de la catégorie Berline
-              returnDepartureCity: defaultCity,
-              returnArrivalCity: defaultAirport,
-              // Laisser la date de retour vide pour que l'utilisateur puisse la choisir
-              returnDateTime: null,
+              // Ne pas remplir automatiquement les champs de retour
+              // returnDepartureCity: defaultCity,
+              // returnArrivalCity: defaultAirport,
+              // returnDateTime: null,
             };
           });
         }
@@ -1067,11 +951,10 @@ export default function BookingForm() {
             ...prev,
             departureCity: defaultCity1,
             arrivalCity: defaultCity2,
-            vehicleCategory: "sedan", // ID de la catégorie Berline
-            returnDepartureCity: defaultCity2,
-            returnArrivalCity: defaultCity1,
-            // Laisser la date de retour vide pour que l'utilisateur puisse la choisir
-            returnDateTime: null,
+            // Ne pas remplir automatiquement les champs de retour
+            // returnDepartureCity: defaultCity2,
+            // returnArrivalCity: defaultCity1,
+            // returnDateTime: null,
           };
         });
       }
@@ -1079,82 +962,122 @@ export default function BookingForm() {
     [tripType, cities, airports]
   );
 
-  // Fonction pour mettre à jour automatiquement les valeurs de retour
-  const updateReturnValues = useCallback(() => {
-    setFormData((prev) => {
-      return {
-        ...prev,
-        returnDepartureCity: prev.arrivalCity,
-        returnArrivalCity: prev.departureCity,
-        // Laisser la date de retour vide pour que l'utilisateur puisse la choisir
-        returnDateTime: null,
-      };
-    });
-  }, []);
-
-  // Mettre à jour les valeurs de retour quand on change d'aller simple à aller-retour
-  useEffect(() => {
-    if (roundTrip === "round_trip") {
-      updateReturnValues();
-    }
-  }, [roundTrip, updateReturnValues]);
-
   // États pour les résultats de recherche
   const [isSearching, setIsSearching] = useState(false);
   const [validationErrors, setValidationErrors] = useState<{
     [key: string]: boolean;
   }>({});
+  const [showValidationPopup, setShowValidationPopup] = useState(false);
 
-  // Charger les villes et aéroports depuis l'API
-  useEffect(() => {
-    const fetchCities = async () => {
-      try {
-        setIsLoadingCities(true);
-        const response = await axios.get("https://api.mysubito.net/v1/villes");
+  // Fonction pour charger les villes et aéroports depuis l'API
+  const fetchCities = useCallback(async () => {
+    try {
+      setIsLoadingCities(true);
 
-        if (response.data.status === 200) {
-          const allCities = response.data.data.list;
-          setCitiesData(allCities);
+      // Récupérer le pays depuis localStorage
+      const selectedCountry = localStorage.getItem("selectedCountry");
+      let paysParam = "";
 
-          const citiesList = allCities
-            .filter((city: City) => !city.isAeroport)
-            .map((city: City) => city.name);
-
-          const airportsList = allCities
-            .filter((city: City) => city.isAeroport)
-            .map((city: City) => city.name);
-
-          setCities(citiesList);
-          setAirports(airportsList);
+      if (selectedCountry && selectedCountry !== "denied") {
+        try {
+          // Vérifier si c'est du JSON valide
+          if (selectedCountry.startsWith("{")) {
+            const countryData = JSON.parse(selectedCountry);
+            if (countryData.name) {
+              paysParam = `?pays=${encodeURIComponent(countryData.name)}`;
+              console.log("Pays récupéré du localStorage:", countryData.name);
+            }
+          }
+        } catch (error) {
+          console.error("Erreur lors du parsing du pays:", error);
         }
-      } catch (error) {
-        console.error("Erreur lors du chargement des villes:", error);
-        // Fallback vers les données statiques en cas d'erreur
-        setCities([
-          "Dakar",
-          "Touba",
-          "Saint-Louis",
-          "Ziguinchor",
-          "Thiès",
-          "Kaolack",
-          "Mbour",
-          "Rufisque",
-          "Diourbel",
-          "Saly Portudal",
-        ]);
-        setAirports([
-          "AIBD (Aéroport Blaise Diagne)",
-          "Casa",
-          "Saint-Louis",
-          "Ziguinchor",
-        ]);
-      } finally {
-        setIsLoadingCities(false);
+      }
+
+      // Utiliser le pays par défaut si aucun pays n'est sélectionné
+      if (!paysParam) {
+        paysParam = "?pays=Sénégal";
+        console.log("Aucun pays sélectionné, utilisation du défaut: Sénégal");
+      }
+
+      const response = await axios.get(
+        `https://api.mysubito.net/v1/villes${paysParam}`
+      );
+
+      if (response.data.status === 200) {
+        const allCities = response.data.data.list;
+        setCitiesData(allCities);
+
+        const citiesList = allCities
+          .filter((city: City) => !city.isAeroport)
+          .map((city: City) => city.name);
+
+        const airportsList = allCities
+          .filter((city: City) => city.isAeroport)
+          .map((city: City) => city.name);
+
+        setCities(citiesList);
+        setAirports(airportsList);
+      }
+    } catch (error) {
+      console.error("Erreur lors du chargement des villes:", error);
+      // Fallback vers les données statiques en cas d'erreur
+      setCities([
+        "Dakar",
+        "Touba",
+        "Saint-Louis",
+        "Ziguinchor",
+        "Thiès",
+        "Kaolack",
+        "Mbour",
+        "Rufisque",
+        "Diourbel",
+        "Saly Portudal",
+      ]);
+      setAirports([
+        "AIBD (Aéroport Blaise Diagne)",
+        "Casa",
+        "Saint-Louis",
+        "Ziguinchor",
+      ]);
+    } finally {
+      setIsLoadingCities(false);
+    }
+  }, []);
+
+  // Charger les villes et aéroports depuis l'API au montage
+  useEffect(() => {
+    fetchCities();
+  }, [fetchCities]);
+
+  // Recharger les villes quand le pays change dans localStorage
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === "selectedCountry") {
+        console.log(
+          "Pays changé dans localStorage, rechargement des villes..."
+        );
+        fetchCities();
       }
     };
 
-    fetchCities();
-  }, []);
+    const handleCountryChange = () => {
+      console.log(
+        "Événement countryChanged détecté, rechargement des villes..."
+      );
+      fetchCities();
+    };
+
+    // Écouter les changements de localStorage
+    window.addEventListener("storage", handleStorageChange);
+
+    // Écouter l'événement personnalisé countryChanged
+    window.addEventListener("countryChanged", handleCountryChange);
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("countryChanged", handleCountryChange);
+    };
+  }, [fetchCities]);
 
   // Mettre à jour les valeurs quand le type de trajet change
   useEffect(() => {
@@ -1164,31 +1087,18 @@ export default function BookingForm() {
       } else if (tripType === "inter_city") {
         updateFormDataForDirection(airportDirection);
       }
-
-      // Mettre à jour les valeurs de retour si on est en mode aller-retour
-      if (roundTrip === "round_trip") {
-        updateReturnValues();
-      }
     }
-  }, [
-    tripType,
-    airportDirection,
-    isLoadingCities,
-    updateFormDataForDirection,
-    roundTrip,
-    updateReturnValues,
-  ]);
+  }, [tripType, airportDirection, isLoadingCities, updateFormDataForDirection]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log("🚀 BookingForm submit triggered");
+    console.log("📋 Form data:", formData);
+    console.log("🎯 Trip type:", tripType);
+    console.log("🔄 Round trip:", roundTrip);
 
     // Validation des champs requis
-    const requiredFields = [
-      "departureCity",
-      "arrivalCity",
-      "dateTime",
-      "vehicleCategory",
-    ];
+    const requiredFields = ["departureCity", "arrivalCity", "dateTime"];
 
     // Ajouter les champs de retour si c'est un aller-retour
     if (roundTrip === "round_trip") {
@@ -1201,6 +1111,9 @@ export default function BookingForm() {
 
     // Vérifier si tous les champs requis sont remplis
     const missingFields = requiredFields.filter((field) => {
+      // Ignorer le champ tripType car c'est un toggle, pas un champ de saisie
+      if (field === "tripType") return false;
+
       const value = formData[field];
       if (field.includes("dateTime")) {
         return !value || !(value instanceof Date);
@@ -1218,7 +1131,8 @@ export default function BookingForm() {
       });
       setValidationErrors(errors);
 
-      alert("Veuillez remplir tous les champs requis avant de continuer.");
+      // Afficher le popup personnalisé au lieu de l'alerte
+      setShowValidationPopup(true);
       return;
     }
 
@@ -1252,17 +1166,21 @@ export default function BookingForm() {
         searchParams.append("villeArriveeId", arrivalCityData.id.toString());
       }
 
-      // Ajouter la catégorie de véhicule
-      if (formData.vehicleCategory) {
-        // Trouver le nom de la catégorie à partir de l'ID
-        const selectedCategory = vehicleCategories.find(
-          (cat) => cat.id === formData.vehicleCategory
-        );
-        const categoryName = selectedCategory
-          ? selectedCategory.name
-          : "Berline";
-
-        searchParams.append("vehiculeCategorie", categoryName);
+      // Ajouter le paramètre pays depuis localStorage
+      const selectedCountry = localStorage.getItem("selectedCountry");
+      if (selectedCountry && selectedCountry !== "denied") {
+        try {
+          // Vérifier si c'est du JSON valide
+          if (selectedCountry.startsWith("{")) {
+            const countryData = JSON.parse(selectedCountry);
+            if (countryData.name) {
+              searchParams.append("pays", countryData.name);
+              console.log("Pays ajouté aux paramètres:", countryData.name);
+            }
+          }
+        } catch (error) {
+          console.error("Erreur lors du parsing du pays:", error);
+        }
       }
 
       // Construire l'URL de recherche selon le type de trajet
@@ -1298,33 +1216,77 @@ export default function BookingForm() {
           Array.isArray(trajets)
         );
 
-        // Stocker les résultats dans localStorage pour les récupérer sur la page de destination
-        localStorage.setItem("searchResults", JSON.stringify(trajets));
-        localStorage.setItem(
-          "searchParams",
-          JSON.stringify({
-            departureCity: formData.departureCity,
-            arrivalCity: formData.arrivalCity,
-            vehicleCategory: formData.vehicleCategory,
-            tripType,
-            roundTrip,
-            airportDirection,
-            departureDate:
-              formData.dateTime instanceof Date
-                ? formData.dateTime.toISOString()
-                : formData.dateTime,
-            returnDate:
-              formData.returnDateTime instanceof Date
-                ? formData.returnDateTime.toISOString()
-                : formData.returnDateTime,
-          })
-        );
+        // Convertir l'ID de catégorie en nom
+        const vehicleCategories = [
+          { id: "sedan", name: "Berline" },
+          { id: "suv", name: "SUV" },
+          { id: "minivan", name: "Minivan" },
+          { id: "van", name: "Van" },
+        ];
 
-        // Rediriger vers la page appropriée selon le type de trajet
-        if (tripType === "aeroport_shuttle") {
-          router.push("/transfert-aeroport");
-        } else if (tripType === "inter_city") {
-          router.push("/inter_villes");
+        const selectedCategory = vehicleCategories.find(
+          (cat) => cat.id === "sedan"
+        );
+        const categoryName = selectedCategory
+          ? selectedCategory.name
+          : "Berline";
+
+        // Si onSearchSubmit est fourni, l'appeler directement
+        if (onSearchSubmit) {
+          console.log("📞 Appel de onSearchSubmit avec les résultats");
+          onSearchSubmit({
+            isValid: true,
+            category: "sedan",
+            categoryName: categoryName,
+            vehiclesList: trajets,
+            searchDetails: {
+              departure: formData.departureCity as string,
+              arrival: formData.arrivalCity as string,
+              departureDate:
+                formData.dateTime instanceof Date ? formData.dateTime : null,
+              tripType: "one_way" as const,
+              tripDirection: "aeroport" as const,
+              fromAirport: airportDirection === "from_airport",
+            },
+          });
+        } else {
+          // Fallback : stocker dans localStorage et rediriger (pour les autres pages)
+          console.log("📦 Fallback : stockage localStorage et redirection");
+          localStorage.setItem("searchResults", JSON.stringify(trajets));
+          localStorage.setItem(
+            "searchParams",
+            JSON.stringify({
+              departureCity: formData.departureCity,
+              arrivalCity: formData.arrivalCity,
+              tripType,
+              roundTrip,
+              airportDirection,
+              vehicleCategory: "sedan",
+              departureDate:
+                formData.dateTime instanceof Date
+                  ? formData.dateTime.toISOString()
+                  : formData.dateTime,
+              returnDate:
+                formData.returnDateTime instanceof Date
+                  ? formData.returnDateTime.toISOString()
+                  : formData.returnDateTime,
+              pays:
+                selectedCountry &&
+                selectedCountry !== "denied" &&
+                selectedCountry.startsWith("{")
+                  ? JSON.parse(selectedCountry).name
+                  : null,
+            })
+          );
+
+          // Rediriger vers la page appropriée selon le type de trajet
+          if (tripType === "aeroport_shuttle") {
+            console.log("🛫 Redirection vers /transfert-aeroport");
+            router.push("/transfert-aeroport");
+          } else if (tripType === "inter_city") {
+            console.log("🚗 Redirection vers /inter_villes");
+            router.push("/inter_villes");
+          }
         }
       }
     } catch (error) {
@@ -1342,27 +1304,15 @@ export default function BookingForm() {
       if (validationErrors[fieldName]) {
         setValidationErrors((prev) => ({ ...prev, [fieldName]: false }));
       }
-
-      // Mettre à jour automatiquement les valeurs de retour si c'est un aller-retour
-      if (
-        roundTrip === "round_trip" &&
-        (fieldName === "departureCity" || fieldName === "arrivalCity")
-      ) {
-        setTimeout(() => {
-          updateReturnValues();
-        }, 0);
-      }
     },
-    [roundTrip, updateReturnValues, validationErrors]
+    [validationErrors]
   );
-
-
 
   const fieldLabels = [
     "Point de départ",
     "Point d'arrivée",
     "Date et heure",
-    "Véhicule",
+    "Type de trajet",
   ];
 
   const returnFieldLabels = [
@@ -1371,12 +1321,7 @@ export default function BookingForm() {
     "Date et heure",
   ];
 
-  const fieldKeys = [
-    "departureCity",
-    "arrivalCity",
-    "dateTime",
-    "vehicleCategory",
-  ];
+  const fieldKeys = ["departureCity", "arrivalCity", "dateTime", "tripType"];
 
   const returnFieldKeys = [
     "returnDepartureCity",
@@ -1391,63 +1336,58 @@ export default function BookingForm() {
       fieldIndex: number,
       isReturn: boolean = false
     ) => {
-      const isDateField = fieldKey.includes("dateTime");
+      const isDateField = fieldKey && fieldKey.includes("dateTime");
       const isReturnField = isReturn && roundTrip === "round_trip";
-
-
 
       if (isDateField) {
         return (
           <div className="flex-1">
-            <DateTimePicker
-              label={label}
-              dropdownId={`${fieldKey}-${fieldIndex}`}
-              activeDropdown={activeDropdown}
-              setActiveDropdown={setActiveDropdown}
-              value={
-                formData[fieldKey] instanceof Date
-                  ? (formData[fieldKey] as Date)
-                  : null
-              }
-              onChange={(date) => handleInputChange(fieldKey, date)}
-              required
-              error={validationErrors[fieldKey] || false}
-              minDate={
-                fieldKey === "returnDateTime"
-                  ? (formData.dateTime as Date)
-                  : null
-              }
-              showDivider={fieldIndex !== 0}
-            />
+            <div
+              className={fieldKey && validationErrors[fieldKey] ? "error" : ""}
+            >
+              <DateTimePicker
+                label={label}
+                dropdownId={`${fieldKey || "unknown"}-${fieldIndex}`}
+                activeDropdown={activeDropdown}
+                setActiveDropdown={setActiveDropdown}
+                value={
+                  fieldKey && formData[fieldKey] instanceof Date
+                    ? (formData[fieldKey] as Date)
+                    : null
+                }
+                onChange={(date) =>
+                  fieldKey && handleInputChange(fieldKey, date)
+                }
+                required
+                error={fieldKey ? validationErrors[fieldKey] || false : false}
+                minDate={
+                  fieldKey === "returnDateTime"
+                    ? (formData.dateTime as Date)
+                    : null
+                }
+                showDivider={fieldIndex !== 0}
+              />
+            </div>
           </div>
         );
       }
 
-      if (fieldKey === "vehicleCategory") {
+      if (fieldKey === "tripType") {
         return (
           <div className="flex-1">
-            <VehicleCategorySelect
-              dropdownId={`${fieldKey}-${fieldIndex}`}
-              activeDropdown={activeDropdown}
-              setActiveDropdown={setActiveDropdown}
-              value={
-                typeof formData[fieldKey] === "string"
-                  ? (formData[fieldKey] as string)
-                  : ""
-              }
-              onChange={(categoryId) => handleInputChange(fieldKey, categoryId)}
-              required
-              error={validationErrors[fieldKey] || false}
-              showDivider={fieldIndex !== 0}
+            <TripTypeToggle
+              value={roundTrip}
+              onChange={(value) => setRoundTrip(value)}
             />
           </div>
         );
       }
 
       // Pour les champs de ville/aéroport
-      const isAirportField = fieldKey.includes("City");
+      const isAirportField = Boolean(fieldKey && fieldKey.includes("City"));
       const isAirport =
         isAirportField &&
+        fieldKey &&
         ((tripType === "aeroport_shuttle" &&
           airportDirection === "to_airport" &&
           fieldKey === "arrivalCity") || // Point d'arrivée = aéroport quand "Vers l'aéroport"
@@ -1463,25 +1403,31 @@ export default function BookingForm() {
 
       return (
         <div className="flex-1">
-          <AirportSelect
-            label={label}
-            dropdownId={`${fieldKey}-${fieldIndex}`}
-            activeDropdown={activeDropdown}
-            setActiveDropdown={setActiveDropdown}
-            isAirport={!!isAirport}
-            value={
-              typeof formData[fieldKey] === "string"
-                ? (formData[fieldKey] as string)
-                : ""
-            }
-            onChange={(value) => handleInputChange(fieldKey, value)}
-            required
-            error={validationErrors[fieldKey] || false}
-            showDivider={fieldIndex !== 0}
-            locations={citiesData}
-            isLoading={isLoadingCities}
-            disabled={isReturnField && isAirportField} // Désactiver seulement les champs de ville, pas les champs de date
-          />
+          <div
+            className={fieldKey && validationErrors[fieldKey] ? "error" : ""}
+          >
+            <AirportSelect
+              label={label}
+              dropdownId={`${fieldKey || "unknown"}-${fieldIndex}`}
+              activeDropdown={activeDropdown}
+              setActiveDropdown={setActiveDropdown}
+              isAirport={!!isAirport}
+              value={
+                fieldKey && typeof formData[fieldKey] === "string"
+                  ? (formData[fieldKey] as string)
+                  : ""
+              }
+              onChange={(value) =>
+                fieldKey && handleInputChange(fieldKey, value)
+              }
+              required
+              error={fieldKey ? validationErrors[fieldKey] || false : false}
+              showDivider={fieldIndex !== 0}
+              locations={citiesData}
+              isLoading={isLoadingCities}
+              disabled={false} // Ne jamais désactiver les champs, laisser l'utilisateur choisir
+            />
+          </div>
         </div>
       );
     },
@@ -1505,7 +1451,7 @@ export default function BookingForm() {
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center ">
         {/* Bloc 1 : Transfert Aéroport / Inter-Villes */}
 
-        <div className="bg-white rounded-t-4xl p-2 sm:p-3 w-full lg:w-auto">
+        <div className="bg-white  bord rounded-t-4xl max-sm:rounded-t-2xl max-sm:pt-2 p-2 sm:p-3 w-full lg:w-auto">
           <div className="flex flex-col gap-3 sm:gap-4">
             {/* Type de trajet */}
 
@@ -1522,10 +1468,10 @@ export default function BookingForm() {
                   icon="mdi:airport-shuttle"
                   className="w-4 h-4 sm:w-5 sm:h-5"
                 />
-                <span className="hidden sm:inline">Transfert Aéroport</span>
-                <span className="sm:hidden">Aéroport</span>
+                <span className=" ">Transfert Aéroport</span>
+                {/* <span className="sm:hidden">Aéroport</span> */}
               </button>
-              <button
+              {/* <button
                 className={`px-3 sm:px-4 py-2 flex text-xs sm:text-sm items-center gap-1 sm:gap-2 whitespace-nowrap rounded-full font-semibold transition ${
                   tripType === "inter_city"
                     ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white"
@@ -1539,15 +1485,15 @@ export default function BookingForm() {
                 />
                 <span className="hidden sm:inline">Inter-Villes</span>
                 <span className="sm:hidden">Villes</span>
-              </button>
+              </button> */}
             </div>
           </div>
         </div>
         {/* Direction aéroport (seulement si transfert aéroport sélectionné) */}
         {tripType === "aeroport_shuttle" && (
-          <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 bg-white sm:rounded-t-4xl p-2 sm:p-3 justify-start w-full lg:w-auto">
+          <div className="flex  sm:flex-row gap-2 sm:gap-4 bg-white sm:rounded-t-4xl p-2 sm:p-3 justify-start w-full lg:w-auto">
             <button
-              className={`px-3 sm:px-4 py-2 flex text-xs sm:text-sm items-center gap-1 sm:gap-2 whitespace-nowrap rounded-full font-semibold transition ${
+              className={`px-3 w-full sm:px-4 py-2 flex text-xs sm:text-sm items-center gap-1 sm:gap-2 whitespace-nowrap rounded-full font-semibold transition ${
                 airportDirection === "to_airport"
                   ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white"
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
@@ -1565,7 +1511,7 @@ export default function BookingForm() {
               <span className="sm:hidden">Vers</span>
             </button>
             <button
-              className={`px-3 sm:px-4 py-2 flex text-xs sm:text-sm items-center gap-1 sm:gap-2 whitespace-nowrap rounded-full font-semibold transition ${
+              className={`px-3 w-full sm:px-4 py-2 flex text-xs sm:text-sm items-center gap-1 sm:gap-2 whitespace-nowrap rounded-full font-semibold transition ${
                 airportDirection === "from_airport"
                   ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white"
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
@@ -1584,34 +1530,6 @@ export default function BookingForm() {
             </button>
           </div>
         )}
-
-        {/* Bloc 2 : Aller simple / Aller Retour */}
-        <div className="bg-white sm:rounded-t-4xl sm:mt-4 text-sm flex justify-center lg:justify-end w-full lg:w-auto">
-          <div className="flex gap-2 sm:gap-4">
-            <button
-              className={`p-2 sm:p-3 px-4 sm:px-6 lg:px-10 text-xs sm:text-sm font-semibold transition ${
-                roundTrip === "one_way"
-                  ? "bg-gradient-to-r rounded-tl-4xl rounded-br-4xl from-[#f24c74] to-[#f67773] text-white"
-                  : "bg-white-200 text-black"
-              }`}
-              onClick={() => setRoundTrip("one_way")}
-            >
-              <span className="hidden sm:inline">Aller - Simple</span>
-              <span className="sm:hidden">Simple</span>
-            </button>
-            <button
-              className={`p-2 sm:p-3 px-4 sm:px-6 lg:px-10 text-xs sm:text-sm font-semibold transition ${
-                roundTrip === "round_trip"
-                  ? "bg-gradient-to-r rounded-tr-4xl rounded-bl-4xl from-[#f24c74] to-[#f67773] text-white"
-                  : "bg-white-200 text-black"
-              }`}
-              onClick={() => setRoundTrip("round_trip")}
-            >
-              <span className="hidden sm:inline">Aller - Retour</span>
-              <span className="sm:hidden">Retour</span>
-            </button>
-          </div>
-        </div>
       </div>
 
       {/* Bloc 3 : Formulaire modernisé */}
@@ -1619,6 +1537,16 @@ export default function BookingForm() {
         <form
           onSubmit={handleSubmit}
           className="flex relative justify-between flex-col gap-y-3 items-stretch px-2 w-full rounded-lg border-gray-200 transition-colors duration-300 bg-white/90"
+          onKeyDown={(e) => {
+            // Empêcher la soumission du formulaire avec Enter sauf si on est sur le bouton de recherche
+            if (
+              e.key === "Enter" &&
+              e.target !==
+                e.currentTarget.querySelector('button[type="submit"]')
+            ) {
+              e.preventDefault();
+            }
+          }}
         >
           {/* Première ligne - Aller */}
           <div className="flex flex-col lg:flex-row items-stretch justify-between gap-y-3 lg:gap-y-0 lg:gap-x-4 xl:gap-x-6">
@@ -1665,6 +1593,119 @@ export default function BookingForm() {
           )}
         </form>
       </div>
+
+      {/* Styles pour les champs avec erreur */}
+      <style jsx>{`
+        .error .field-container > div {
+          border: 2px solid #ef4444 !important;
+          background-color: #fef2f2 !important;
+        }
+        .error .field-container > div:hover {
+          background-color: #fee2e2 !important;
+        }
+      `}</style>
+
+      {/* Popup de validation personnalisé */}
+      {showValidationPopup && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 transform transition-all">
+            {/* En-tête du popup */}
+            <div className="bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white px-6 py-4 rounded-t-2xl flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                  <AlertCircle className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-lg">Validation requise</h3>
+                  <p className="text-white/80 text-sm">
+                    Veuillez corriger les erreurs
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowValidationPopup(false)}
+                className="text-white/80 hover:text-white transition-colors"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            {/* Contenu du popup */}
+            <div className="px-6 py-6">
+              <div className="flex items-start gap-3 mb-4">
+                <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <AlertCircle className="w-5 h-5 text-red-600" />
+                </div>
+                <div>
+                  <h4 className="font-semibold text-gray-900 mb-2">
+                    Champs manquants
+                  </h4>
+                  <p className="text-gray-600 text-sm leading-relaxed">
+                    Veuillez remplir tous les champs requis avant de continuer.
+                    Les champs avec un astérisque (*) sont obligatoires.
+                  </p>
+                </div>
+              </div>
+
+              {/* Liste des champs manquants */}
+              <div className="bg-gray-50 rounded-lg p-4 mb-6">
+                <h5 className="font-medium text-gray-900 mb-3 text-sm">
+                  Champs à compléter :
+                </h5>
+                <ul className="space-y-2">
+                  {Object.keys(validationErrors).map((field) => {
+                    const fieldLabel =
+                      fieldLabels.find(
+                        (_, index) => fieldKeys[index] === field
+                      ) ||
+                      returnFieldLabels.find(
+                        (_, index) => returnFieldKeys[index] === field
+                      ) ||
+                      field;
+                    return (
+                      <li
+                        key={field}
+                        className="flex items-center gap-2 text-sm"
+                      >
+                        <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                        <span className="text-gray-700">{fieldLabel}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+
+              {/* Boutons d'action */}
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setShowValidationPopup(false)}
+                  className="flex-1 bg-gray-100 text-gray-700 py-3 px-4 rounded-lg font-medium hover:bg-gray-200 transition-colors"
+                >
+                  Fermer
+                </button>
+                <button
+                  onClick={() => {
+                    setShowValidationPopup(false);
+                    // Faire défiler vers le premier champ avec erreur
+                    const firstErrorField =
+                      document.querySelector(".field-container.error") ||
+                      document.querySelector(".field-container");
+                    if (firstErrorField) {
+                      firstErrorField.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center",
+                      });
+                    }
+                  }}
+                  className="flex-1 bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white py-3 px-4 rounded-lg font-medium hover:opacity-90 transition-opacity"
+                >
+                  Voir les erreurs
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

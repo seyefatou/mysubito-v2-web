@@ -4,83 +4,26 @@ import React from "react";
 import Header from "./Header";
 
 import Image from "next/image";
-import TransferSearchComponent from "./ui/transfert-aeroport-search";
+import BookingForm from "./BookingForm";
 
-// Interface pour les trajets aéroport
-interface TrajetAeroport {
-  id: number;
-  villeDepartId: number;
-  villeArriveeId: number;
-  vehiculeId: number;
-  prixAllerSimple: number;
-  prixAllerRetour: number;
-  statut: string;
-  prixAdresseSupplementaire: number;
-  prixSiegeBebe: number;
-  prixAnimalCompagnie: number;
-  createdAt: string;
-  updatedAt: string;
-  villeArrivee: {
-    id: number;
-    name: string;
-    description?: string;
-    image?: string[];
-    isAeroport: boolean;
-    statut: string;
-    pays?: string;
-    createdAt?: string;
-    updatedAt?: string;
-  };
-  villeDepart: {
-    id: number;
-    name: string;
-    description?: string;
-    image?: string[];
-    isAeroport: boolean;
-    statut: string;
-    pays?: string;
-    createdAt?: string;
-    updatedAt?: string;
-  };
-  vehicule: {
-    id: number;
-    marque: string;
-    model: string;
-    transmission: string;
-    nombrePlace: number;
-    petitBagage: number;
-    grandBagage: number;
-    statut: string;
-    ordre: number;
-    image: string[];
-    categorie: string;
-    climatisation: boolean;
-    createdAt: string;
-    updatedAt: string;
-  };
-}
-
-interface HeroSectionTransfertAeroportProps {
+export default function HeroSectionTransfertAeroport({
+  onSearchSubmit,
+}: {
   onSearchSubmit?: (data: {
     isValid: boolean;
     category: string;
     categoryName: string;
-    vehiclesList?: TrajetAeroport[];
-    searchDetails?: {
+    vehiclesList: unknown[];
+    searchDetails: {
       departure: string;
       arrival: string;
       departureDate: Date | null;
-      returnDate?: Date | null;
-      tripType: "one_way" | "round_trip";
-      tripDirection: "aeroport" | "inter_city";
+      tripType: "one_way";
+      tripDirection: "aeroport";
       fromAirport: boolean;
     };
   }) => void;
-}
-
-export default function HeroSectionTransfertAeroport({
-  onSearchSubmit,
-}: HeroSectionTransfertAeroportProps) {
+} = {}) {
   return (
     <section
       className="relative min-h-screen  bg-cover  bg-no-repeat bg-right-top  mt-auto"
@@ -161,8 +104,7 @@ export default function HeroSectionTransfertAeroport({
 
         {/* Formulaire en bas */}
         <div className="px-2   w-full sm:px-4 md:px-6 lg:px-8 my-12">
-          {/* <BookingForm /> */}
-          <TransferSearchComponent onSearchSubmit={onSearchSubmit} />
+          <BookingForm onSearchSubmit={onSearchSubmit} />
         </div>
       </div>
     </section>

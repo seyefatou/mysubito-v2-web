@@ -18,7 +18,7 @@ export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [showRegionDropdown, setShowRegionDropdown] = useState(false);
   const [showUserDropdown, setShowUserDropdown] = useState(false);
-  const [isLoadingLocation, setIsLoadingLocation] = useState(true);
+  const [isLoadingLocation, setIsLoadingLocation] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserType | null>(null);
   const [isAuth, setIsAuth] = useState(false);
 
@@ -103,84 +103,64 @@ export default function Header() {
     return () => document.removeEventListener("click", handleClickOutside);
   }, []);
 
-  // Récupérer la localisation du client
+  // Récupérer la sélection de pays depuis localStorage
   useEffect(() => {
-    const detectUserLocation = async () => {
+    const loadSelectedCountry = () => {
       try {
-        // Essayer d'abord avec l'API de géolocalisation
-        if (navigator.geolocation) {
-          navigator.geolocation.getCurrentPosition(
-            async (position) => {
-              const { latitude, longitude } = position.coords;
-
-              try {
-                // Utiliser l'API de géocodage inverse pour obtenir le pays
-                const response = await fetch(
-                  `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=fr`
-                );
-
-                if (response.ok) {
-                  const data = await response.json();
-                  const countryCode = data.countryCode;
-                  const detectedRegion = getRegionByCode(countryCode);
-                  setRegion(detectedRegion);
-                  console.log("Région détectée par GPS:", detectedRegion);
-                } else {
-                  throw new Error("Erreur API géocodage");
-                }
-              } catch {
-                console.log("Erreur géocodage, utilisation de l'IP");
-                await detectByIP();
-              }
-              setIsLoadingLocation(false);
-            },
-            async () => {
-              console.log("Géolocalisation refusée, utilisation de l'IP");
-              await detectByIP();
-            },
-            {
-              enableHighAccuracy: false,
-              timeout: 10000,
-              maximumAge: 300000,
+        const selectedCountryData = localStorage.getItem("selectedCountry");
+        if (selectedCountryData && selectedCountryData !== "denied") {
+          // Vérifier si c'est du JSON valide
+          if (selectedCountryData.startsWith("{")) {
+            const country = JSON.parse(selectedCountryData);
+            if (country && country.name) {
+              setRegion(country.name);
+              console.log("Pays sélectionné chargé:", country.name);
+              return;
             }
-          );
-        } else {
-          console.log("Géolocalisation non supportée, utilisation de l'IP");
-          await detectByIP();
+          }
         }
-      } catch {
-        console.log("Erreur de détection de localisation");
-        setIsLoadingLocation(false);
-      }
-    };
 
-    const detectByIP = async () => {
-      try {
-        // Utiliser l'API ipapi.co pour détecter le pays par IP
-        const response = await fetch("https://ipapi.co/json/", {
-          method: "GET",
-          headers: {
-            Accept: "application/json",
-          },
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          const countryCode = data.country_code;
-          const detectedRegion = getRegionByCode(countryCode);
-          setRegion(detectedRegion);
-          console.log("Région détectée par IP:", detectedRegion);
-        } else {
-          throw new Error("Erreur API IP");
-        }
-        setIsLoadingLocation(false);
+        // Si aucun pays n'est sélectionné ou si l'utilisateur a refusé, utiliser Sénégal par défaut
+        setRegion("Sénégal");
+        console.log(
+          "Aucun pays sélectionné ou refusé, utilisation du défaut: Sénégal"
+        );
       } catch (error) {
-        console.log("Erreur de détection par IP:", error);
-        setIsLoadingLocation(false);
+        console.error("Erreur lors du chargement du pays sélectionné:", error);
+        setRegion("Sénégal");
       }
     };
 
-    detectUserLocation();
+    loadSelectedCountry();
+
+    // Écouter les changements de localStorage pour la sélection de pays
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === "selectedCountry") {
+        loadSelectedCountry();
+      }
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+
+    // Écouter les événements personnalisés pour les changements de pays
+    const handleCountryChange = (e: CustomEvent) => {
+      if (e.detail && e.detail.country) {
+        setRegion(e.detail.country.name);
+      }
+    };
+
+    window.addEventListener(
+      "countryChanged",
+      handleCountryChange as EventListener
+    );
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener(
+        "countryChanged",
+        handleCountryChange as EventListener
+      );
+    };
   }, []);
 
   // Fermer le dropdown quand on clique ailleurs
@@ -230,9 +210,9 @@ export default function Header() {
           className="sm:w-6 sm:h-6"
         />
       ),
-      link: "/inter-villes",
+      link: "/inter_villes",
       isActive:
-        pathname === "/inter-villes" || pathname.startsWith("/inter-villes"),
+        pathname === "/inter_villes" || pathname.startsWith("/inter_villes"),
     },
   ];
 
@@ -327,8 +307,39 @@ export default function Header() {
                         <button
                           key={reg.code}
                           onClick={() => {
+                            const selectedCountry = {
+                              id: reg.code === "SN" ? 1 : 2,
+                              name: reg.name,
+                              code: reg.code,
+                              flag: reg.flag,
+                              description:
+                                reg.code === "SN"
+                                  ? "Dakar et ses environs"
+                                  : "Abidjan et ses environs",
+                              isActive: true,
+                            };
+
+                            // Mettre à jour le localStorage
+                            localStorage.setItem(
+                              "selectedCountry",
+                              JSON.stringify(selectedCountry)
+                            );
+
+                            // Mettre à jour l'état local
                             setRegion(reg.name);
                             setShowRegionDropdown(false);
+
+                            // Déclencher un événement personnalisé pour notifier les autres composants
+                            window.dispatchEvent(
+                              new CustomEvent("countryChanged", {
+                                detail: { country: selectedCountry },
+                              })
+                            );
+
+                            console.log(
+                              "Pays changé dans le header:",
+                              selectedCountry
+                            );
                           }}
                           className={`w-full px-3 sm:px-4 py-2 rounded-xl text-left text-xs sm:text-sm hover:bg-gray-50 flex items-center gap-2 ${
                             region === reg.name

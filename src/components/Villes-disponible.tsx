@@ -208,11 +208,11 @@ export default function VillesDispo() {
   // Composant pour une carte de trajet
   const TrajetCard = ({ trajet }: { trajet: TrajetTransformed }) => (
     <div
-      className="group min-w-[300px] relative bg-white rounded-2xl shadow-lg overflow-hidden cursor-pointer transform transition-all duration-300 hover:scale-102 hover:shadow-xl border border-gray-100 w-full max-w-[300px]"
+      className="group relative bg-gradient-to-br from-white to-gray-50 rounded-2xl shadow-lg overflow-hidden cursor-pointer transform transition-all duration-300 hover:scale-102 hover:shadow-xl border border-gray-200/50 w-full max-w-[280px] sm:max-w-[300px] md:max-w-[320px]"
       onClick={() => handleViewTrajet(trajet)}
     >
       {/* Image de fond */}
-      <div className="relative h-48 w-full overflow-hidden">
+      <div className="relative h-32 sm:h-36 md:h-40 w-full overflow-hidden">
         {trajet.image ? (
           <Image
             src={trajet.image}
@@ -221,23 +221,26 @@ export default function VillesDispo() {
             className="object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
-            <Icon icon="mdi:map-marker" className="w-12 h-12 text-gray-400" />
+          <div className="w-full h-full bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center">
+            <Icon
+              icon="mdi:map-marker"
+              className="w-6 h-6 sm:w-8 sm:h-8 text-blue-400"
+            />
           </div>
         )}
 
-        {/* Overlay gradient subtil */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
+        {/* Overlay gradient */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
 
-        {/* Badge prix moderne */}
-        <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-sm rounded-lg px-3 py-1.5 shadow-sm">
-          <span className="text-sm font-semibold text-[#f24c74]">
+        {/* Badge prix */}
+        <div className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm rounded-lg px-2 py-1 shadow-sm">
+          <span className="text-xs font-bold text-[#f24c74]">
             {trajet.prixAllerSimple.toLocaleString("fr-FR")} FCFA
           </span>
         </div>
 
         {/* Badge véhicule */}
-        <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-sm rounded-lg px-2 py-1">
+        <div className="absolute top-2 left-2 bg-black/70 backdrop-blur-sm rounded-lg px-2 py-1">
           <div className="flex items-center gap-1">
             <Icon icon="mdi:car" className="w-3 h-3 text-white" />
             <span className="text-xs text-white font-medium">
@@ -248,30 +251,30 @@ export default function VillesDispo() {
       </div>
 
       {/* Contenu de la carte */}
-      <div className="p-5">
+      <div className="p-3 sm:p-4">
         {/* Titre */}
-        <h3 className="text-lg font-bold text-gray-800 mb-2 line-clamp-2 leading-tight">
+        <h3 className="text-sm sm:text-base font-bold text-gray-800 mb-2 line-clamp-2 leading-tight">
           {trajet.titre}
         </h3>
 
         {/* Informations rapides */}
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-1.5">
             <Icon icon="mdi:account-group" className="w-4 h-4 text-gray-500" />
-            <span className="text-sm text-gray-600">
+            <span className="text-xs text-gray-600">
               {trajet.vehicule.nombrePlace} places
             </span>
           </div>
           <div className="flex items-center gap-1">
             <Icon icon="mdi:car-door" className="w-4 h-4 text-gray-500" />
-            <span className="text-sm text-gray-600">
+            <span className="text-xs text-gray-600">
               {trajet.vehicule.model}
             </span>
           </div>
         </div>
 
         {/* Services inclus */}
-        <div className="flex items-center gap-2 mb-4">
+        <div className="flex flex-wrap items-center gap-1 mb-3">
           {trajet.vehicule.climatisation && (
             <div className="flex items-center gap-1 bg-blue-50 px-2 py-1 rounded-md">
               <Icon icon="mdi:snowflake" className="w-3 h-3 text-blue-500" />
@@ -284,34 +287,25 @@ export default function VillesDispo() {
             <Icon icon="mdi:shield-check" className="w-3 h-3 text-green-500" />
             <span className="text-xs text-green-600 font-medium">Sécurisé</span>
           </div>
-          <div className="flex items-center gap-1 bg-orange-50 px-2 py-1 rounded-md">
-            <Icon icon="mdi:clock-fast" className="w-3 h-3 text-orange-500" />
-            <span className="text-xs text-orange-600 font-medium">Rapide</span>
-          </div>
         </div>
 
         {/* Prix et bouton */}
         <div className="flex items-center justify-between pt-2 border-t border-gray-100">
           <div>
-            <span className="text-xs text-gray-500 font-medium">
-              Prix aller simple
-            </span>
-            <p className="text-xl font-bold text-[#f24c74]">
+            <span className="text-xs text-gray-500">Prix aller simple</span>
+            <p className="text-base sm:text-lg font-bold text-[#f24c74]">
               {trajet.prixAllerSimple.toLocaleString("fr-FR")} FCFA
             </p>
           </div>
           <button
             onClick={() => handleViewTrajet(trajet)}
-            className="bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white px-4 py-2.5 rounded-lg font-medium shadow-sm hover:shadow-md transition-all duration-200 transform hover:scale-105 flex items-center gap-2 text-sm cursor-pointer"
+            className="bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white px-3 py-2 rounded-lg font-medium shadow-sm hover:shadow-md transition-all duration-200 transform hover:scale-105 flex items-center gap-1 text-xs cursor-pointer"
           >
             <span>Réserver</span>
-            <Icon icon="mdi:arrow-right" className="w-4 h-4" />
+            <Icon icon="mdi:arrow-right" className="w-3 h-3" />
           </button>
         </div>
       </div>
-
-      {/* Effet de bordure au survol */}
-      <div className="absolute inset-0 border-2 border-transparent rounded-2xl transition-all duration-300 group-hover:border-[#f24c74]/20" />
     </div>
   );
 
@@ -322,18 +316,18 @@ export default function VillesDispo() {
         <div className=" mx-auto">
           {/* En-tête */}
           <div className="mb-8 sm:mb-12 md:mb-16">
-            <div className="flex items-center justify-center gap-2 sm:gap-4 mb-4 sm:mb-6">
-              <div className="bg-white/20 backdrop-blur-sm rounded-full p-2 sm:p-3 md:p-4">
+            <div className="flex items-center justify-center gap-2 sm:gap-3 mb-4 sm:mb-6">
+              <div className="bg-white/20 backdrop-blur-sm rounded-full p-2 sm:p-3">
                 <Icon
                   icon="mdi:airplane"
-                  className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 text-white"
+                  className="w-6 h-6 sm:w-7 sm:h-7 text-white"
                 />
               </div>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white">
                 Destinations Populaires
               </h2>
             </div>
-            <p className="mx-auto max-w-2xl sm:max-w-3xl text-sm sm:text-base md:text-lg lg:text-xl opacity-90 leading-relaxed px-4">
+            <p className="mx-auto max-w-2xl sm:max-w-3xl text-sm sm:text-base md:text-lg opacity-90 leading-relaxed px-4">
               Découvrez nos trajets les plus populaires vers les villes
               principales. Des transferts confortables et sécurisés pour tous
               vos déplacements.
@@ -424,23 +418,35 @@ export default function VillesDispo() {
                   breakpoints={{
                     0: {
                       slidesPerView: 1,
-                      spaceBetween: 12,
+                      spaceBetween: 16,
+                    },
+                    480: {
+                      slidesPerView: 1,
+                      spaceBetween: 20,
                     },
                     640: {
                       slidesPerView: 2,
-                      spaceBetween: 16,
+                      spaceBetween: 24,
                     },
                     768: {
-                      slidesPerView: 3,
-                      spaceBetween: 20,
+                      slidesPerView: 2,
+                      spaceBetween: 28,
                     },
                     1024: {
                       slidesPerView: 3,
-                      spaceBetween: 24,
+                      spaceBetween: 32,
+                    },
+                    1280: {
+                      slidesPerView: 3,
+                      spaceBetween: 36,
                     },
                     1440: {
-                      slidesPerView: 3,
-                      spaceBetween: 28,
+                      slidesPerView: 4,
+                      spaceBetween: 40,
+                    },
+                    1600: {
+                      slidesPerView: 4,
+                      spaceBetween: 44,
                     },
                   }}
                   className="villes-swiper"

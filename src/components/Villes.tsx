@@ -80,6 +80,7 @@ export default function Villes() {
   const [error, setError] = useState<string | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [windowWidth, setWindowWidth] = useState(0);
 
   // Fonction pour rediriger vers la page de recherche avec les paramètres du trajet
   const handleReserver = (trajet: TrajetInterVille) => {
@@ -100,6 +101,25 @@ export default function Villes() {
     // Ajouter la catégorie de véhicule par défaut (berline)
     searchParams.append("vehicleCategory", "sedan");
 
+    // Ajouter le paramètre pays depuis localStorage
+    const selectedCountry = localStorage.getItem("selectedCountry");
+    if (selectedCountry && selectedCountry !== "denied") {
+      try {
+        if (selectedCountry.startsWith("{")) {
+          const countryData = JSON.parse(selectedCountry);
+          if (countryData.name) {
+            searchParams.append("pays", countryData.name);
+            console.log(
+              "🌍 Pays ajouté aux paramètres de redirection:",
+              countryData.name
+            );
+          }
+        }
+      } catch (error) {
+        console.error("Erreur lors du parsing du pays:", error);
+      }
+    }
+
     // Rediriger vers la page de recherche avec les paramètres
     router.push(`/transfert-aeroport?${searchParams.toString()}`);
   };
@@ -110,8 +130,39 @@ export default function Villes() {
       try {
         setIsLoading(true);
         setError(null);
+
+        // Récupérer le pays depuis localStorage
+        const selectedCountry = localStorage.getItem("selectedCountry");
+        let paysParam = "";
+
+        if (selectedCountry && selectedCountry !== "denied") {
+          try {
+            // Vérifier si c'est du JSON valide
+            if (selectedCountry.startsWith("{")) {
+              const countryData = JSON.parse(selectedCountry);
+              if (countryData.name) {
+                paysParam = `&pays=${encodeURIComponent(countryData.name)}`;
+                console.log(
+                  "🌍 Pays récupéré du localStorage pour Villes:",
+                  countryData.name
+                );
+              }
+            }
+          } catch (error) {
+            console.error("Erreur lors du parsing du pays:", error);
+          }
+        }
+
+        // Utiliser le pays par défaut si aucun pays n'est sélectionné
+        if (!paysParam) {
+          paysParam = "&pays=Sénégal";
+          console.log(
+            "🔄 Aucun pays sélectionné, utilisation du défaut: Sénégal"
+          );
+        }
+
         const response = await axios.get<TrajetsApiResponse>(
-          "https://api.mysubito.net/v1/trajet-inter-ville?page=1&pageSize=10"
+          `https://api.mysubito.net/v1/trajet-inter-ville?page=1&pageSize=10${paysParam}`
         );
 
         if (response.data.status === 200) {
@@ -121,6 +172,9 @@ export default function Villes() {
           );
           setTrajets(trajetsActifs);
           setCurrentIndex(0);
+          console.log(
+            `✅ ${trajetsActifs.length} trajets chargés pour le pays`
+          );
         } else {
           setError("Erreur lors du chargement des trajets");
         }
@@ -133,6 +187,139 @@ export default function Villes() {
     };
 
     fetchTrajets();
+  }, []);
+
+  // Recharger les trajets quand le pays change dans localStorage
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === "selectedCountry") {
+        console.log(
+          "🌍 Pays changé dans localStorage, rechargement des trajets..."
+        );
+        // Recharger les trajets avec le nouveau pays
+        const fetchTrajets = async () => {
+          try {
+            setIsLoading(true);
+            setError(null);
+
+            const selectedCountry = localStorage.getItem("selectedCountry");
+            let paysParam = "";
+
+            if (selectedCountry && selectedCountry !== "denied") {
+              try {
+                if (selectedCountry.startsWith("{")) {
+                  const countryData = JSON.parse(selectedCountry);
+                  if (countryData.name) {
+                    paysParam = `&pays=${encodeURIComponent(countryData.name)}`;
+                  }
+                }
+              } catch (error) {
+                console.error("Erreur lors du parsing du pays:", error);
+              }
+            }
+
+            if (!paysParam) {
+              paysParam = "&pays=Sénégal";
+            }
+
+            const response = await axios.get<TrajetsApiResponse>(
+              `https://api.mysubito.net/v1/trajet-inter-ville?page=1&pageSize=10${paysParam}`
+            );
+
+            if (response.data.status === 200) {
+              const trajetsActifs = response.data.data.list.filter(
+                (trajet) => trajet.statut === "ACTIVE"
+              );
+              setTrajets(trajetsActifs);
+              setCurrentIndex(0);
+            }
+          } catch (err) {
+            console.error("Erreur lors du rechargement des trajets:", err);
+            setError("Impossible de recharger les trajets");
+          } finally {
+            setIsLoading(false);
+          }
+        };
+
+        fetchTrajets();
+      }
+    };
+
+    const handleCountryChange = () => {
+      console.log(
+        "🌍 Événement countryChanged détecté, rechargement des trajets..."
+      );
+      // Même logique que handleStorageChange
+      const fetchTrajets = async () => {
+        try {
+          setIsLoading(true);
+          setError(null);
+
+          const selectedCountry = localStorage.getItem("selectedCountry");
+          let paysParam = "";
+
+          if (selectedCountry && selectedCountry !== "denied") {
+            try {
+              if (selectedCountry.startsWith("{")) {
+                const countryData = JSON.parse(selectedCountry);
+                if (countryData.name) {
+                  paysParam = `&pays=${encodeURIComponent(countryData.name)}`;
+                }
+              }
+            } catch (error) {
+              console.error("Erreur lors du parsing du pays:", error);
+            }
+          }
+
+          if (!paysParam) {
+            paysParam = "&pays=Sénégal";
+          }
+
+          const response = await axios.get<TrajetsApiResponse>(
+            `https://api.mysubito.net/v1/trajet-inter-ville?page=1&pageSize=10${paysParam}`
+          );
+
+          if (response.data.status === 200) {
+            const trajetsActifs = response.data.data.list.filter(
+              (trajet) => trajet.statut === "ACTIVE"
+            );
+            setTrajets(trajetsActifs);
+            setCurrentIndex(0);
+          }
+        } catch (err) {
+          console.error("Erreur lors du rechargement des trajets:", err);
+          setError("Impossible de recharger les trajets");
+        } finally {
+          setIsLoading(false);
+        }
+      };
+
+      fetchTrajets();
+    };
+
+    // Écouter les changements de localStorage
+    window.addEventListener("storage", handleStorageChange);
+
+    // Écouter l'événement personnalisé countryChanged
+    window.addEventListener("countryChanged", handleCountryChange);
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("countryChanged", handleCountryChange);
+    };
+  }, []);
+
+  // Gérer le redimensionnement de la fenêtre
+  useEffect(() => {
+    const handleResize = () => {
+      setWindowWidth(window.innerWidth);
+    };
+
+    // Initialiser la largeur
+    setWindowWidth(window.innerWidth);
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   // Auto-play functionality
@@ -177,7 +364,18 @@ export default function Villes() {
   };
 
   const getSlideStyle = (position: number) => {
-    const baseTransform = position * 350; // Réduit de 400 à 350 pour un espacement modéré
+    // Responsive spacing based on screen size
+    const isMobile = windowWidth < 640;
+    const isTablet = windowWidth >= 640 && windowWidth < 1024;
+
+    let baseTransform;
+    if (isMobile) {
+      baseTransform = position * 240; // Medium spacing for mobile
+    } else if (isTablet) {
+      baseTransform = position * 300; // Larger spacing for tablet
+    } else {
+      baseTransform = position * 320; // Full spacing for desktop
+    }
 
     if (position === 0) {
       // Slide central
@@ -190,7 +388,7 @@ export default function Villes() {
     } else if (Math.abs(position) === 1) {
       // Slides adjacents
       return {
-        transform: `translateX(${baseTransform}px) scale(0.95)`, // Légèrement plus petit
+        transform: `translateX(${baseTransform}px) scale(0.95)`,
         zIndex: 2,
         filter: "blur(0px)",
         opacity: 0.95,
@@ -198,7 +396,7 @@ export default function Villes() {
     } else {
       // Slides éloignés (plus petits et flous)
       return {
-        transform: `translateX(${baseTransform}px) scale(0.75)`, // Plus petit
+        transform: `translateX(${baseTransform}px) scale(0.75)`,
         zIndex: 1,
         filter: "blur(2px)",
         opacity: 0.6,
@@ -232,7 +430,7 @@ export default function Villes() {
 
       {/* Carrousel avec effet de profondeur */}
       <div
-        className="relative h-64 sm:h-80 md:h-96 overflow-hidden px-4 sm:px-6"
+        className="relative h-64 sm:h-80 md:h-96 lg:h-[28rem] xl:h-[32rem] overflow-hidden px-2 sm:px-4 md:px-6"
         onMouseEnter={() => setIsAutoPlaying(false)}
         onMouseLeave={() => setIsAutoPlaying(true)}
       >
@@ -261,10 +459,10 @@ export default function Villes() {
         {/* Navigation buttons */}
         <button
           onClick={prevSlide}
-          className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 bg-white/90 hover:bg-white rounded-full shadow-lg flex items-center justify-center transition-all duration-300 hover:scale-110"
+          className="absolute left-1 sm:left-2 md:left-4 top-1/2 -translate-y-1/2 z-10 w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 bg-white/90 hover:bg-white rounded-full shadow-lg flex items-center justify-center transition-all duration-300 hover:scale-110"
         >
           <svg
-            className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-gray-700"
+            className="w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5 lg:w-6 lg:h-6 text-gray-700"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -280,10 +478,10 @@ export default function Villes() {
 
         <button
           onClick={nextSlide}
-          className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 bg-white/90 hover:bg-white rounded-full shadow-lg flex items-center justify-center transition-all duration-300 hover:scale-110"
+          className="absolute right-1 sm:right-2 md:right-4 top-1/2 -translate-y-1/2 z-10 w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 lg:w-12 lg:h-12 bg-white/90 hover:bg-white rounded-full shadow-lg flex items-center justify-center transition-all duration-300 hover:scale-110"
         >
           <svg
-            className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-gray-700"
+            className="w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5 lg:w-6 lg:h-6 text-gray-700"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -298,17 +496,17 @@ export default function Villes() {
         </button>
 
         {/* Container des slides */}
-        <div className="absolute inset-0 flex items-center  gap-3 sm:gap-4 md:gap-6 justify-center">
+        <div className="absolute inset-0 flex items-center gap-2 sm:gap-3 md:gap-4 lg:gap-6 justify-center">
           {getVisibleSlides().map(({ trajet, position, index, uniqueKey }) => (
             <div
               key={uniqueKey}
-              className="absolute w-64 sm:w-72 md:w-80   ease-in-out  py-3 transition-all duration-700 cursor-pointer"
+              className="absolute w-48 sm:w-56 md:w-64 lg:w-72 xl:w-76 ease-in-out py-2 sm:py-3 transition-all duration-700 cursor-pointer"
               style={getSlideStyle(position)}
               onClick={() => goToSlide(index)}
             >
-              <div className="w-full h-full rounded-3xl  -2xl  overflow-hidden bg-gradient-to-br from-white to-gray-50 border border-gray-200">
+              <div className="w-full h-full rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-br from-white to-gray-50 border border-gray-200 shadow-lg hover:shadow-xl transition-shadow duration-300">
                 {/* Header avec image et infos principales */}
-                <div className="relative h-32 sm:h-36">
+                <div className="relative h-28 sm:h-32 md:h-36 lg:h-40">
                   <div
                     className="absolute inset-0"
                     style={{
@@ -320,18 +518,18 @@ export default function Villes() {
                   <div className="absolute inset-0 bg-gradient-to-br from-[#F24B74]/30 to-[#F67773]/30"></div>
 
                   {/* Titre principal */}
-                  <div className="absolute bg-white/90 py-3 bottom-4 rounded-r-3xl px-5">
-                    <h3 className="text-gray-800 font-extrabold text-lg sm:text-xl font- drop--lg">
+                  <div className="absolute bg-white/90 py-1.5 sm:py-2 md:py-3 bottom-2 sm:bottom-4 rounded-r-xl sm:rounded-r-2xl md:rounded-r-3xl px-2 sm:px-3 md:px-5">
+                    <h3 className="text-gray-800 font-extrabold text-xs sm:text-sm md:text-lg lg:text-xl truncate">
                       {trajet.villeDepart.name} → {trajet.villeArrivee.name}
                     </h3>
-                    <p className="text-[#F24B74] text-sm mt-1">
+                    <p className="text-[#F24B74] text-xs mt-0.5 sm:mt-1">
                       Trajet confortable et sécurisé
                     </p>
                   </div>
                 </div>
 
                 {/* Section des prix avec design moderne */}
-                <div className="p-3 sm:p-4">
+                <div className="p-1.5 sm:p-2 md:p-3 lg:p-4">
                   {/* Prix principal en vedette */}
                   {/* <div className="text-center mb-3">
                     <div className="inline-flex items-center gap-2 bg-gradient-to-r from-[#F24B74] to-[#F67773] text-white px-3 py-1.5 rounded-full">
@@ -344,60 +542,75 @@ export default function Villes() {
                   </div> */}
 
                   {/* Grille des prix */}
-                  <div className="grid grid-cols-2 gap-2 mb-3">
+                  <div className="grid grid-cols-2 gap-1 sm:gap-2 mb-1.5 sm:mb-2 md:mb-3">
                     {/* Aller simple */}
-                    <div className="bg-white rounded-xl p-3  border border-gray-100 text-center hover:shadow-md transition-all duration-300">
-                      <div className="flex items-center justify-center gap-2 mb-1">
+                    <div className="bg-white rounded-lg sm:rounded-xl p-1.5 sm:p-2 md:p-3 border border-gray-100 text-center hover:shadow-md transition-all duration-300">
+                      <div className="flex items-center justify-center gap-1 sm:gap-2 mb-0.5 sm:mb-1">
                         <Icon
                           icon="mdi:arrow-right"
-                          className="w-4 h-4 text-[#F24B74]"
+                          className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4 text-[#F24B74]"
                         />
-                        <span className="text-sm font-medium text-gray-600">
+                        <span className="text-xs font-medium text-gray-600">
                           Aller simple
                         </span>
                       </div>
-                      <div className="text-lg font-bold text-[#F24B74]">
+                      <div className="text-xs sm:text-sm md:text-lg font-bold text-[#F24B74]">
                         {trajet.prixAllerSimple.toLocaleString()}
                       </div>
-                      <div className="text-sm text-gray-500">CFA</div>
+                      <div className="text-xs text-gray-500">CFA</div>
                     </div>
 
                     {/* Aller-retour */}
-                    <div className="bg-gradient-to-br  rounded-xl p-3  border border-gray-100 text-center hover:shadow-md transition-all duration-300">
-                      <div className="flex items-center justify-center gap-2 mb-1">
+                    <div className="bg-gradient-to-br rounded-lg sm:rounded-xl p-1.5 sm:p-2 md:p-3 border border-gray-100 text-center hover:shadow-md transition-all duration-300">
+                      <div className="flex items-center justify-center gap-1 sm:gap-2 mb-0.5 sm:mb-1">
                         <Icon
                           icon="mdi:swap-horizontal"
-                          className="w-4 h-4 text-[#F24B74]"
+                          className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4 text-[#F24B74]"
                         />
-                        <span className="text-sm font-medium text-gray-600">
+                        <span className="text-xs font-medium text-gray-600">
                           Aller-retour
                         </span>
                       </div>
-                      <div className="text-lg font-bold text-[#F24B74]">
+                      <div className="text-xs sm:text-sm md:text-lg font-bold text-[#F24B74]">
                         {trajet.prixAllerRetour.toLocaleString()}
                       </div>
-                      <div className="text-sm text-gray-500">CFA</div>
+                      <div className="text-xs text-gray-500">CFA</div>
                     </div>
                   </div>
 
                   {/* Footer avec infos et action */}
-                  <div className="flex items-center justify-between pt-3 border-t border-gray-100">
-                    <div className="flex items-center gap-3">
-                      <div className="flex items-center gap-2 text-sm text-gray-500">
-                        <Icon icon="mdi:car" className="w-4 h-4" />
-                        <span>{trajet.vehicule.categorie}</span>
+                  <div className="flex items-center justify-between pt-1.5 sm:pt-2 md:pt-3 border-t border-gray-100">
+                    <div className="flex items-center gap-1 sm:gap-2 md:gap-3">
+                      <div className="flex items-center gap-1 sm:gap-2 text-xs text-gray-500">
+                        <Icon
+                          icon="mdi:car"
+                          className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4"
+                        />
+                        <span className="hidden sm:inline">
+                          {trajet.vehicule.categorie}
+                        </span>
+                        <span className="sm:hidden">
+                          {trajet.vehicule.categorie.slice(0, 3)}
+                        </span>
                       </div>
-                      <div className="flex items-center gap-2 text-sm text-gray-500">
-                        <Icon icon="mdi:account-group" className="w-4 h-4" />
-                        <span>{trajet.vehicule.nombrePlace} places</span>
+                      <div className="flex items-center gap-1 sm:gap-2 text-xs text-gray-500">
+                        <Icon
+                          icon="mdi:account-group"
+                          className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4"
+                        />
+                        <span>{trajet.vehicule.nombrePlace}p</span>
                       </div>
                     </div>
                     <button
                       onClick={() => handleReserver(trajet)}
-                      className="bg-gradient-to-r from-[#F24B74] to-[#F67773] hover:from-[#d13d63] hover:to-[#e55a59] text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg transition-all duration-300 hover:scale-105 flex items-center gap-2"
+                      className="bg-gradient-to-r from-[#F24B74] to-[#F67773] hover:from-[#d13d63] hover:to-[#e55a59] text-white px-1.5 sm:px-2 md:px-4 py-1 sm:py-1.5 md:py-2 rounded-full text-xs font-medium shadow-lg transition-all duration-300 hover:scale-105 flex items-center gap-1 sm:gap-2"
                     >
-                      <Icon icon="mdi:calendar-check" className="w-4 h-4" />
-                      Réserver
+                      <Icon
+                        icon="mdi:calendar-check"
+                        className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-4 md:h-4"
+                      />
+                      <span className="hidden sm:inline">Réserver</span>
+                      <span className="sm:hidden">Réser</span>
                     </button>
                   </div>
                 </div>
