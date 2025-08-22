@@ -10,7 +10,6 @@ import {
   Star,
   LogOut,
   User,
-  Settings,
   Car,
   CreditCard,
   MessageSquare,
@@ -198,7 +197,9 @@ function DashboardContent() {
               </div>
               <div>
                 <h3 className="font-semibold text-gray-800">Support</h3>
-                <p className="text-sm text-gray-600">Contacter l'assistance</p>
+                <p className="text-sm text-gray-600">
+                  Contacter l&apos;assistance
+                </p>
               </div>
             </div>
           </Link>

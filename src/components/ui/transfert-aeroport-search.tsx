@@ -769,7 +769,7 @@ function DateTimePicker({
                   {availableHours.length === 0 ? (
                     <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm text-yellow-800">
                       <AlertCircle className="inline-block w-4 h-4 mr-2" />
-                      Aucune heure disponible pour aujourd'hui. Veuillez
+                      Aucune heure disponible pour aujourd&apos;hui. Veuillez
                       sélectionner une date ultérieure.
                     </div>
                   ) : (
@@ -1077,6 +1077,9 @@ export default function TransferSearchComponent({
   const [vehiculeliste, setVehiculeliste] = useState<TrajetAeroport[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
+  const [validationErrors, setValidationErrors] = useState<{
+    [key: string]: boolean;
+  }>({});
 
   // États pour les champs
   const [departureAller, setDepartureAller] = useState("");

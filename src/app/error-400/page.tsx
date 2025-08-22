@@ -21,7 +21,11 @@ export default function Error400() {
         {/* En-tête avec logo */}
         <div className="text-center mb-8">
           <div className="mb-4 flex flex-row items-center justify-center gap-4">
-            <img src="/assets/logo/logo_subito.png" alt="My Subito Logo" className="w-20 h-16 object-contain" />
+            <img
+              src="/assets/logo/logo_subito.png"
+              alt="My Subito Logo"
+              className="w-20 h-16 object-contain"
+            />
             <h1 className="mb-2 text-2xl">My Subito</h1>
           </div>
           <p className="text-muted-foreground max-w-2xl mx-auto">
@@ -40,20 +44,25 @@ export default function Error400() {
                 {/* <Badge variant="destructive" className="mb-4">
                   Erreur 400 - Demande incorrecte
                 </Badge> */}
-                <h2 className="mb-4 text-pink-700">Oups ! Quelque chose ne va pas</h2>
+                <h2 className="mb-4 text-pink-700">
+                  Oups ! Quelque chose ne va pas
+                </h2>
               </div>
 
-              <div className="space-y-4 text-muted-foreground mb-8">
-                <p>
-                  Il semble qu'il y ait un problème avec votre demande de réservation. Cela peut arriver pour plusieurs raisons :
-                </p>
-                <ul className="text-left space-y-2 max-w-md mx-auto">
-                  <li>• Informations de réservation incomplètes ou incorrectes</li>
-                  <li>• Dates ou heures non valides</li>
-                  <li>• Destination non desservie par nos services</li>
-                  <li>• Problème avec les données du formulaire</li>
-                </ul>
-              </div>
+              <p className="text-lg text-gray-600 mb-8">
+                Il semble que vous ayez essayé d&apos;accéder à une page qui
+                n&apos;existe pas ou qui a été déplacée.
+              </p>
+
+              <p className="text-lg text-gray-600 mb-8">
+                Nous nous excusons pour ce désagrément. Notre équipe a été
+                notifiée et travaille à résoudre le problème.
+              </p>
+
+              <p className="text-lg text-gray-600 mb-8">
+                En attendant, vous pouvez essayer de rafraîchir la page ou
+                revenir à l&apos;accueil.
+              </p>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* Bouton Réessayer */}
@@ -85,8 +94,7 @@ export default function Error400() {
                   <Phone className="w-4 h-4" />
                   Contact
                 </button>
-            </div>
-
+              </div>
             </CardContent>
           </Card>
 
@@ -99,7 +107,7 @@ export default function Error400() {
                   <div className="text-2xl mb-2">🚐</div>
                   <h4 className="mb-1">Navette Aéroport</h4>
                   <p className="text-sm text-muted-foreground">
-                    Transport vers/depuis l'aéroport
+                    Transport vers/depuis l&apos;aéroport
                   </p>
                 </div>
                 <div className="text-center p-4 bg-muted/30 rounded-lg">
@@ -123,11 +131,13 @@ export default function Error400() {
           {/* Informations de contact */}
           <Card>
             <CardContent className="p-6">
-              <h3 className="mb-4 text-center">Besoin d'aide ?</h3>
+              <h3 className="mb-4 text-center">Besoin d&apos;aide ?</h3>
               <div className="bg-gradient-to-r from-[rgba(243,192,204,0.5)] to-[rgba(246,119,115,0.5)] p-4 rounded-lg">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                   <div>
-                    <p><strong>My Subito</strong></p>
+                    <p>
+                      <strong>My Subito</strong>
+                    </p>
                     <p>Service Client</p>
                     <p>Email : contact@mysubito.sn</p>
                     <p>Téléphone : +221 XX XX XX XX</p>

@@ -32,14 +32,14 @@ export default function App() {
         {/* En-tête */}
         <div className="text-center mb-8">
           <div className="mb-4">
-            <h1 className="mb-2">Conditions Générales d'Utilisation</h1>
+            <h1 className="mb-2">Conditions Générales d&apos;Utilisation</h1>
             <div className="text-primary/80">My Subito</div>
           </div>
           <Badge fontVariant="secondary" className="mb-2">
             Version 1.0 - Mise à jour : 19 août 2025
           </Badge>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Les présentes Conditions Générales d'Utilisation régissent l'utilisation de la plateforme de réservation My Subito pour les services de transport.
+            Les présentes Conditions Générales d&apos;Utilisation régissent l&apos;utilisation de la plateforme de réservation My Subito pour les services de transport.
           </p>
         </div>
 
@@ -70,13 +70,13 @@ export default function App() {
                 <h2 className="mb-4">1. Introduction</h2>
                 <div className="space-y-4 text-muted-foreground">
                   <p>
-                    Bienvenue sur la plateforme de réservation My Subito. Les présentes Conditions Générales d'Utilisation (ci-après "CGU") régissent votre accès et votre utilisation de nos services de transport et de réservation.
+                    Bienvenue sur la plateforme de réservation My Subito. Les présentes Conditions Générales d&apos;Utilisation (ci-après &quot;CGU&quot;) régissent votre accès et votre utilisation de nos services de transport et de réservation.
                   </p>
                   <p>
                     My Subito est une société française spécialisée dans les services de transport de personnes, proposant une plateforme permettant aux utilisateurs de réserver facilement nos services de navette aéroport, transferts inter-villes et location de véhicules avec chauffeur.
                   </p>
                   <p>
-                    En accédant à notre site web et en utilisant nos services, vous acceptez d'être lié par ces conditions. Si vous n'acceptez pas ces conditions, veuillez ne pas utiliser notre plateforme.
+                    En accédant à notre site web et en utilisant nos services, vous acceptez d&apos;être lié par ces conditions. Si vous n&apos;acceptez pas ces conditions, veuillez ne pas utiliser notre plateforme.
                   </p>
                 </div>
               </CardContent>
@@ -88,22 +88,22 @@ export default function App() {
                 <h2 className="mb-4">2. Définitions</h2>
                 <div className="space-y-4 text-muted-foreground">
                   <div>
-                    <p><strong>"Plateforme"</strong> : désigne le site web et l'application mobile My Subito.</p>
+                    <p><strong>&quot;Plateforme&quot;</strong> : désigne le site web et l&apos;application mobile My Subito.</p>
                   </div>
                   <div>
-                    <p><strong>"Utilisateur" ou "Client"</strong> : toute personne physique ou morale utilisant la Plateforme pour réserver nos services.</p>
+                    <p><strong>&quot;Utilisateur&quot; ou &quot;Client&quot;</strong> : toute personne physique ou morale utilisant la Plateforme pour réserver nos services.</p>
                   </div>
                   <div>
-                    <p><strong>"My Subito"</strong> : la société prestataire de services de transport.</p>
+                    <p><strong>&quot;My Subito&quot;</strong> : la société prestataire de services de transport.</p>
                   </div>
                   <div>
-                    <p><strong>"Réservation"</strong> : commande confirmée d'un service de transport via la Plateforme.</p>
+                    <p><strong>&quot;Réservation&quot;</strong> : commande confirmée d&apos;un service de transport via la Plateforme.</p>
                   </div>
                   <div>
-                    <p><strong>"Services"</strong> : les prestations de transport proposées par My Subito (navette aéroport, transferts inter-villes, réservation de véhicules).</p>
+                    <p><strong>&quot;Services&quot;</strong> : les prestations de transport proposées par My Subito (navette aéroport, transferts inter-villes, réservation de véhicules).</p>
                   </div>
                   <div>
-                    <p><strong>"Chauffeur"</strong> : conducteur professionnel employé ou mandaté par My Subito.</p>
+                    <p><strong>&quot;Chauffeur&quot;</strong> : conducteur professionnel employé ou mandaté par My Subito.</p>
                   </div>
                 </div>
               </CardContent>
@@ -115,7 +115,7 @@ export default function App() {
                 <h2 className="mb-4">3. Acceptation des Conditions</h2>
                 <div className="space-y-4 text-muted-foreground">
                   <p>
-                    L'utilisation de notre Plateforme implique l'acceptation pleine et entière des présentes CGU. Ces conditions s'appliquent à tous les visiteurs, utilisateurs et autres personnes qui accèdent ou utilisent nos services.
+                    L&apos;utilisation de notre Plateforme implique l&apos;acceptation pleine et entière des présentes CGU. Ces conditions s&apos;appliquent à tous les visiteurs, utilisateurs et autres personnes qui accèdent ou utilisent nos services.
                   </p>
                   <p>
                     Vous devez avoir au moins 18 ans pour utiliser nos services. En utilisant la Plateforme, vous déclarez et garantissez que vous avez au moins 18 ans et que vous avez la capacité juridique de contracter.
@@ -159,16 +159,16 @@ export default function App() {
                 <h2 className="mb-4">5. Réservations</h2>
                 <div className="space-y-4 text-muted-foreground">
                   <p>
-                    <strong>5.1 Processus de réservation :</strong> Les réservations s'effectuent en ligne via notre Plateforme. L'Utilisateur sélectionne le service souhaité, indique les lieux de prise en charge et de destination, choisit la date et l'heure, puis procède au paiement.
+                    <strong>5.1 Processus de réservation :</strong> Les réservations s&apos;effectuent en ligne via notre Plateforme. L&apos;Utilisateur sélectionne le service souhaité, indique les lieux de prise en charge et de destination, choisit la date et l&apos;heure, puis procède au paiement.
                   </p>
                   <p>
-                    <strong>5.2 Confirmation :</strong> Une confirmation de réservation sera envoyée par SMS et email à l'Utilisateur dans les plus brefs délais. Cette confirmation contient tous les détails du trajet et les coordonnées du chauffeur.
+                    <strong>5.2 Confirmation :</strong> Une confirmation de réservation sera envoyée par SMS et email à l&apos;Utilisateur dans les plus brefs délais. Cette confirmation contient tous les détails du trajet et les coordonnées du chauffeur.
                   </p>
                   <p>
-                    <strong>5.3 Délais de réservation :</strong> Les réservations doivent être effectuées au minimum 2 heures avant l'heure de prise en charge souhaitée pour les services standard, et 24 heures pour les trajets longue distance.
+                    <strong>5.3 Délais de réservation :</strong> Les réservations doivent être effectuées au minimum 2 heures avant l&apos;heure de prise en charge souhaitée pour les services standard, et 24 heures pour les trajets longue distance.
                   </p>
                   <p>
-                    <strong>5.4 Informations requises :</strong> L'Utilisateur doit fournir des informations exactes concernant les lieux de prise en charge et de destination, ses coordonnées, et le nombre de passagers.
+                    <strong>5.4 Informations requises :</strong> L&apos;Utilisateur doit fournir des informations exactes concernant les lieux de prise en charge et de destination, ses coordonnées, et le nombre de passagers.
                   </p>
                 </div>
               </CardContent>
@@ -180,7 +180,7 @@ export default function App() {
                 <h2 className="mb-4">6. Paiements</h2>
                 <div className="space-y-4 text-muted-foreground">
                   <p>
-                    <strong>6.1 Prix :</strong> Les prix affichés incluent la TVA au taux en vigueur. Les tarifs peuvent varier selon la distance, l'heure de la journée, et la demande.
+                    <strong>6.1 Prix :</strong> Les prix affichés incluent la TVA au taux en vigueur. Les tarifs peuvent varier selon la distance, l&apos;heure de la journée, et la demande.
                   </p>
                   <p>
                     <strong>6.2 Modes de paiement :</strong> Nous acceptons les paiements par carte bancaire (Visa, Mastercard), PayPal, et virement bancaire pour les comptes professionnels.
@@ -201,7 +201,7 @@ export default function App() {
                 <h2 className="mb-4">7. Annulations et Remboursements</h2>
                 <div className="space-y-4 text-muted-foreground">
                   <p>
-                    <strong>7.1 Annulation gratuite :</strong> L'Utilisateur peut annuler sa réservation gratuitement jusqu'à 24 heures avant l'heure de prise en charge prévue.
+                    <strong>7.1 Annulation gratuite :</strong> L&apos;Utilisateur peut annuler sa réservation gratuitement jusqu&apos;à 24 heures avant l&apos;heure de prise en charge prévue.
                   </p>
                   <p>
                     <strong>7.2 Annulation tardive :</strong> Les annulations effectuées moins de 24 heures avant le départ entraînent une retenue de 50% du montant total. Les annulations moins de 2 heures avant ne donnent droit à aucun remboursement.
@@ -210,7 +210,7 @@ export default function App() {
                     <strong>7.3 Remboursements :</strong> Les remboursements sont effectués sur le même moyen de paiement utilisé lors de la réservation sous 5 à 10 jours ouvrables.
                   </p>
                   <p>
-                    <strong>7.4 Annulation par My Subito :</strong> En cas d'annulation de notre fait (conditions météorologiques, panne véhicule), un remboursement intégral ou un report gratuit vous sera proposé.
+                    <strong>7.4 Annulation par My Subito :</strong> En cas d&apos;annulation de notre fait (conditions météorologiques, panne véhicule), un remboursement intégral ou un report gratuit vous sera proposé.
                   </p>
                 </div>
               </CardContent>
@@ -219,11 +219,11 @@ export default function App() {
             {/* Obligations de l'utilisateur */}
             <Card>
               <CardContent className="p-8" id="utilisateur">
-                <h2 className="mb-4">8. Obligations de l'Utilisateur</h2>
+                <h2 className="mb-4">8. Obligations de l&apos;Utilisateur</h2>
                 <div className="space-y-4 text-muted-foreground">
-                  <p>L'Utilisateur s'engage à :</p>
+                  <p>L&apos;Utilisateur s&apos;engage à :</p>
                   <ul className="list-disc ml-6 space-y-2">
-                    <li>Se présenter à l'heure et au lieu de rendez-vous convenu</li>
+                                          <li>Se présenter à l&apos;heure et au lieu de rendez-vous convenu</li>
                     <li>Respecter les véhicules et avoir un comportement courtois envers les chauffeurs</li>
                     <li>Informer de tout bagage volumineux ou demande spéciale lors de la réservation</li>
                     <li>Respecter la capacité maximale du véhicule réservé</li>
@@ -244,10 +244,10 @@ export default function App() {
                     <strong>9.1 Assurance :</strong> Tous nos véhicules sont couverts par une assurance responsabilité civile professionnelle et nos chauffeurs possèdent les licences requises.
                   </p>
                   <p>
-                    <strong>9.2 Retards :</strong> My Subito s'efforce de respecter les horaires mais ne peut être tenu responsable des retards dus à la circulation, aux conditions météorologiques, ou à des circonstances exceptionnelles.
+                    <strong>9.2 Retards :</strong> My Subito s&apos;efforce de respecter les horaires mais ne peut être tenu responsable des retards dus à la circulation, aux conditions météorologiques, ou à des circonstances exceptionnelles.
                   </p>
                   <p>
-                    <strong>9.3 Objets perdus :</strong> My Subito n'est pas responsable des objets oubliés dans les véhicules. Nous nous efforçons de retrouver et restituer les objets mais sans garantie.
+                    <strong>9.3 Objets perdus :</strong> My Subito n&apos;est pas responsable des objets oubliés dans les véhicules. Nous nous efforçons de retrouver et restituer les objets mais sans garantie.
                   </p>
                   <p>
                     <strong>9.4 Limitation de responsabilité :</strong> Notre responsabilité est limitée au montant de la prestation facturée, sauf en cas de faute lourde ou intentionnelle de notre part.

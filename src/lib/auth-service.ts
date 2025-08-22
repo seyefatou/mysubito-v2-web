@@ -89,6 +89,42 @@ export interface ApiError {
   statusCode: number;
 }
 
+interface ApiResponse {
+  status: number;
+  message: string;
+  data?: {
+    token?: string;
+    user?: {
+      id: number;
+      email: string;
+      firstName: string;
+      lastName: string;
+      role: string;
+    };
+  };
+}
+
+interface ResetPasswordResponse {
+  status: number;
+  message: string;
+  data?: {
+    success: boolean;
+  };
+}
+
+interface ApiErrorResponse {
+  message: string;
+  error: string;
+  statusCode: number;
+}
+
+interface AxiosErrorResponse {
+  response?: {
+    data?: ApiErrorResponse;
+    status?: number;
+  };
+}
+
 // Service d'authentification
 export const authService = {
   // Connexion
@@ -110,9 +146,7 @@ export const authService = {
       console.error("Erreur API login:", error);
 
       if (error && typeof error === "object" && "response" in error) {
-        const axiosError = error as {
-          response?: { data?: any; status?: number };
-        };
+        const axiosError = error as AxiosErrorResponse;
         if (axiosError.response?.data) {
           throw axiosError.response.data;
         }
@@ -145,9 +179,7 @@ export const authService = {
       console.error("Erreur API register:", error);
 
       if (error && typeof error === "object" && "response" in error) {
-        const axiosError = error as {
-          response?: { data?: any; status?: number };
-        };
+        const axiosError = error as AxiosErrorResponse;
         if (axiosError.response?.data) {
           throw axiosError.response.data;
         }
@@ -191,6 +223,33 @@ export const authService = {
   // Obtenir le token d'accès
   getAccessToken(): string | null {
     return localStorage.getItem("access_token");
+  },
+
+  async resetPassword(
+    token: string,
+    newPassword: string
+  ): Promise<ResetPasswordResponse> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/reset-password`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          token,
+          newPassword,
+        }),
+      });
+
+      const data: ResetPasswordResponse = await response.json();
+      return data;
+    } catch (error) {
+      console.error(
+        "Erreur lors de la réinitialisation du mot de passe:",
+        error
+      );
+      throw error;
+    }
   },
 };
 

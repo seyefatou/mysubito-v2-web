@@ -2,26 +2,12 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import HeroSection from "@/components/HeroSection";
 import VillesDispo from "@/components/Villes-dispo";
 import VehicleList from "@/components/VehiclesList";
-import StatSection from "@/components/ui/stats";
 import Footer from "@/components/Footer";
 import HeroSectionTransfertAeroport from "@/components/HeroSection-transfert-aeroport";
 
 // Interface pour les locations
-interface Location {
-  id: number;
-  name: string;
-  description?: string;
-  image?: string[];
-  isAeroport: boolean;
-  statut: string;
-  pays?: string;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
 // Interface pour les trajets aéroport
 interface TrajetAeroport {
   id: number;
@@ -88,7 +74,7 @@ export default function TransfertAeroport() {
       | {
           departure: string;
           arrival: string;
-          departureDate: Date;
+          departureDate: Date | null;
           tripType: "one_way";
           tripDirection: "aeroport";
           fromAirport: boolean;
@@ -108,15 +94,32 @@ export default function TransfertAeroport() {
 
         // Vérifier que c'est bien pour un trajet aéroport
         if (params.tripType === "aeroport_shuttle") {
+          // Convertir l'ID de catégorie en nom
+          const vehicleCategories = [
+            { id: "sedan", name: "Berline" },
+            { id: "suv", name: "SUV" },
+            { id: "minivan", name: "Minivan" },
+            { id: "van", name: "Van" },
+          ];
+
+          const selectedCategory = vehicleCategories.find(
+            (cat) => cat.id === params.vehicleCategory
+          );
+          const categoryName = selectedCategory
+            ? selectedCategory.name
+            : "Berline";
+
           setSearchData({
             isValid: true,
             category: params.vehicleCategory || "",
-            categoryName: params.vehicleCategory || "",
+            categoryName: categoryName,
             vehiclesList: results,
             searchDetails: {
               departure: params.departureCity,
               arrival: params.arrivalCity,
-              departureDate: new Date(params.departureDate),
+              departureDate: params.departureDate
+                ? new Date(params.departureDate)
+                : null,
               tripType: "one_way" as const,
               tripDirection: "aeroport" as const,
               fromAirport: params.airportDirection === "from_airport",

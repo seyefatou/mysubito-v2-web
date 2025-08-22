@@ -2,17 +2,70 @@
 
 import React from "react";
 import Header from "./Header";
-import BookingForm from "./BookingForm";
-import TestimonialsAndDownload from "./TestimonialsAndDownload";
+
 import Image from "next/image";
 import TransferSearchComponent from "./ui/transfert-aeroport-search";
+
+// Interface pour les trajets aéroport
+interface TrajetAeroport {
+  id: number;
+  villeDepartId: number;
+  villeArriveeId: number;
+  vehiculeId: number;
+  prixAllerSimple: number;
+  prixAllerRetour: number;
+  statut: string;
+  prixAdresseSupplementaire: number;
+  prixSiegeBebe: number;
+  prixAnimalCompagnie: number;
+  createdAt: string;
+  updatedAt: string;
+  villeArrivee: {
+    id: number;
+    name: string;
+    description?: string;
+    image?: string[];
+    isAeroport: boolean;
+    statut: string;
+    pays?: string;
+    createdAt?: string;
+    updatedAt?: string;
+  };
+  villeDepart: {
+    id: number;
+    name: string;
+    description?: string;
+    image?: string[];
+    isAeroport: boolean;
+    statut: string;
+    pays?: string;
+    createdAt?: string;
+    updatedAt?: string;
+  };
+  vehicule: {
+    id: number;
+    marque: string;
+    model: string;
+    transmission: string;
+    nombrePlace: number;
+    petitBagage: number;
+    grandBagage: number;
+    statut: string;
+    ordre: number;
+    image: string[];
+    categorie: string;
+    climatisation: boolean;
+    createdAt: string;
+    updatedAt: string;
+  };
+}
 
 interface HeroSectionTransfertAeroportProps {
   onSearchSubmit?: (data: {
     isValid: boolean;
     category: string;
     categoryName: string;
-    vehiclesList?: any[];
+    vehiclesList?: TrajetAeroport[];
     searchDetails?: {
       departure: string;
       arrival: string;

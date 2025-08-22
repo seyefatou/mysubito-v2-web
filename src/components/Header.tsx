@@ -1,15 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import {
-  ChevronDown,
-  Globe,
-  ChevronRight,
-  Menu,
-  X,
-  User,
-  MapPin,
-} from "lucide-react";
+import { ChevronDown, Globe, X, User, MapPin } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
@@ -136,13 +128,13 @@ export default function Header() {
                 } else {
                   throw new Error("Erreur API géocodage");
                 }
-              } catch (geoError) {
+              } catch {
                 console.log("Erreur géocodage, utilisation de l'IP");
                 await detectByIP();
               }
               setIsLoadingLocation(false);
             },
-            async (error) => {
+            async () => {
               console.log("Géolocalisation refusée, utilisation de l'IP");
               await detectByIP();
             },
@@ -156,8 +148,8 @@ export default function Header() {
           console.log("Géolocalisation non supportée, utilisation de l'IP");
           await detectByIP();
         }
-      } catch (error) {
-        console.log("Erreur de détection de localisation:", error);
+      } catch {
+        console.log("Erreur de détection de localisation");
         setIsLoadingLocation(false);
       }
     };

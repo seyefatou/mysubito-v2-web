@@ -302,7 +302,7 @@ export default function BookingFinalization() {
                 </button>
               )}
               {escales.length >= 5 && (
-                <p className="text-sm text-gray-500">Nombre maximum d'escales atteint</p>
+                <p className="text-sm text-gray-500">Nombre maximum d&apos;escales atteint</p>
               )}
             </div>
           )}
@@ -613,7 +613,7 @@ export default function BookingFinalization() {
               onClick={() => router.push("/")}
               className="bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white px-6 py-3 rounded-full hover:opacity-90 transition-opacity"
             >
-              Retour à l'accueil
+              Retour à l&apos;accueil
             </button>
           </div>
         </div>

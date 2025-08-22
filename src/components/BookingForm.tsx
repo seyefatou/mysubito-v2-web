@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Icon } from "@iconify/react";
 import {
   X,
@@ -8,9 +8,7 @@ import {
   MapPin,
   ChevronDown,
   Search,
-  Plane,
   AlertCircle,
-  RotateCcw,
   Lock,
 } from "lucide-react";
 import axios from "axios";
@@ -27,60 +25,6 @@ interface City {
   createdAt: string;
   updatedAt: string;
 }
-
-interface Vehicle {
-  id: number;
-  marque: string;
-  model: string;
-  transmission: string;
-  nombrePlace: number;
-  petitBagage: number;
-  grandBagage: number;
-  statut: string;
-  ordre: number;
-  image: string[];
-  categorie: string;
-  climatisation: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface TrajetAeroport {
-  id: number;
-  villeDepartId: number;
-  villeArriveeId: number;
-  vehiculeId: number;
-  prixAllerSimple: number;
-  prixAllerRetour: number;
-  statut: string;
-  prixAdresseSupplementaire: number;
-  prixSiegeBebe: number;
-  prixAnimalCompagnie: number;
-  createdAt: string;
-  updatedAt: string;
-  villeArrivee: City;
-  villeDepart: City;
-  vehicule: Vehicle;
-}
-
-interface TrajetInterVille {
-  id: number;
-  villeDepartId: number;
-  villeArriveeId: number;
-  vehiculeId: number;
-  prix: number;
-  statut: string;
-  prixAdresseSupplementaire: number;
-  prixSiegeBebe: number;
-  prixAnimalCompagnie: number;
-  createdAt: string;
-  updatedAt: string;
-  villeArrivee: City;
-  villeDepart: City;
-  vehicule: Vehicle;
-}
-
-type Trajet = TrajetAeroport | TrajetInterVille;
 
 // Type pour identifier les dropdowns
 type DropdownType = string | null;
@@ -316,7 +260,7 @@ function DateTimePicker({
 }) {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedHour, setSelectedHour] = useState(() => {
-    if (value) {
+    if (value && value instanceof Date) {
       return value.getHours().toString().padStart(2, "0");
     }
     const now = new Date();
@@ -324,13 +268,13 @@ function DateTimePicker({
     return new Date(minTime).getHours().toString().padStart(2, "0");
   });
   const [selectedMinute, setSelectedMinute] = useState(() => {
-    if (value) {
+    if (value && value instanceof Date) {
       return value.getMinutes().toString().padStart(2, "0");
     }
     return "00";
   });
   const [tempSelectedDay, setTempSelectedDay] = useState<number | null>(() => {
-    if (value) {
+    if (value && value instanceof Date) {
       return value.getDate();
     }
     return null;
@@ -365,7 +309,7 @@ function DateTimePicker({
 
   // Synchroniser les heures/minutes quand la valeur change
   useEffect(() => {
-    if (value) {
+    if (value && value instanceof Date) {
       const hours = value.getHours();
       const minutes = value.getMinutes();
 
@@ -457,7 +401,8 @@ function DateTimePicker({
 
   // Obtenir les heures disponibles
   const getAvailableHours = (checkDate?: Date) => {
-    const dateToCheck = checkDate || value;
+    const dateToCheck =
+      checkDate || (value instanceof Date ? value : undefined);
     if (!dateToCheck) return Array.from({ length: 24 }, (_, i) => i);
 
     const today = new Date();
@@ -486,7 +431,7 @@ function DateTimePicker({
   // Obtenir les minutes disponibles
   const getAvailableMinutes = (hour: number) => {
     const today = new Date();
-    const selectedDate = new Date(value || today);
+    const selectedDate = new Date(value instanceof Date ? value : today);
     selectedDate.setHours(0, 0, 0, 0);
     today.setHours(0, 0, 0, 0);
 
@@ -599,7 +544,7 @@ function DateTimePicker({
   };
 
   const formatSelectedDateTime = () => {
-    if (!value) return "Choisir une date";
+    if (!value || !(value instanceof Date)) return "Choisir une date";
 
     const day = value.getDate();
     const month = monthNames[value.getMonth()];
@@ -622,19 +567,27 @@ function DateTimePicker({
   };
 
   const isSelected = (day: number) => {
-    if (!value && !tempSelectedDay) return false;
-    const dayToCheck = tempSelectedDay || (value ? value.getDate() : null);
+    if ((!value || !(value instanceof Date)) && !tempSelectedDay) return false;
+    const dayToCheck =
+      tempSelectedDay ||
+      (value && value instanceof Date ? value.getDate() : null);
     return (
       day === dayToCheck &&
       currentMonth.getMonth() ===
-        (value ? value.getMonth() : currentMonth.getMonth()) &&
+        (value && value instanceof Date
+          ? value.getMonth()
+          : currentMonth.getMonth()) &&
       currentMonth.getFullYear() ===
-        (value ? value.getFullYear() : currentMonth.getFullYear())
+        (value && value instanceof Date
+          ? value.getFullYear()
+          : currentMonth.getFullYear())
     );
   };
 
   const days = getDaysInMonth(currentMonth);
-  const availableHours = getAvailableHours(value || undefined);
+  const availableHours = getAvailableHours(
+    value instanceof Date ? value : undefined
+  );
 
   return (
     <div className="flex items-center flex-1">
@@ -762,7 +715,7 @@ function DateTimePicker({
                   {availableHours.length === 0 ? (
                     <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm text-yellow-800">
                       <AlertCircle className="inline-block w-4 h-4 mr-2" />
-                      Aucune heure disponible pour aujourd'hui. Veuillez
+                      Aucune heure disponible pour aujourd&apos;hui. Veuillez
                       sélectionner une date ultérieure.
                     </div>
                   ) : (
@@ -825,7 +778,9 @@ function DateTimePicker({
                     // Créer la date finale avec les heures et minutes sélectionnées
                     const dayToUse =
                       tempSelectedDay ||
-                      (value ? value.getDate() : new Date().getDate());
+                      (value instanceof Date
+                        ? value.getDate()
+                        : new Date().getDate());
                     const finalDate = new Date(
                       currentMonth.getFullYear(),
                       currentMonth.getMonth(),
@@ -1041,64 +996,6 @@ export default function BookingForm() {
     "to_airport" | "from_airport"
   >("to_airport");
 
-  // Fonction pour mettre à jour les valeurs selon la direction
-  const updateFormDataForDirection = (
-    direction: "to_airport" | "from_airport"
-  ) => {
-    if (
-      tripType === "aeroport_shuttle" &&
-      cities.length > 0 &&
-      airports.length > 0
-    ) {
-      const defaultCity = cities[0] || "Dakar";
-      const defaultAirport = airports[0] || "AIBD (Aéroport Blaise Diagne)";
-
-      if (direction === "to_airport") {
-        // Vers l'aéroport : Ville → Aéroport
-        setFormData((prev) => ({
-          ...prev,
-          departureCity: defaultCity,
-          arrivalCity: defaultAirport,
-          vehicleCategory: "Berline",
-          returnDepartureCity: defaultAirport,
-          returnArrivalCity: defaultCity,
-        }));
-      } else {
-        // Depuis l'aéroport : Aéroport → Ville
-        setFormData((prev) => ({
-          ...prev,
-          departureCity: defaultAirport,
-          arrivalCity: defaultCity,
-          vehicleCategory: "Berline",
-          returnDepartureCity: defaultCity,
-          returnArrivalCity: defaultAirport,
-        }));
-      }
-    } else if (tripType === "inter_city" && cities.length > 1) {
-      // Pour les trajets inter-villes, utiliser les deux premières villes
-      const defaultCity1 = cities[0] || "Dakar";
-      const defaultCity2 = cities[1] || "Touba";
-
-      setFormData((prev) => ({
-        ...prev,
-        departureCity: defaultCity1,
-        arrivalCity: defaultCity2,
-        vehicleCategory: "Berline",
-        returnDepartureCity: defaultCity2,
-        returnArrivalCity: defaultCity1,
-      }));
-    }
-  };
-
-  // Fonction pour mettre à jour automatiquement les valeurs de retour
-  const updateReturnValues = () => {
-    setFormData((prev) => ({
-      ...prev,
-      returnDepartureCity: prev.arrivalCity,
-      returnArrivalCity: prev.departureCity,
-    }));
-  };
-
   // États pour la gestion des popups et suggestions
   const [activeDropdown, setActiveDropdown] = useState<DropdownType>(null);
   const [formData, setFormData] = useState<{
@@ -1107,11 +1004,11 @@ export default function BookingForm() {
     departureCity: "",
     arrivalCity: "",
     dateTime: new Date(2026, 0, 2, 12, 0), // 2 janvier 2026, 12h00
-    vehicleCategory: "Berline",
+    vehicleCategory: "sedan", // ID de la catégorie Berline
     // Champs pour le retour
     returnDepartureCity: "",
     returnArrivalCity: "",
-    returnDateTime: new Date(2026, 0, 5, 12, 0), // 5 janvier 2026, 12h00
+    returnDateTime: null, // L'utilisateur choisira la date de retour
   });
 
   // États pour les données dynamiques
@@ -1120,22 +1017,93 @@ export default function BookingForm() {
   const [citiesData, setCitiesData] = useState<City[]>([]);
   const [isLoadingCities, setIsLoadingCities] = useState(true);
 
+  // Fonction pour mettre à jour les valeurs selon la direction
+  const updateFormDataForDirection = useCallback(
+    (direction: "to_airport" | "from_airport") => {
+      if (
+        tripType === "aeroport_shuttle" &&
+        cities.length > 0 &&
+        airports.length > 0
+      ) {
+        const defaultCity = cities[0] || "Dakar";
+        const defaultAirport = airports[0] || "AIBD (Aéroport Blaise Diagne)";
+
+        if (direction === "to_airport") {
+          // Vers l'aéroport : Ville → Aéroport
+          setFormData((prev) => {
+            return {
+              ...prev,
+              departureCity: defaultCity,
+              arrivalCity: defaultAirport,
+              vehicleCategory: "sedan", // ID de la catégorie Berline
+              returnDepartureCity: defaultAirport,
+              returnArrivalCity: defaultCity,
+              // Laisser la date de retour vide pour que l'utilisateur puisse la choisir
+              returnDateTime: null,
+            };
+          });
+        } else {
+          // Depuis l'aéroport : Aéroport → Ville
+          setFormData((prev) => {
+            return {
+              ...prev,
+              departureCity: defaultAirport,
+              arrivalCity: defaultCity,
+              vehicleCategory: "sedan", // ID de la catégorie Berline
+              returnDepartureCity: defaultCity,
+              returnArrivalCity: defaultAirport,
+              // Laisser la date de retour vide pour que l'utilisateur puisse la choisir
+              returnDateTime: null,
+            };
+          });
+        }
+      } else if (tripType === "inter_city" && cities.length > 1) {
+        // Pour les trajets inter-villes, utiliser les deux premières villes
+        const defaultCity1 = cities[0] || "Dakar";
+        const defaultCity2 = cities[1] || "Touba";
+
+        setFormData((prev) => {
+          return {
+            ...prev,
+            departureCity: defaultCity1,
+            arrivalCity: defaultCity2,
+            vehicleCategory: "sedan", // ID de la catégorie Berline
+            returnDepartureCity: defaultCity2,
+            returnArrivalCity: defaultCity1,
+            // Laisser la date de retour vide pour que l'utilisateur puisse la choisir
+            returnDateTime: null,
+          };
+        });
+      }
+    },
+    [tripType, cities, airports]
+  );
+
+  // Fonction pour mettre à jour automatiquement les valeurs de retour
+  const updateReturnValues = useCallback(() => {
+    setFormData((prev) => {
+      return {
+        ...prev,
+        returnDepartureCity: prev.arrivalCity,
+        returnArrivalCity: prev.departureCity,
+        // Laisser la date de retour vide pour que l'utilisateur puisse la choisir
+        returnDateTime: null,
+      };
+    });
+  }, []);
+
+  // Mettre à jour les valeurs de retour quand on change d'aller simple à aller-retour
+  useEffect(() => {
+    if (roundTrip === "round_trip") {
+      updateReturnValues();
+    }
+  }, [roundTrip, updateReturnValues]);
+
   // États pour les résultats de recherche
   const [isSearching, setIsSearching] = useState(false);
-
-  const vehicleCategories = ["Berline", "SUV", "Van", "Minibus", "Bus", "Luxe"];
-
-  // Fonction helper pour obtenir le prix selon le type de trajet
-  const getTrajetPrix = (
-    trajet: Trajet,
-    type: "aller" | "retour" = "aller"
-  ) => {
-    if ("prixAllerSimple" in trajet) {
-      return type === "aller" ? trajet.prixAllerSimple : trajet.prixAllerRetour;
-    } else {
-      return trajet.prix;
-    }
-  };
+  const [validationErrors, setValidationErrors] = useState<{
+    [key: string]: boolean;
+  }>({});
 
   // Charger les villes et aéroports depuis l'API
   useEffect(() => {
@@ -1196,18 +1164,66 @@ export default function BookingForm() {
       } else if (tripType === "inter_city") {
         updateFormDataForDirection(airportDirection);
       }
-    }
-  }, [tripType, airportDirection, isLoadingCities]);
 
-  // Mettre à jour les valeurs de retour quand on change d'aller simple à aller-retour
-  useEffect(() => {
-    if (roundTrip === "round_trip") {
-      updateReturnValues();
+      // Mettre à jour les valeurs de retour si on est en mode aller-retour
+      if (roundTrip === "round_trip") {
+        updateReturnValues();
+      }
     }
-  }, [roundTrip]);
+  }, [
+    tripType,
+    airportDirection,
+    isLoadingCities,
+    updateFormDataForDirection,
+    roundTrip,
+    updateReturnValues,
+  ]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Validation des champs requis
+    const requiredFields = [
+      "departureCity",
+      "arrivalCity",
+      "dateTime",
+      "vehicleCategory",
+    ];
+
+    // Ajouter les champs de retour si c'est un aller-retour
+    if (roundTrip === "round_trip") {
+      requiredFields.push(
+        "returnDepartureCity",
+        "returnArrivalCity",
+        "returnDateTime"
+      );
+    }
+
+    // Vérifier si tous les champs requis sont remplis
+    const missingFields = requiredFields.filter((field) => {
+      const value = formData[field];
+      if (field.includes("dateTime")) {
+        return !value || !(value instanceof Date);
+      }
+      return !value || value === "";
+    });
+
+    if (missingFields.length > 0) {
+      console.error("Champs manquants:", missingFields);
+
+      // Créer un objet d'erreurs pour l'affichage visuel
+      const errors: { [key: string]: boolean } = {};
+      missingFields.forEach((field) => {
+        errors[field] = true;
+      });
+      setValidationErrors(errors);
+
+      alert("Veuillez remplir tous les champs requis avant de continuer.");
+      return;
+    }
+
+    // Réinitialiser les erreurs si la validation passe
+    setValidationErrors({});
 
     try {
       // Préparer les paramètres de recherche
@@ -1238,10 +1254,15 @@ export default function BookingForm() {
 
       // Ajouter la catégorie de véhicule
       if (formData.vehicleCategory) {
-        searchParams.append(
-          "vehiculeCategorie",
-          formData.vehicleCategory as string
+        // Trouver le nom de la catégorie à partir de l'ID
+        const selectedCategory = vehicleCategories.find(
+          (cat) => cat.id === formData.vehicleCategory
         );
+        const categoryName = selectedCategory
+          ? selectedCategory.name
+          : "Berline";
+
+        searchParams.append("vehiculeCategorie", categoryName);
       }
 
       // Construire l'URL de recherche selon le type de trajet
@@ -1288,8 +1309,14 @@ export default function BookingForm() {
             tripType,
             roundTrip,
             airportDirection,
-            departureDate: formData.dateTime,
-            returnDate: formData.returnDateTime,
+            departureDate:
+              formData.dateTime instanceof Date
+                ? formData.dateTime.toISOString()
+                : formData.dateTime,
+            returnDate:
+              formData.returnDateTime instanceof Date
+                ? formData.returnDateTime.toISOString()
+                : formData.returnDateTime,
           })
         );
 
@@ -1307,58 +1334,29 @@ export default function BookingForm() {
     }
   };
 
-  const handleInputChange = (
-    fieldName: string,
-    value: string | Date | null
-  ) => {
-    setFormData((prev) => ({ ...prev, [fieldName]: value }));
+  const handleInputChange = useCallback(
+    (fieldName: string, value: string | Date | null) => {
+      setFormData((prev) => ({ ...prev, [fieldName]: value }));
 
-    // Mettre à jour automatiquement les valeurs de retour si c'est un aller-retour
-    if (
-      roundTrip === "round_trip" &&
-      (fieldName === "departureCity" || fieldName === "arrivalCity")
-    ) {
-      setTimeout(() => {
-        updateReturnValues();
-      }, 0);
-    }
-  };
+      // Effacer l'erreur de validation pour ce champ
+      if (validationErrors[fieldName]) {
+        setValidationErrors((prev) => ({ ...prev, [fieldName]: false }));
+      }
 
-  const formatDateTime = (date: Date | null): string => {
-    if (!date) return "2026-01-02T12:00";
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-    const hours = String(date.getHours()).padStart(2, "0");
-    const minutes = String(date.getMinutes()).padStart(2, "0");
-    return `${year}-${month}-${day}T${hours}:${minutes}`;
-  };
+      // Mettre à jour automatiquement les valeurs de retour si c'est un aller-retour
+      if (
+        roundTrip === "round_trip" &&
+        (fieldName === "departureCity" || fieldName === "arrivalCity")
+      ) {
+        setTimeout(() => {
+          updateReturnValues();
+        }, 0);
+      }
+    },
+    [roundTrip, updateReturnValues, validationErrors]
+  );
 
-  const parseDateTime = (dateTimeString: string): Date => {
-    return new Date(dateTimeString);
-  };
 
-  // Fonction pour formater les valeurs à afficher
-  const formatDisplayValue = (
-    fieldKey: string,
-    value: string | Date | null
-  ): string => {
-    if (value === null || value === undefined) return "Sélectionner...";
-
-    if (value instanceof Date) {
-      // Formater la date pour l'affichage
-      const options: Intl.DateTimeFormatOptions = {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      };
-      return value.toLocaleDateString("fr-FR", options);
-    }
-
-    return value as string;
-  };
 
   const fieldLabels = [
     "Point de départ",
@@ -1379,110 +1377,130 @@ export default function BookingForm() {
     "dateTime",
     "vehicleCategory",
   ];
+
   const returnFieldKeys = [
     "returnDepartureCity",
     "returnArrivalCity",
     "returnDateTime",
   ];
 
-  const fieldIcons = [
-    <MapPin key={0} className="w-4 h-4 text-gray-400" />,
-    <MapPin key={1} className="w-4 h-4 text-gray-400" />,
-    <Calendar key={2} className="w-4 h-4 text-gray-400" />,
-    <Icon key={3} icon="mdi:car" className="w-4 h-4 text-gray-400" />,
-  ];
+  const renderField = useCallback(
+    (
+      label: string,
+      fieldKey: string,
+      fieldIndex: number,
+      isReturn: boolean = false
+    ) => {
+      const isDateField = fieldKey.includes("dateTime");
+      const isReturnField = isReturn && roundTrip === "round_trip";
 
-  const returnFieldIcons = [
-    <MapPin key={4} className="w-4 h-4 text-gray-400" />,
-    <MapPin key={5} className="w-4 h-4 text-gray-400" />,
-    <Calendar key={6} className="w-4 h-4 text-gray-400" />,
-  ];
 
-  const renderField = (
-    label: string,
-    fieldKey: string,
-    icon: React.ReactElement,
-    fieldIndex: number,
-    isReturn: boolean = false
-  ) => {
-    const isDateField = fieldKey.includes("dateTime");
-    const isReturnField = isReturn && roundTrip === "round_trip";
 
-    if (isDateField) {
+      if (isDateField) {
+        return (
+          <div className="flex-1">
+            <DateTimePicker
+              label={label}
+              dropdownId={`${fieldKey}-${fieldIndex}`}
+              activeDropdown={activeDropdown}
+              setActiveDropdown={setActiveDropdown}
+              value={
+                formData[fieldKey] instanceof Date
+                  ? (formData[fieldKey] as Date)
+                  : null
+              }
+              onChange={(date) => handleInputChange(fieldKey, date)}
+              required
+              error={validationErrors[fieldKey] || false}
+              minDate={
+                fieldKey === "returnDateTime"
+                  ? (formData.dateTime as Date)
+                  : null
+              }
+              showDivider={fieldIndex !== 0}
+            />
+          </div>
+        );
+      }
+
+      if (fieldKey === "vehicleCategory") {
+        return (
+          <div className="flex-1">
+            <VehicleCategorySelect
+              dropdownId={`${fieldKey}-${fieldIndex}`}
+              activeDropdown={activeDropdown}
+              setActiveDropdown={setActiveDropdown}
+              value={
+                typeof formData[fieldKey] === "string"
+                  ? (formData[fieldKey] as string)
+                  : ""
+              }
+              onChange={(categoryId) => handleInputChange(fieldKey, categoryId)}
+              required
+              error={validationErrors[fieldKey] || false}
+              showDivider={fieldIndex !== 0}
+            />
+          </div>
+        );
+      }
+
+      // Pour les champs de ville/aéroport
+      const isAirportField = fieldKey.includes("City");
+      const isAirport =
+        isAirportField &&
+        ((tripType === "aeroport_shuttle" &&
+          airportDirection === "to_airport" &&
+          fieldKey === "arrivalCity") || // Point d'arrivée = aéroport quand "Vers l'aéroport"
+          (tripType === "aeroport_shuttle" &&
+            airportDirection === "to_airport" &&
+            fieldKey === "returnDepartureCity") || // Point de départ retour = aéroport
+          (tripType === "aeroport_shuttle" &&
+            airportDirection === "from_airport" &&
+            fieldKey === "departureCity") || // Point de départ = aéroport quand "Depuis l'aéroport"
+          (tripType === "aeroport_shuttle" &&
+            airportDirection === "from_airport" &&
+            fieldKey === "returnArrivalCity")); // Point d'arrivée retour = aéroport
+
       return (
         <div className="flex-1">
-          <DateTimePicker
+          <AirportSelect
             label={label}
             dropdownId={`${fieldKey}-${fieldIndex}`}
             activeDropdown={activeDropdown}
             setActiveDropdown={setActiveDropdown}
-            value={formData[fieldKey] as Date}
-            onChange={(date) => handleInputChange(fieldKey, date)}
-            required
-            minDate={
-              fieldKey === "returnDateTime" ? (formData.dateTime as Date) : null
+            isAirport={!!isAirport}
+            value={
+              typeof formData[fieldKey] === "string"
+                ? (formData[fieldKey] as string)
+                : ""
             }
-            showDivider={fieldIndex !== 0}
-          />
-        </div>
-      );
-    }
-
-    if (fieldKey === "vehicleCategory") {
-      return (
-        <div className="flex-1">
-          <VehicleCategorySelect
-            dropdownId={`${fieldKey}-${fieldIndex}`}
-            activeDropdown={activeDropdown}
-            setActiveDropdown={setActiveDropdown}
-            value={formData[fieldKey] as string}
-            onChange={(categoryId) => handleInputChange(fieldKey, categoryId)}
+            onChange={(value) => handleInputChange(fieldKey, value)}
             required
+            error={validationErrors[fieldKey] || false}
             showDivider={fieldIndex !== 0}
+            locations={citiesData}
+            isLoading={isLoadingCities}
+            disabled={isReturnField && isAirportField} // Désactiver seulement les champs de ville, pas les champs de date
           />
         </div>
       );
-    }
-
-    // Pour les champs de ville/aéroport
-    const isAirportField = fieldKey.includes("City");
-    const isAirport =
-      isAirportField &&
-      ((tripType === "aeroport_shuttle" &&
-        airportDirection === "to_airport" &&
-        fieldKey === "departureCity") ||
-        (tripType === "aeroport_shuttle" &&
-          airportDirection === "to_airport" &&
-          fieldKey === "returnArrivalCity") ||
-        (tripType === "aeroport_shuttle" &&
-          airportDirection === "from_airport" &&
-          fieldKey === "arrivalCity") ||
-        (tripType === "aeroport_shuttle" &&
-          airportDirection === "from_airport" &&
-          fieldKey === "returnDepartureCity"));
-
-    return (
-      <div className="flex-1">
-        <AirportSelect
-          label={label}
-          dropdownId={`${fieldKey}-${fieldIndex}`}
-          activeDropdown={activeDropdown}
-          setActiveDropdown={setActiveDropdown}
-          isAirport={!!isAirport}
-          value={formData[fieldKey] as string}
-          onChange={(value) => handleInputChange(fieldKey, value)}
-          required
-          showDivider={fieldIndex !== 0}
-          locations={citiesData}
-          isLoading={isLoadingCities}
-          disabled={isReturnField}
-        />
-      </div>
-    );
-  };
+    },
+    [
+      activeDropdown,
+      setActiveDropdown,
+      formData,
+      handleInputChange,
+      tripType,
+      airportDirection,
+      citiesData,
+      isLoadingCities,
+      roundTrip,
+      validationErrors,
+    ]
+  );
 
   return (
-    <div className="w-full px-3 rounded-lg max-w-7xl ml-0 mt-0 sm:mt-10">
+    <div className="w-full px-3 rounded-lg mx ml-0 mt-0 sm:mt-10">
       {/* Blocs 1 et 2 (Haut) */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center ">
         {/* Bloc 1 : Transfert Aéroport / Inter-Villes */}
@@ -1606,7 +1624,7 @@ export default function BookingForm() {
           <div className="flex flex-col lg:flex-row items-stretch justify-between gap-y-3 lg:gap-y-0 lg:gap-x-4 xl:gap-x-6">
             {fieldLabels.map((label, idx) => (
               <div key={`field-${idx}`} className="flex-1">
-                {renderField(label, fieldKeys[idx], fieldIcons[idx], idx)}
+                {renderField(label, fieldKeys[idx], idx)}
               </div>
             ))}
             {/* Bouton de recherche */}
@@ -1640,13 +1658,7 @@ export default function BookingForm() {
             <div className="flex flex-col border-t border-gray-200 pt-4 lg:flex-row gap-y-3 lg:gap-y-0 lg:gap-x-4 xl:gap-x-6">
               {returnFieldLabels.map((label, idx) => (
                 <div key={`return-field-${idx}`} className="flex-1">
-                  {renderField(
-                    label,
-                    returnFieldKeys[idx],
-                    returnFieldIcons[idx],
-                    idx,
-                    true
-                  )}
+                  {renderField(label, returnFieldKeys[idx], idx, true)}
                 </div>
               ))}
             </div>

@@ -5,7 +5,6 @@ import Header from "./Header";
 import BookingForm from "./BookingForm";
 import TestimonialsAndDownload from "./TestimonialsAndDownload";
 import Image from "next/image";
-import TransferSearchComponent from "./ui/transfert-aeroport-search";
 
 export default function HeroSection() {
   return (

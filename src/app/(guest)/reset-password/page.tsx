@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Icon } from "@iconify/react";
 import { Eye, EyeOff, Lock, ArrowRight, Check, ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Header from "@/components/Header";
 import AuthGuard from "@/components/AuthGuard";
@@ -18,7 +17,6 @@ export default function ResetPasswordPage() {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

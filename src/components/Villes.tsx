@@ -1,9 +1,10 @@
 "use client";
 
 import { Icon } from "@iconify/react/dist/iconify.js";
-import { Star } from "lucide-react";
+// import { Star } from "lucide-react";
 import { useState, useEffect } from "react";
 import axios from "axios";
+import { useRouter } from "next/navigation";
 
 interface Ville {
   id: number;
@@ -73,11 +74,35 @@ const defaultImages = [
 ];
 
 export default function Villes() {
+  const router = useRouter();
   const [trajets, setTrajets] = useState<TrajetInterVille[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+
+  // Fonction pour rediriger vers la page de recherche avec les paramètres du trajet
+  const handleReserver = (trajet: TrajetInterVille) => {
+    // Créer les paramètres de recherche pour la page de transfert aéroport
+    const searchParams = new URLSearchParams();
+
+    // Ajouter les IDs des villes
+    searchParams.append("villeDepartId", trajet.villeDepart.id.toString());
+    searchParams.append("villeArriveeId", trajet.villeArrivee.id.toString());
+
+    // Ajouter une date par défaut (aujourd'hui + 1 jour)
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(12, 0, 0, 0); // 12:00 par défaut
+
+    searchParams.append("departureDate", tomorrow.toISOString());
+
+    // Ajouter la catégorie de véhicule par défaut (berline)
+    searchParams.append("vehicleCategory", "sedan");
+
+    // Rediriger vers la page de recherche avec les paramètres
+    router.push(`/transfert-aeroport?${searchParams.toString()}`);
+  };
 
   // Charger les trajets inter-villes depuis l'API
   useEffect(() => {
@@ -367,7 +392,10 @@ export default function Villes() {
                         <span>{trajet.vehicule.nombrePlace} places</span>
                       </div>
                     </div>
-                    <button className="bg-gradient-to-r from-[#F24B74] to-[#F67773] hover:from-[#d13d63] hover:to-[#e55a59] text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg transition-all duration-300 hover:scale-105 flex items-center gap-2">
+                    <button
+                      onClick={() => handleReserver(trajet)}
+                      className="bg-gradient-to-r from-[#F24B74] to-[#F67773] hover:from-[#d13d63] hover:to-[#e55a59] text-white px-4 py-2 rounded-full text-sm font-medium shadow-lg transition-all duration-300 hover:scale-105 flex items-center gap-2"
+                    >
                       <Icon icon="mdi:calendar-check" className="w-4 h-4" />
                       Réserver
                     </button>

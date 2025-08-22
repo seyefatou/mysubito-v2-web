@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+// import { useRouter } from "next/navigation";
 import { Autoplay, Navigation, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import Image from "next/image";
@@ -77,7 +77,7 @@ interface TrajetTransformed {
 }
 
 export default function VillesDispo() {
-  const router = useRouter();
+  // const router = useRouter();
   const [trajets, setTrajets] = useState<TrajetTransformed[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -208,7 +208,7 @@ export default function VillesDispo() {
   // Composant pour une carte de trajet
   const TrajetCard = ({ trajet }: { trajet: TrajetTransformed }) => (
     <div
-      className="group min-w-[280px] relative bg-white rounded-2xl shadow-lg overflow-hidden cursor-pointer transform transition-all duration-300 hover:scale-102 hover:shadow-xl border border-gray-100 w-full max-w-[300px]"
+      className="group min-w-[300px] relative bg-white rounded-2xl shadow-lg overflow-hidden cursor-pointer transform transition-all duration-300 hover:scale-102 hover:shadow-xl border border-gray-100 w-full max-w-[300px]"
       onClick={() => handleViewTrajet(trajet)}
     >
       {/* Image de fond */}
@@ -319,7 +319,7 @@ export default function VillesDispo() {
     <div className="relative w-full z-10 bg-gradient-to-br from-[#f24c74] via-[#f67773] to-[#f24c74] min-h-">
       {/* Contenu principal */}
       <div className="relative z-10 px-4 sm:px-6 py-12 sm:py-16 md:py-20 text-center text-white">
-        <div className="max-w-6xl mx-auto">
+        <div className=" mx-auto">
           {/* En-tête */}
           <div className="mb-8 sm:mb-12 md:mb-16">
             <div className="flex items-center justify-center gap-2 sm:gap-4 mb-4 sm:mb-6">
