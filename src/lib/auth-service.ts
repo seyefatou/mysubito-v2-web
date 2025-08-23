@@ -225,32 +225,37 @@ export const authService = {
     return localStorage.getItem("access_token");
   },
 
-  async resetPassword(
-    token: string,
-    newPassword: string
-  ): Promise<ResetPasswordResponse> {
-    try {
-      const response = await fetch(`${API_BASE_URL}/auth/reset-password`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          token,
-          newPassword,
-        }),
-      });
+async resetPassword(
+  token: string,
+  newPassword: string
+): Promise<ResetPasswordResponse> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/customer/reset-password`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`, 
+      },
+      body: JSON.stringify({
+        newPassword, 
+      }),
+    });
 
-      const data: ResetPasswordResponse = await response.json();
-      return data;
-    } catch (error) {
-      console.error(
-        "Erreur lors de la réinitialisation du mot de passe:",
-        error
-      );
-      throw error;
+    if (!response.ok) {
+      throw new Error(`Erreur API: ${response.status}`);
     }
-  },
+
+    const data: ResetPasswordResponse = await response.json();
+    return data;
+  } catch (error) {
+    console.error(
+      "Erreur lors de la réinitialisation du mot de passe:",
+      error
+    );
+    throw error;
+  }
+}
+
 };
 
 export default apiClient;
