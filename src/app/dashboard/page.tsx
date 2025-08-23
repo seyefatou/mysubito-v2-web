@@ -382,6 +382,44 @@ function ClientDashboard() {
     setActiveTab("reservation_detail");
   };
 
+  // Fonction pour convertir un nombre en lettres en français
+  const convertToWords = (num: number): string => {
+    const units = ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf'];
+    const teens = ['dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf'];
+    const tens = ['', '', 'vingt', 'trente', 'quarante', 'cinquante', 'soixante', 'soixante-dix', 'quatre-vingt', 'quatre-vingt-dix'];
+    
+    if (num === 0) return 'zéro';
+    
+    if (num < 10) return units[num];
+    
+    if (num < 20) return teens[num - 10];
+    
+    if (num < 100) {
+      const ten = Math.floor(num / 10);
+      const unit = num % 10;
+      if (ten === 7 || ten === 9) {
+        return tens[ten - 1] + '-' + teens[unit];
+      }
+      return tens[ten] + (unit > 0 ? '-' + units[unit] : '');
+    }
+    
+    if (num < 1000) {
+      const hundred = Math.floor(num / 100);
+      const remainder = num % 100;
+      return (hundred > 1 ? units[hundred] + ' ' : '') + 'cent' + (hundred > 1 && remainder === 0 ? 's' : '') + 
+             (remainder > 0 ? ' ' + convertToWords(remainder) : '');
+    }
+    
+    if (num < 1000000) {
+      const thousand = Math.floor(num / 1000);
+      const remainder = num % 1000;
+      return (thousand > 1 ? convertToWords(thousand) + ' ' : '') + 'mille' + 
+             (remainder > 0 ? ' ' + convertToWords(remainder) : '');
+    }
+    
+    return num.toString();
+  };
+
   const handleDownloadReceipt = () => {
     if (!selectedReservation) return;
 
@@ -463,7 +501,7 @@ function ClientDashboard() {
       }
     }
     
-    // Créer le HTML pour le reçu PDF
+    // Créer le HTML pour le reçu PDF optimisé pour une page
     const receiptHTML = `
     <!DOCTYPE html>
     <html>
@@ -476,26 +514,33 @@ function ClientDashboard() {
           box-sizing: border-box;
         }
         
+        @page {
+          size: A4;
+          margin: 5mm;
+        }
+        
         body {
           font-family: Arial, sans-serif;
           background: white;
           color: #333;
-          line-height: 1.6;
+          line-height: 1.2;
+          font-size: 10px;
         }
         
         .receipt-container {
-          max-width: 800px;
-          margin: 0 auto;
-          padding: 40px;
-          background: white;
+          width: 100%;
+          height: 100vh;
+          padding: 10px;
+          display: flex;
+          flex-direction: column;
         }
         
-        /* En-tête */
+        /* En-tête ultra compact */
         .header {
           display: flex;
           justify-content: space-between;
           align-items: flex-start;
-          margin-bottom: 40px;
+          margin-bottom: 10px;
         }
         
         .logo-section {
@@ -503,68 +548,67 @@ function ClientDashboard() {
         }
         
         .logo-img {
-          width: 150px;
+          width: 80px;
           height: auto;
-          margin-bottom: 20px;
-          display: block;
+          margin-bottom: 5px;
         }
         
         .company-info {
-          margin-top: 20px;
-          font-size: 14px;
+          font-size: 8px;
           color: #666;
-          line-height: 1.8;
+          line-height: 1.2;
+        }
+        
+        .company-info div {
+          margin-bottom: 1px;
         }
         
         .company-name {
           font-weight: bold;
-          font-size: 16px;
+          font-size: 10px;
           color: #333;
-          margin-bottom: 10px;
+          margin-bottom: 3px;
         }
         
         .receipt-title {
-          font-size: 36px;
+          font-size: 20px;
           font-weight: normal;
           color: #333;
           text-align: right;
-          margin-bottom: 40px;
+          margin-bottom: 5px;
         }
         
         /* Informations du reçu */
         .receipt-info {
           text-align: right;
-          margin-bottom: 20px;
-          font-size: 14px;
+          margin-bottom: 5px;
+          font-size: 9px;
         }
         
         .receipt-info div {
-          margin-bottom: 5px;
-        }
-        
-        .receipt-info strong {
-          color: #666;
+          margin-bottom: 1px;
         }
         
         /* Informations client */
         .client-info {
           text-align: right;
-          margin-bottom: 40px;
-          font-size: 14px;
+          margin-bottom: 10px;
+          font-size: 9px;
         }
         
         .client-name {
           font-weight: bold;
-          font-size: 16px;
+          font-size: 11px;
           color: #333;
-          margin-bottom: 5px;
+          margin-bottom: 2px;
         }
         
-        /* Tableau */
+        /* Tableau ultra compact */
         table {
           width: 100%;
           border-collapse: collapse;
-          margin-bottom: 30px;
+          margin-bottom: 10px;
+          font-size: 9px;
         }
         
         thead {
@@ -573,26 +617,14 @@ function ClientDashboard() {
         }
         
         th {
-          padding: 15px;
+          padding: 5px 3px;
           text-align: left;
           font-weight: normal;
-          font-size: 14px;
+          font-size: 9px;
         }
         
         th:first-child {
-          width: 50px;
-        }
-        
-        th:nth-child(2) {
-          width: 40%;
-        }
-        
-        th:nth-child(3) {
-          width: 20%;
-        }
-        
-        th:nth-child(4) {
-          width: 15%;
+          width: 25px;
         }
         
         th:last-child {
@@ -600,9 +632,9 @@ function ClientDashboard() {
         }
         
         td {
-          padding: 15px;
+          padding: 4px 3px;
           border-bottom: 1px solid #f0f0f0;
-          font-size: 14px;
+          font-size: 9px;
         }
         
         td:last-child {
@@ -610,79 +642,95 @@ function ClientDashboard() {
           font-weight: bold;
         }
         
-        .service-details {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
-        
         .service-type {
           color: #ec4899;
-          font-size: 12px;
-          font-weight: normal;
+          font-size: 8px;
         }
         
         .supplement-row {
-          font-size: 13px;
+          font-size: 8px;
           color: #666;
         }
         
-        /* Totaux */
+        .supplement-row td {
+          padding: 2px 3px;
+        }
+        
+        /* Totaux compacts */
         .totals {
           margin-left: auto;
-          width: 300px;
-          margin-bottom: 50px;
+          width: 200px;
+          margin-bottom: 10px;
         }
         
         .total-row {
           display: flex;
           justify-content: space-between;
-          padding: 10px 0;
-          font-size: 14px;
+          padding: 3px 0;
+          font-size: 9px;
         }
         
-        .total-row strong {
+        .total-row.final {
+          border-top: 1px solid #333;
+          padding-top: 5px;
           font-weight: bold;
+          font-size: 10px;
         }
         
-        /* Signature */
-        .signature-section {
-          margin-top: 60px;
-          margin-bottom: 40px;
+        /* Zone signature et footer */
+        .bottom-section {
+          margin-top: auto;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
         }
         
-        .signature-title {
-          font-weight: bold;
-          margin-bottom: 30px;
-          font-size: 14px;
-        }
-        
-        .stamp-img {
-          width: 120px;
-          height: auto;
-          display: block;
-        }
-        
-        /* Footer */
+        /* Footer compact */
         .footer {
           text-align: center;
-          margin-top: 40px;
-          padding-top: 20px;
-          font-size: 13px;
+          padding-top: 5px;
+          font-size: 9px;
           color: #666;
+          border-top: 1px solid #e0e0e0;
         }
         
         .footer strong {
           color: #333;
         }
         
+        /* Signature compacte */
+        .signature-section {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-end;
+        }
+        
+        .signature-left {
+          flex: 1;
+        }
+        
+        .signature-title {
+          font-weight: bold;
+          margin-bottom: 10px;
+          font-size: 9px;
+        }
+        
+        .stamp-img {
+          width: 70px;
+          height: auto;
+        }
+        
+        /* Pour forcer tout sur une page */
         @media print {
           body {
             margin: 0;
           }
           
           .receipt-container {
-            padding: 20px;
+            padding: 0;
+            height: 297mm;
+            width: 210mm;
+            page-break-after: avoid;
           }
         }
       </style>
@@ -695,10 +743,8 @@ function ClientDashboard() {
             <div class="company-info">
               <div class="company-name">SUBITO INTERNATIONAL SUARL</div>
               <div>Scat Urbam, Immeuble prestige deco</div>
-              <div><strong>Tel:</strong> (+221) 78 136 36 35</div>
-              <div><strong>Email:</strong> contact@mysubito.net</div>
-              <div><strong>NINEA:</strong> 006939849v2</div>
-              <div><strong>RC:</strong> SN.DKR.2018.B20187</div>
+              <div><strong>Tel:</strong> (+221) 78 136 36 35 | <strong>Email:</strong> contact@mysubito.net</div>
+              <div><strong>NINEA:</strong> 006939849v2 | <strong>RC:</strong> SN.DKR.2018.B20187</div>
               <div><strong>Compte BICIS:</strong> SN010 01423 007727000051 26</div>
             </div>
           </div>
@@ -712,7 +758,7 @@ function ClientDashboard() {
             
             <div class="client-info">
               <div class="client-name">${selectedReservation.clientName || `${user?.prenom} ${user?.nom}`}</div>
-              <div>${selectedReservation.clientAddress ||` ${user?.adresse} `}  </div>
+              <div>${selectedReservation.clientAddress || `${user?.adresse}`}</div>
               <div>${selectedReservation.clientPhone || user?.telephone}</div>
             </div>
           </div>
@@ -732,13 +778,9 @@ function ClientDashboard() {
             <tr>
               <td>01</td>
               <td>
-                <div class="service-details">
-                  <span>
-                    ${selectedReservation.isOneWay || selectedReservation.serviceType === 'inter_city' 
-                      ? `${selectedReservation.from} ➜ ${selectedReservation.to}` 
-                      : `${selectedReservation.from} ⟷ ${selectedReservation.to}`}
-                  </span>
-                </div>
+                ${selectedReservation.isOneWay || selectedReservation.serviceType === 'inter_city' 
+                  ? `${selectedReservation.from} ➜ ${selectedReservation.to}` 
+                  : `${selectedReservation.from} ⟷ ${selectedReservation.to}`}
               </td>
               <td>
                 <div class="service-type">
@@ -788,23 +830,27 @@ function ClientDashboard() {
             <span>${totalSupplements} FCFA</span>
           </div>
           ` : ''}
-          <div class="total-row">
-            <span><strong>Total HT</strong></span>
-            <span><strong>${selectedReservation.totalPrice}</strong></span>
+          <div class="total-row final">
+            <span>Total HT</span>
+            <span>${selectedReservation.totalPrice}</span>
           </div>
-          <div class="total-row">
-            <span><strong>Total TTC</strong></span>
-            <span><strong>${selectedReservation.totalPrice}</strong></span>
+          <div class="total-row final">
+            <span>Total TTC</span>
+            <span>${selectedReservation.totalPrice}</span>
           </div>
         </div>
         
-        <div class="signature-section">
-          <div class="signature-title">L'équipe Commerciale</div>
-          <img src="/assets/images/tampon.jpg" alt="Tampon Subito" class="stamp-img" />
-        </div>
-        
-        <div class="footer">
-          Arrêtée cette facture à la somme de : <strong>${convertToWords(parseInt(selectedReservation.totalPrice.replace(/[^0-9]/g, '')))} francs CFA (${selectedReservation.totalPrice})</strong>
+        <div class="bottom-section">
+          <div class="footer">
+            Arrêtée cette facture à la somme de : <strong>${convertToWords(parseInt(selectedReservation.totalPrice.replace(/[^0-9]/g, '')))} francs CFA (${selectedReservation.totalPrice})</strong>
+          </div>
+          
+          <div class="signature-section">
+            <div class="signature-left">
+              <div class="signature-title">L'équipe Commerciale</div>
+              <img src="/assets/images/tampon.jpg" alt="Tampon Subito" class="stamp-img" />
+            </div>
+          </div>
         </div>
       </div>
     </body>
@@ -822,44 +868,6 @@ function ClientDashboard() {
         printWindow.print();
       };
     }
-  };
-
-  // Fonction pour convertir un nombre en lettres en français
-  const convertToWords = (num: number): string => {
-    const units = ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf'];
-    const teens = ['dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf'];
-    const tens = ['', '', 'vingt', 'trente', 'quarante', 'cinquante', 'soixante', 'soixante-dix', 'quatre-vingt', 'quatre-vingt-dix'];
-    
-    if (num === 0) return 'zéro';
-    
-    if (num < 10) return units[num];
-    
-    if (num < 20) return teens[num - 10];
-    
-    if (num < 100) {
-      const ten = Math.floor(num / 10);
-      const unit = num % 10;
-      if (ten === 7 || ten === 9) {
-        return tens[ten - 1] + '-' + teens[unit];
-      }
-      return tens[ten] + (unit > 0 ? '-' + units[unit] : '');
-    }
-    
-    if (num < 1000) {
-      const hundred = Math.floor(num / 100);
-      const remainder = num % 100;
-      return (hundred > 1 ? units[hundred] + ' ' : '') + 'cent' + (hundred > 1 && remainder === 0 ? 's' : '') + 
-             (remainder > 0 ? ' ' + convertToWords(remainder) : '');
-    }
-    
-    if (num < 1000000) {
-      const thousand = Math.floor(num / 1000);
-      const remainder = num % 1000;
-      return (thousand > 1 ? convertToWords(thousand) + ' ' : '') + 'mille' + 
-             (remainder > 0 ? ' ' + convertToWords(remainder) : '');
-    }
-    
-    return num.toString();
   };
 
   // Si l'utilisateur n'est pas encore chargé, afficher un loader
