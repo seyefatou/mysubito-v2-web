@@ -808,7 +808,7 @@ function DateTimePicker({
 
 // ------------------- VehicleCategorySelect Component -------------------
 const vehicleCategories = [
-  { id: "sedan", name: "Berline" },
+  { id: "sedan", name: "Standard" },
   { id: "suv", name: "SUV" },
   { id: "minivan", name: "Minivan" },
   { id: "van", name: "Van" },
@@ -1035,7 +1035,7 @@ export default function BookingForm() {
               ...prev,
               departureCity: defaultCity,
               arrivalCity: defaultAirport,
-              vehicleCategory: "sedan", // ID de la catégorie Berline
+              vehicleCategory: "sedan", // ID de la catégorie Standard
               returnDepartureCity: defaultAirport,
               returnArrivalCity: defaultCity,
               // Laisser la date de retour vide pour que l'utilisateur puisse la choisir
@@ -1049,7 +1049,7 @@ export default function BookingForm() {
               ...prev,
               departureCity: defaultAirport,
               arrivalCity: defaultCity,
-              vehicleCategory: "sedan", // ID de la catégorie Berline
+              vehicleCategory: "sedan", // ID de la catégorie Standard
               returnDepartureCity: defaultCity,
               returnArrivalCity: defaultAirport,
               // Laisser la date de retour vide pour que l'utilisateur puisse la choisir
@@ -1067,7 +1067,7 @@ export default function BookingForm() {
             ...prev,
             departureCity: defaultCity1,
             arrivalCity: defaultCity2,
-            vehicleCategory: "sedan", // ID de la catégorie Berline
+            vehicleCategory: "sedan", // ID de la catégorie Standard
             returnDepartureCity: defaultCity2,
             returnArrivalCity: defaultCity1,
             // Laisser la date de retour vide pour que l'utilisateur puisse la choisir
@@ -1260,7 +1260,7 @@ export default function BookingForm() {
         );
         const categoryName = selectedCategory
           ? selectedCategory.name
-          : "Berline";
+          : "Standard";
 
         searchParams.append("vehiculeCategorie", categoryName);
       }

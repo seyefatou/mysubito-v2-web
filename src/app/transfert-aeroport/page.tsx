@@ -96,7 +96,7 @@ export default function TransfertAeroport() {
         if (params.tripType === "aeroport_shuttle") {
           // Convertir l'ID de catégorie en nom
           const vehicleCategories = [
-            { id: "sedan", name: "Berline" },
+            { id: "sedan", name: "Standard" },
             { id: "suv", name: "SUV" },
             { id: "minivan", name: "Minivan" },
             { id: "van", name: "Van" },
@@ -107,7 +107,7 @@ export default function TransfertAeroport() {
           );
           const categoryName = selectedCategory
             ? selectedCategory.name
-            : "Berline";
+            : "Standard";
 
           setSearchData({
             isValid: true,
