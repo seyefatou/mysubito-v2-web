@@ -639,7 +639,7 @@ function DateTimePicker({
 
 // ------------------- VehicleSelect -------------------
 const vehicleTypes = [
-  { key: "berline", label: "Berline" },
+  { key: "standard", label: "Standard" },
   { key: "suv", label: "SUV" },
   { key: "minibus", label: "Minibus" },
   { key: "bus", label: "Bus" },

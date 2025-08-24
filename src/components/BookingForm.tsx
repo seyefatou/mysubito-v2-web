@@ -81,7 +81,7 @@ export default function BookingForm() {
             ...prev,
             departureCity: defaultCity,
             arrivalCity: defaultAirport,
-            vehicleCategory: "Berline",
+            vehicleCategory: "Standard",
             returnDepartureCity: defaultAirport,
             returnArrivalCity: defaultCity,
           }));
@@ -91,7 +91,7 @@ export default function BookingForm() {
             ...prev,
             departureCity: defaultAirport,
             arrivalCity: defaultCity,
-            vehicleCategory: "Berline",
+            vehicleCategory: "Standard",
             returnDepartureCity: defaultCity,
             returnArrivalCity: defaultAirport,
           }));
@@ -119,7 +119,7 @@ export default function BookingForm() {
     departureCity: "",
     arrivalCity: "",
     dateTime: new Date(2026, 0, 2, 12, 0), // 2 janvier 2026, 12h00
-    vehicleCategory: "Berline",
+    vehicleCategory: "Standard",
     // Champs pour le retour
     returnDepartureCity: "",
     returnArrivalCity: "",
@@ -139,7 +139,14 @@ export default function BookingForm() {
   const [isSearching, setIsSearching] = useState(false);
   const [showResults, setShowResults] = useState(false);
 
-  const vehicleCategories = ["Berline", "SUV", "Van", "Minibus", "Bus", "Luxe"];
+  const vehicleCategories = [
+    "Standard",
+    "SUV",
+    "Van",
+    "Minibus",
+    "Bus",
+    "Luxe",
+  ];
 
   // Charger les villes et aéroports depuis l'API
   useEffect(() => {

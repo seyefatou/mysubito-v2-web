@@ -88,7 +88,7 @@ export default function VehicleList({
   // Fonction pour gérer le pluriel des catégories
   const getPluralCategory = (category: string) => {
     const pluralMap: { [key: string]: string } = {
-      Berline: "Berlines",
+      Standard: "Standards",
       SUV: "SUV",
       Minivan: "Minivans",
       Van: "Vans",

@@ -29,7 +29,7 @@ export default function HomePage() {
   // Fonction pour mapper les types de véhicules du formulaire avec les catégories des véhicules
   const mapVehicleType = (vehicleType: string) => {
     const mapping: { [key: string]: string } = {
-      berline: "Berline",
+      standard: "Standard",
       suv: "SUV",
       minibus: "Minivan",
       bus: "Van",
