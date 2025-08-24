@@ -8,13 +8,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useAuth } from "@/hooks/useAuth";
 import { Loader2, Plane, PlaneIcon, Route } from "lucide-react";
 import TrajetInterVilleTab from "./components/TrajetInterVilleTab";
 import TrajetAeroportTab from "./components/TrajetAeroportTab";
+import { useAuthAdmin } from "@/hooks/useAuthAdmin";
 
 export default function TrajetsPage() {
-  const { admin, loading: authLoading } = useAuth();
+  const { admin, loading: authLoading } = useAuthAdmin();
 
   // Affichage de chargement si les données ne sont pas encore disponibles
   if (authLoading || !admin) {

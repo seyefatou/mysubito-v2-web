@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AuthAdminProvider } from "@/hooks/useAuthAdmin";
 
 const spinnerStyle: React.CSSProperties = {
   display: "inline-block",
@@ -55,5 +56,5 @@ export default function AdminLayout({
     );
   }
 
-  return <>{children}</>;
+  return <AuthAdminProvider>{children}</AuthAdminProvider>;
 }

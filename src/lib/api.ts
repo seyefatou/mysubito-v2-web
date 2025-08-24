@@ -25,7 +25,7 @@ export interface LoginResponse {
   message: string;
   data: {
     access_token: string;
-    user: User;
+    user: Admin;
   };
 }
 
@@ -37,7 +37,7 @@ export interface ResetPasswordRequest {
 export interface ResetPasswordResponse {
   status: number;
   message: string;
-  data: User;
+  data: Admin;
 }
 
 export interface UpdateProfileRequest {
@@ -53,7 +53,7 @@ export interface UpdateProfileRequest {
 export interface UpdateProfileResponse {
   status: number;
   message: string;
-  data: User | null;
+  data: Admin | null;
 }
 
 // Interfaces pour la gestion des administrateurs

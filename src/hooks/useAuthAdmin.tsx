@@ -1,0 +1,211 @@
+"use client";
+
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+} from "react";
+import {
+  apiService,
+  Admin,
+  UpdateProfileRequest,
+  UpdateProfileResponse,
+  ResetPasswordRequest,
+  ResetPasswordResponse,
+} from "@/lib/api";
+
+interface AuthContextType {
+  user: Admin | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  admin: Admin | null;
+  loading: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  logout: () => void;
+  updateProfile: (data: UpdateProfileRequest) => Promise<UpdateProfileResponse>;
+  resetPassword: (data: ResetPasswordRequest) => Promise<ResetPasswordResponse>;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export function AuthAdminProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<Admin | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // Vérifier l'authentification au chargement de l'application
+    const checkAuth = () => {
+      try {
+        const currentUser = apiService.getCurrentAdmin();
+        setUser(currentUser);
+      } catch (error) {
+        console.error(
+          "Erreur lors de la vérification de l'authentification:",
+          error
+        );
+        apiService.logout();
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    // Écouter l'événement de déconnexion
+    const handleLogout = () => {
+      setUser(null);
+    };
+
+    checkAuth();
+
+    window.addEventListener("auth:logout", handleLogout);
+
+    return () => {
+      window.removeEventListener("auth:logout", handleLogout);
+    };
+  }, []);
+
+  const login = async (email: string, password: string) => {
+    setIsLoading(true);
+    try {
+      const response = await apiService.login({ email, password });
+      setUser(response.data.user);
+    } catch (error) {
+      throw error;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const logout = () => {
+    try {
+      // Déconnexion via le service
+      apiService.logout();
+
+      // Mettre à jour l'état local
+      setUser(null);
+
+      console.log("Déconnexion via useAuthAdmin réussie");
+    } catch (error) {
+      console.error("Erreur lors de la déconnexion via useAuthAdmin:", error);
+    }
+  };
+
+  const updateProfile = async (data: UpdateProfileRequest) => {
+    setIsLoading(true);
+    try {
+      // Simulation de mise à jour du profil admin
+      // Ici vous pourriez appeler une API pour mettre à jour le profil
+      console.log("Mise à jour du profil admin:", data);
+
+      // Simuler une réponse de succès avec un objet ApiUser complet
+      const updatedUser: Admin = {
+        id: user?.id.toString() || "",
+        prenom: data.prenom || user?.prenom || "",
+        nom: data.nom || user?.nom || "",
+        email: data.email || user?.email || "",
+        telephone: data.telephone || user?.telephone || "",
+        adresse: data.adresse || user?.adresse || "",
+        role: data.role || "admin",
+        statut: data.statut || user?.statut || "ACTIVE",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      };
+
+      return {
+        status: 200,
+        message: "Profile updated successfully",
+        data: updatedUser,
+      };
+    } catch (error) {
+      throw error;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const resetPassword = async (data: ResetPasswordRequest) => {
+    setIsLoading(true);
+    try {
+      // Simulation de réinitialisation du mot de passe
+      // Ici vous pourriez appeler une API pour réinitialiser le mot de passe
+      console.log("Demande de réinitialisation du mot de passe:", data);
+
+      // Simuler une réponse de succès avec un objet User valide
+      const response: ResetPasswordResponse = {
+        status: 200,
+        message: "Password reset successful",
+        data: {
+          id: user?.id.toString() || "",
+          prenom: user?.prenom || "",
+          nom: user?.nom || "",
+          email: user?.email || "",
+          telephone: user?.telephone || "",
+          adresse: user?.adresse || "",
+          role: "admin",
+          statut: user?.statut || "ACTIVE",
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+        },
+      };
+      return response;
+    } catch (error) {
+      throw error;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Créer un objet Admin à partir des données User
+  const createAdminFromUser = (user: Admin): Admin => ({
+    id: user.id.toString(),
+    prenom: user.prenom,
+    nom: user.nom,
+    email: user.email,
+    telephone: user.telephone,
+    adresse: user.adresse,
+    role: "admin",
+    statut: user.statut,
+    createdAt: new Date(user.createdAt),
+    updatedAt: new Date(user.updatedAt),
+    deletedAt: null,
+  });
+
+  const value = {
+    user,
+    isAuthenticated: !!user,
+    isLoading,
+    admin: user ? createAdminFromUser(user) : null,
+    loading: isLoading,
+    login,
+    logout,
+    updateProfile,
+    resetPassword,
+  };
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuthAdmin() {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error("useAuthAdmin must be used within an AuthAdminProvider");
+  }
+  return context;
+}
+
+// Hook pour protéger les routes
+export function useRequireAuthAdmin() {
+  const { isAuthenticated, isLoading } = useAuthAdmin();
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      // Rediriger vers la page de connexion
+      window.location.href = "/admin/login";
+    }
+  }, [isAuthenticated, isLoading]);
+
+  return { isAuthenticated, isLoading };
+}
