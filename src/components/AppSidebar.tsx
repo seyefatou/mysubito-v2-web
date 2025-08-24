@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuthAdmin } from "@/hooks/useAuthAdmin";
 import {
   Home,
   BarChart3,
@@ -30,17 +30,18 @@ import {
   SidebarHeader,
   SidebarFooter,
 } from "@/components/ui/sidebar";
+import { useRouter } from "next/navigation";
 
 // Menu items pour l'admin portal
 const menuItems = [
   {
     title: "Tableau de bord",
-    url: "/dashboard",
+    url: "/admin/dashboard",
     icon: Home,
   },
   {
     title: "Analytics",
-    url: "/analytics",
+    url: "/admin/analytics",
     icon: BarChart3,
   },
 ];
@@ -106,11 +107,13 @@ const menuSettingsItems = [
 ];
 
 export function AppSidebar() {
-  const { admin, logout } = useAuth();
+  const { admin, logout } = useAuthAdmin();
+  const router = useRouter();
 
   const handleLogout = async () => {
     try {
       await logout();
+      router.push("/admin/login");
     } catch (error) {
       console.error("Erreur lors de la déconnexion:", error);
     }

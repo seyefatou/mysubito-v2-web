@@ -30,7 +30,7 @@ import { Switch } from "@/components/ui/switch";
 import Image from "next/image";
 
 const categories = [
-  { value: "Berline", label: "Berline" },
+  { value: "Standard", label: "Standard" },
   { value: "SUV", label: "SUV" },
   { value: "Minibus", label: "Minibus" },
   { value: "Van", label: "Van" },
@@ -73,7 +73,7 @@ export default function VehiculeTab() {
     statut: "ACTIVE",
     ordre: 0,
     image: [],
-    categorie: "Berline",
+    categorie: "Standard",
     climatisation: true,
   });
 
@@ -265,7 +265,7 @@ export default function VehiculeTab() {
         statut: "ACTIVE",
         ordre: 0,
         image: [],
-        categorie: "Berline",
+        categorie: "Standard",
         climatisation: true,
       });
       setUploadedImages([]);

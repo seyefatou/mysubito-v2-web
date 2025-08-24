@@ -16,13 +16,15 @@ import { EyeIcon, EyeOffIcon, Loader2Icon } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useAuth } from "@/hooks/useAuth";
 import { loginFormSchema } from "@/lib/validation-schemas";
+import { useAuthAdmin } from "@/hooks/useAuthAdmin";
+import { useRouter } from "next/navigation";
 
 const formSchema = loginFormSchema;
 
 export default function LoginForm() {
-  const { login, loading } = useAuth();
+  const { login, loading } = useAuthAdmin();
+  const route = useRouter();
 
   const [showPassword, setShowPassword] = useState(false);
 
@@ -40,6 +42,7 @@ export default function LoginForm() {
         description: "Vérification de vos identifiants",
       });
       await login(values.email, values.password);
+      route.push("dashboard");
     } catch (error) {
       console.error("Form submission error", error);
       toast.error("Erreur de connexion", {
@@ -113,13 +116,6 @@ export default function LoginForm() {
             "Connexion"
           )}
         </Button>
-
-        {/* Informations de test */}
-        <div className="text-xs text-gray-500 text-center mt-4">
-          <p>Pour tester :</p>
-          <p>Email: izthiaka@gmail.com</p>
-          <p>Mot de passe: 1234556</p>
-        </div>
       </form>
     </Form>
   );

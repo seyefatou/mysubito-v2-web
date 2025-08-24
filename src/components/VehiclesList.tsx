@@ -2,6 +2,7 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import { Users, Briefcase, Star } from "lucide-react";
 import Image from "next/image";
+import { formatPrice } from "@/lib/formatPrice";
 
 // Interfaces pour les types de données
 interface Vehicule {
@@ -73,22 +74,10 @@ export default function VehicleList({
 }: VehicleListProps) {
   const router = useRouter();
 
-  // Fonction pour formater les prix en FCFA
-  const formatPrice = (price: number): string => {
-    return new Intl.NumberFormat("fr-FR", {
-      style: "currency",
-      currency: "XOF",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    })
-      .format(price)
-      .replace("CFA", "FCFA");
-  };
-
   // Fonction pour gérer le pluriel des catégories
   const getPluralCategory = (category: string) => {
     const pluralMap: { [key: string]: string } = {
-      Berline: "Berlines",
+      Standard: "Standards",
       SUV: "SUV",
       Minivan: "Minivans",
       Van: "Vans",

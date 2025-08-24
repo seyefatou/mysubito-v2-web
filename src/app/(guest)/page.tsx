@@ -4,8 +4,8 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import HeroSection from "@/components/HeroSection";
 import Villes from "@/components/Villes";
-import Vehicule from "@/components/VehicleList";
 import Footer from "@/components/Footer";
+import VehiculeSection from "@/components/Vehicules";
 
 export default function HomePage() {
   const router = useRouter();
@@ -19,7 +19,7 @@ export default function HomePage() {
     <div className="min-h-screen bg-white">
       <HeroSection />
       <Villes />
-      <Vehicule />
+      <VehiculeSection />
       <Footer />
     </div>
   );

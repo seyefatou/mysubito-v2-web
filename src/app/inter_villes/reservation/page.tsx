@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
+import React, { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Header from "@/components/Header";
 import {
@@ -412,7 +412,6 @@ function BookingFinalizationContent() {
       return;
     }
 
-    // Afficher le modal de confirmation
     setShowConfirmationModal(true);
   };
 
@@ -463,9 +462,9 @@ function BookingFinalizationContent() {
   return (
     <>
       <Header
-        showReturnButton={true}
-        returnLink="/transfert-ville"
-        isAuth={false}
+      // showReturnButton={true}
+      // returnLink="/transfert-ville"
+      // isAuth={false}
       />
 
       <div className="min-h-screen bg-gray-50 pt-44">

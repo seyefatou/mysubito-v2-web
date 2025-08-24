@@ -54,7 +54,7 @@ const vehicles: Vehicle[] = [
     statut: "ACTIVE",
     ordre: 1,
     image: ["/assets/images/mercedes-e.jpg"],
-    categorie: "Berline",
+    categorie: "Standard",
     climatisation: true,
     // Propriétés pour l'affichage
     name: "Mercedes Classe E",
@@ -77,7 +77,7 @@ const vehicles: Vehicle[] = [
     statut: "ACTIVE",
     ordre: 2,
     image: ["/assets/images/bmw-5.jpg"],
-    categorie: "Berline",
+    categorie: "Standard",
     climatisation: true,
     name: "BMW Série 5",
     categoryId: "sedan",
@@ -251,7 +251,7 @@ export default function VehicleList({
   // Fonction pour gérer le pluriel des catégories
   const getPluralCategory = (category: string) => {
     const pluralMap: { [key: string]: string } = {
-      Berline: "Berlines",
+      Standard: "Standards",
       SUV: "SUV",
       Minivan: "Minivans",
       Van: "Vans",

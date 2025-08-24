@@ -17,7 +17,7 @@ import SecuriteTab from "./components/SecuriteTab";
 import CartographieTab from "./components/CartographieTab";
 import VehiculeTab from "./components/VehiculeTab";
 
-import { useAuth } from "@/hooks/useAuth";
+import { useAuthAdmin } from "@/hooks/useAuthAdmin";
 
 export default function ParametresPage() {
   const {
@@ -25,7 +25,7 @@ export default function ParametresPage() {
     updateProfile,
     resetPassword,
     loading: authLoading,
-  } = useAuth();
+  } = useAuthAdmin();
 
   // Affichage de chargement si les données ne sont pas encore disponibles
   if (authLoading || !admin) {

@@ -9,16 +9,16 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 
 const vehicleTypes = [
-  { name: "Berline", image: "/assets/images/berline.png" },
+  { name: "Standard", image: "/assets/images/berline.png" },
   { name: "Van / Minivan", image: "/assets/images/van.png" },
   { name: "SUV", image: "/assets/images/suv.png" },
   { name: "Minibus", image: "/assets/images/mini_bus.png" },
   { name: "Taxi standard", image: "/assets/images/taxi.png" },
 ];
 
-export default function Vehicule() {
+export default function VehiculeSection() {
   return (
-    <section className="bg-gray-200 min-h-screen py-8 sm:py-12 md:py-16 px-4 sm:px-6 md:px-8">
+    <section className="bg-[#F0EFEF] relative py-8 sm:py-12 md:py-16 px-4 sm:px-6 md:px-8">
       <div className="max-w-7xl mx-auto">
         {/* Bloc 1 : Titre + Texte + Depuis 2016 */}
         <div className="flex flex-col lg:flex-row items-start justify-between gap-8 sm:gap-10 md:gap-12 mb-8 sm:mb-12 md:mb-16">
@@ -29,7 +29,7 @@ export default function Vehicule() {
             <p className="text-sm sm:text-base md:text-lg text-gray-600 leading-relaxed">
               Vous pouvez facilement parcourir et filtrer votre recherche par
               type de véhicule. Cette fonctionnalité vous permet de choisir
-              entre berlines, vans, SUV ou autres options, selon vos
+              entre standards, vans, SUV ou autres options, selon vos
               préférences, le nombre de passagers et vos besoins spécifiques
               pour chaque trajet.
             </p>

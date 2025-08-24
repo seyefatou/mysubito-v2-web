@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { Icon } from "@iconify/react";
 import {
   MapPin,
   Calendar,
@@ -335,6 +336,12 @@ function DateTimePicker({
     }
     return "00";
   });
+  const [tempSelectedDay, setTempSelectedDay] = useState<number | null>(() => {
+    if (value) {
+      return value.getDate();
+    }
+    return null;
+  });
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -524,6 +531,8 @@ function DateTimePicker({
   const handleDateSelect = (day: number) => {
     if (isDateDisabled(day)) return;
 
+    setTempSelectedDay(day);
+
     const newDate = new Date(
       currentMonth.getFullYear(),
       currentMonth.getMonth(),
@@ -573,18 +582,6 @@ function DateTimePicker({
 
       setSelectedHour(hourToSet.toString().padStart(2, "0"));
       setSelectedMinute(minuteToSet);
-
-      // Créer la date finale avec les heures et minutes correctes
-      const finalDate = new Date(
-        currentMonth.getFullYear(),
-        currentMonth.getMonth(),
-        day,
-        hourToSet,
-        parseInt(minuteToSet),
-        0,
-        0
-      );
-      onChange(finalDate);
     } else {
       // Pour les autres jours, utiliser les valeurs par défaut ou courantes
       const availableHours = getAvailableHours(newDate);
@@ -592,16 +589,9 @@ function DateTimePicker({
         const currentHour = parseInt(selectedHour);
         if (!availableHours.includes(currentHour)) {
           setSelectedHour(availableHours[0].toString().padStart(2, "0"));
-          newDate.setHours(availableHours[0]);
           setSelectedMinute("00");
-          newDate.setMinutes(0);
-        } else {
-          newDate.setHours(parseInt(selectedHour));
-          newDate.setMinutes(parseInt(selectedMinute));
         }
       }
-
-      onChange(newDate);
     }
   };
 
@@ -639,11 +629,14 @@ function DateTimePicker({
   };
 
   const isSelected = (day: number) => {
-    if (!value) return false;
+    if (!value && !tempSelectedDay) return false;
+    const dayToCheck = tempSelectedDay || (value ? value.getDate() : null);
     return (
-      day === value.getDate() &&
-      currentMonth.getMonth() === value.getMonth() &&
-      currentMonth.getFullYear() === value.getFullYear()
+      day === dayToCheck &&
+      currentMonth.getMonth() ===
+        (value ? value.getMonth() : currentMonth.getMonth()) &&
+      currentMonth.getFullYear() ===
+        (value ? value.getFullYear() : currentMonth.getFullYear())
     );
   };
 
@@ -696,8 +689,8 @@ function DateTimePicker({
             <div
               className={`${
                 isMobile
-                  ? "fixed bottom-0 left-0 right-0 rounded-t-2xl max-h-[85vh] transition-transform transform translate-y-0"
-                  : "absolute mt-2 w-full max-w-[320px] rounded-xl right-0 md:left-0"
+                  ? "fixed bottom-0 left-0 right-0 rounded-t-2xl  max-h-[85vh] transition-transform transform translate-y-0"
+                  : "absolute mt-2 w-full min-w-[780px] rounded-xl right-0 md:left-0 z-[9999] bottom-0 left-0 "
               } bg-white shadow-lg z-50`}
             >
               <div className="bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white px-4 py-3 sm:py-2 rounded-t-2xl sm:rounded-t-xl font-semibold flex items-center justify-between">
@@ -712,7 +705,7 @@ function DateTimePicker({
                 )}
               </div>
 
-              <div className="p-4 overflow-y-auto max-h-[calc(85vh-60px)] sm:max-h-none">
+              <div className="p-4 overflow-y-auto max-h-[calc(85vh-60px)] sm:max-h-[500px]">
                 <div className="flex items-center justify-between mb-4">
                   <button
                     onClick={() => handleMonthChange("prev")}
@@ -743,14 +736,14 @@ function DateTimePicker({
                   ))}
                 </div>
 
-                <div className="grid grid-cols-7 gap-1 mb-4">
+                <div className="grid grid-cols-7 gap-2 mb-4">
                   {days.map((day, index) => (
                     <button
                       key={index}
                       onClick={() => day && handleDateSelect(day)}
                       disabled={!day || isDateDisabled(day)}
                       className={`
-                        h-9 w-9 sm:h-8 sm:w-8 rounded-full text-sm font-medium transition-colors
+                        h-10 w-10 sm:h-9 sm:w-9 rounded-full text-sm font-medium transition-colors
                         ${!day ? "invisible" : ""}
                         ${isDateDisabled(day!) ? "bg-gray-100 text-gray-400 cursor-not-allowed" : ""}
                         ${isToday(day!) && !isDateDisabled(day!) ? "border-2 border-pink-300" : ""}
@@ -785,23 +778,15 @@ function DateTimePicker({
                         value={selectedHour}
                         onChange={(e) => {
                           setSelectedHour(e.target.value);
-                          if (value) {
-                            const newDate = new Date(value);
-                            newDate.setHours(parseInt(e.target.value));
-
-                            // Vérifier et ajuster les minutes si nécessaire
-                            const availableMinutes = getAvailableMinutes(
-                              parseInt(e.target.value)
-                            );
-                            if (
-                              !availableMinutes.includes(selectedMinute) &&
-                              availableMinutes.length > 0
-                            ) {
-                              setSelectedMinute(availableMinutes[0]);
-                              newDate.setMinutes(parseInt(availableMinutes[0]));
-                            }
-
-                            onChange(newDate);
+                          // Vérifier et ajuster les minutes si nécessaire
+                          const availableMinutes = getAvailableMinutes(
+                            parseInt(e.target.value)
+                          );
+                          if (
+                            !availableMinutes.includes(selectedMinute) &&
+                            availableMinutes.length > 0
+                          ) {
+                            setSelectedMinute(availableMinutes[0]);
                           }
                         }}
                         className="flex-1 border border-gray-200 rounded-lg px-3 py-2.5 text-sm"
@@ -822,11 +807,6 @@ function DateTimePicker({
                         value={selectedMinute}
                         onChange={(e) => {
                           setSelectedMinute(e.target.value);
-                          if (value) {
-                            const newDate = new Date(value);
-                            newDate.setMinutes(parseInt(e.target.value));
-                            onChange(newDate);
-                          }
                         }}
                         className="flex-1 border border-gray-200 rounded-lg px-3 py-2.5 text-sm"
                       >
@@ -848,7 +828,23 @@ function DateTimePicker({
                 </div>
 
                 <button
-                  onClick={() => setActiveDropdown(null)}
+                  onClick={() => {
+                    // Créer la date finale avec les heures et minutes sélectionnées
+                    const dayToUse =
+                      tempSelectedDay ||
+                      (value ? value.getDate() : new Date().getDate());
+                    const finalDate = new Date(
+                      currentMonth.getFullYear(),
+                      currentMonth.getMonth(),
+                      dayToUse,
+                      parseInt(selectedHour),
+                      parseInt(selectedMinute),
+                      0,
+                      0
+                    );
+                    onChange(finalDate);
+                    setActiveDropdown(null);
+                  }}
                   className="mt-4 w-full bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white py-3 rounded-full font-medium hover:opacity-90 transition-opacity"
                 >
                   Appliquer
@@ -864,7 +860,7 @@ function DateTimePicker({
 
 // ------------------- VehicleCategorySelect Component -------------------
 const vehicleCategories = [
-  { id: "sedan", name: "Berline" },
+  { id: "sedan", name: "Standard" },
   { id: "suv", name: "SUV" },
   { id: "minivan", name: "Minivan" },
   { id: "van", name: "Van" },
@@ -1065,6 +1061,9 @@ export default function TransferSearchComponent({
   const [roundTrip, setRoundTrip] = useState<"one_way" | "round_trip">(
     "one_way"
   );
+  const [airportDirection, setAirportDirection] = useState<
+    "to_airport" | "from_airport"
+  >("to_airport");
   const [activeDropdown, setActiveDropdown] = useState<DropdownType>(null);
   const [invertDepartureArrival, setInvertDepartureArrival] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
@@ -1177,6 +1176,7 @@ export default function TransferSearchComponent({
         vehiclesList: [],
         searchDetails: undefined,
       });
+      console.log("🔍 Réinitialisation du formulaire", vehiculeliste);
     }
   };
 
@@ -1278,7 +1278,7 @@ export default function TransferSearchComponent({
           if (result.status === 200 && result.data && result.data.list) {
             foundVehicles = result.data.list;
             setVehiculeliste(foundVehicles);
-            console.log(`✅ ${vehiculeliste} trajets/véhicules trouvés`);
+            console.log(`✅ ${foundVehicles.length} trajets/véhicules trouvés`);
 
             // Afficher les détails dans la console
             foundVehicles.forEach((trajet, index) => {
@@ -1349,55 +1349,104 @@ Trajet ${index + 1}:
   };
 
   return (
-    <div className="w-full rounded-3xl max-w-6xl mt-4 sm:mt-10 px-2 sm:px-4">
-      {/* Boutons de sélection du type de trajet */}
-      <div className="flex flex-col sm:flex-row justify-between items-stretch gap-2">
-        {/* Bloc 1 : Type de transfert */}
-        <div className="bg-white rounded-t-2xl sm:rounded-t-3xl p-3 sm:p-4 md:p-2 w-full sm:w-auto">
-          <div className="flex gap-2 md:gap-4 justify-center sm:justify-start">
-            <button
-              className={`px-4 sm:px-4 py-2 sm:py-1 rounded-full font-semibold transition text-sm md:text-base flex items-center gap-2 ${
-                tripType === "aeroport"
-                  ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white"
-                  : "bg-gray-100 text-black"
-              }`}
-              onClick={() => setTripType("aeroport")}
-            >
-              <Plane size={16} className="hidden sm:inline" />
-              <span>Transfert Aéroport</span>
-            </button>
+    <div className="w-full rounded-3xl mal mt-4 sm:mt-10 px-2 sm:px-4">
+      {/* Blocs 1 et 2 (Haut) */}
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center ">
+        {/* Bloc 1 : Transfert Aéroport */}
+
+        <div className="bg-white rounded-t-4xl p-2 sm:p-3 w-full lg:w-auto">
+          <div className="flex flex-col gap-3 sm:gap-4">
+            {/* Type de trajet */}
+
+            <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 justify-start">
+              <button
+                className={`px-3 sm:px-4 py-2 flex text-xs sm:text-sm items-center gap-1 sm:gap-2 whitespace-nowrap rounded-full font-semibold transition ${
+                  tripType === "aeroport"
+                    ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white"
+                    : "bg-white-200 text-black"
+                }`}
+                onClick={() => setTripType("aeroport")}
+              >
+                <Plane size={16} className="w-4 h-4 sm:w-5 sm:h-5" />
+                <span className="hidden sm:inline">Transfert Aéroport</span>
+                <span className="sm:hidden">Aéroport</span>
+              </button>
+            </div>
           </div>
         </div>
+        {/* Direction aéroport (seulement si transfert aéroport sélectionné) */}
+        {tripType === "aeroport" && (
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 bg-white sm:rounded-t-4xl p-2 sm:p-3 justify-start w-full lg:w-auto">
+            <button
+              className={`px-3 sm:px-4 py-2 flex text-xs sm:text-sm items-center gap-1 sm:gap-2 whitespace-nowrap rounded-full font-semibold transition ${
+                airportDirection === "to_airport"
+                  ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+              }`}
+              onClick={() => {
+                setAirportDirection("to_airport");
+                setInvertDepartureArrival(false);
+              }}
+            >
+              <Icon
+                icon="mdi:airplane-takeoff"
+                className="w-4 h-4 sm:w-5 sm:h-5"
+              />
+              <span className="hidden sm:inline">Vers l&apos;aéroport</span>
+              <span className="sm:hidden">Vers</span>
+            </button>
+            <button
+              className={`px-3 sm:px-4 py-2 flex text-xs sm:text-sm items-center gap-1 sm:gap-2 whitespace-nowrap rounded-full font-semibold transition ${
+                airportDirection === "from_airport"
+                  ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+              }`}
+              onClick={() => {
+                setAirportDirection("from_airport");
+                setInvertDepartureArrival(true);
+              }}
+            >
+              <Icon
+                icon="mdi:airplane-landing"
+                className="w-4 h-4 sm:w-5 sm:h-5"
+              />
+              <span className="hidden sm:inline">Depuis l&apos;aéroport</span>
+              <span className="sm:hidden">Depuis</span>
+            </button>
+          </div>
+        )}
 
         {/* Bloc 2 : Aller simple / Aller retour */}
-        <div className="bg-white rounded-t-2xl sm:rounded-t-3xl w-full sm:w-auto flex justify-center sm:justify-end">
-          <div className="flex gap-0">
+        <div className="bg-white sm:rounded-t-4xl sm:mt-4 text-sm flex justify-center lg:justify-end w-full lg:w-auto">
+          <div className="flex gap-2 sm:gap-4">
             <button
-              className={`px-4 sm:px-6 py-2.5 rounded-tl-2xl sm:rounded-tl-3xl rounded-br-2xl sm:rounded-br-3xl font-medium transition text-xs sm:text-sm ${
+              className={`p-2 sm:p-3 px-4 sm:px-6 lg:px-10 text-xs sm:text-sm font-semibold transition ${
                 roundTrip === "one_way"
-                  ? "bg-[#ec5578] text-white"
-                  : "bg-white text-gray-600"
+                  ? "bg-gradient-to-r rounded-tl-4xl rounded-br-4xl from-[#f24c74] to-[#f67773] text-white"
+                  : "bg-white-200 text-black"
               }`}
               onClick={() => setRoundTrip("one_way")}
             >
-              Aller - Simple
+              <span className="hidden sm:inline">Aller - Simple</span>
+              <span className="sm:hidden">Simple</span>
             </button>
             <button
-              className={`px-4 sm:px-6 py-2.5 rounded-tr-2xl sm:rounded-tr-3xl rounded-bl-2xl sm:rounded-bl-3xl font-medium transition text-xs sm:text-sm ${
+              className={`p-2 sm:p-3 px-4 sm:px-6 lg:px-10 text-xs sm:text-sm font-semibold transition ${
                 roundTrip === "round_trip"
-                  ? "bg-[#ec5578] text-white"
-                  : "bg-white text-gray-600"
+                  ? "bg-gradient-to-r rounded-tr-4xl rounded-bl-4xl from-[#f24c74] to-[#f67773] text-white"
+                  : "bg-white-200 text-black"
               }`}
               onClick={() => setRoundTrip("round_trip")}
             >
-              Aller - Retour
+              <span className="hidden sm:inline">Aller - Retour</span>
+              <span className="sm:hidden">Retour</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Formulaire principal */}
-      <div className="bg-white rounded-b-2xl sm:rounded-b-3xl p-3 sm:p-4 md:p-6 shadow-md">
+      {/* Bloc 3 : Formulaire modernisé */}
+      <div className="bg-white rounded-b-lg p-3 sm:p-4 py-4 sm:py-6 shadow-md">
         {/* Message d'erreur si les villes ne se chargent pas */}
         {locationsError && (
           <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm flex items-center gap-2">
@@ -1414,214 +1463,179 @@ Trajet ${index + 1}:
           </div>
         )}
 
-        {/* Checkbox pour inverser départ/arrivée */}
-        <div className="mb-4 flex items-center">
-          <div className="relative">
-            <input
-              type="checkbox"
-              id="invertDepartureArrival"
-              checked={invertDepartureArrival}
-              onChange={(e) => setInvertDepartureArrival(e.target.checked)}
-              className="sr-only"
-            />
-            <label
-              htmlFor="invertDepartureArrival"
-              className={`block w-4 h-4 rounded border-2 cursor-pointer transition-all ${
-                invertDepartureArrival
-                  ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] border-[#f24c74]"
-                  : "bg-white border-gray-300"
-              }`}
-            >
-              {invertDepartureArrival && (
-                <svg
-                  className="w-3 h-3 text-white"
-                  fill="none"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path d="M5 13l4 4L19 7"></path>
-                </svg>
-              )}
-            </label>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSubmit();
+          }}
+          className="flex relative justify-between flex-col gap-y-3 items-stretch px-2 w-full rounded-lg border-gray-200 transition-colors duration-300 bg-white/90"
+        >
+          {/* Première ligne - Aller */}
+          <div className="flex flex-col lg:flex-row items-stretch justify-between gap-y-3 lg:gap-y-0 lg:gap-x-4 xl:gap-x-6">
+            <div className="flex-1">
+              <AirportSelect
+                label="Point de départ"
+                dropdownId="depart-aller"
+                activeDropdown={activeDropdown}
+                setActiveDropdown={setActiveDropdown}
+                isAirport={invertDepartureArrival ? true : false}
+                value={departureAller}
+                onChange={setDepartureAller}
+                required
+                error={showErrors && !departureAller}
+                showDivider={false}
+                locations={locations}
+                isLoading={isLoadingLocations}
+              />
+            </div>
+            <div className="flex-1">
+              <AirportSelect
+                label="Point d'arrivée"
+                dropdownId="arrivee-aller"
+                activeDropdown={activeDropdown}
+                setActiveDropdown={setActiveDropdown}
+                isAirport={invertDepartureArrival ? false : true}
+                value={arrivalAller}
+                onChange={setArrivalAller}
+                required
+                error={showErrors && !arrivalAller}
+                showDivider={true}
+                locations={locations}
+                isLoading={isLoadingLocations}
+              />
+            </div>
+            <div className="flex-1">
+              <DateTimePicker
+                label="Date & Heure départ"
+                dropdownId="date-aller"
+                activeDropdown={activeDropdown}
+                setActiveDropdown={setActiveDropdown}
+                value={dateAller}
+                onChange={setDateAller}
+                required
+                error={showErrors && !dateAller}
+                showDivider={true}
+              />
+            </div>
+            <div className="flex-1">
+              <VehicleCategorySelect
+                dropdownId="vehicle-category"
+                activeDropdown={activeDropdown}
+                setActiveDropdown={setActiveDropdown}
+                value={vehicleCategory}
+                onChange={setVehicleCategory}
+                required
+                error={showErrors && !vehicleCategory}
+                showDivider={true}
+              />
+            </div>
+            {/* Boutons d'action */}
+            <div className="flex justify-center lg:justify-end mt-4 lg:mt-0 gap-3">
+              <button
+                type="button"
+                onClick={resetForm}
+                className="font-medium px-4 sm:px-6 py-2 sm:py-3 rounded-full transition-all text-sm sm:text-base border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 active:scale-95 flex items-center justify-center gap-2"
+              >
+                <RotateCcw size={16} className="w-4 h-4 sm:w-5 sm:h-5" />
+                <span className="hidden sm:inline">Réinitialiser</span>
+                <span className="sm:hidden">Reset</span>
+              </button>
+              <button
+                type="submit"
+                disabled={isSearching || isLoadingLocations}
+                className="bg-gradient-to-r flex items-center gap-2 from-[#f24c74] to-[#f67773] text-white font-medium px-4 sm:px-6 py-2 sm:py-3 rounded-full hover:from-[#e03e5c] hover:to-[#e55a59] transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
+              >
+                {isLoadingLocations ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span className="hidden sm:inline">Chargement...</span>
+                    <span className="sm:hidden">...</span>
+                  </>
+                ) : isSearching ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span className="hidden sm:inline">Recherche...</span>
+                    <span className="sm:hidden">...</span>
+                  </>
+                ) : (
+                  <>
+                    <Search className="w-4 h-4 sm:w-5 sm:h-5" />
+                    <span className="hidden sm:inline">Rechercher</span>
+                    <span className="sm:hidden">Recherche</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
-          <label
-            htmlFor="invertDepartureArrival"
-            className="ml-2 text-xs sm:text-sm text-gray-700 cursor-pointer"
-          >
-            Départ depuis l&apos;aéroport
-          </label>
-        </div>
 
-        <div className="flex flex-col gap-4 md:gap-6">
-          {/* Section Aller */}
-          <div>
-            <div className="flex flex-col md:flex-row gap-3 md:gap-1 items-stretch">
-              <div className="flex-1 md:flex-none md:w-60">
+          {/* Deuxième ligne - Retour (si Aller-Retour sélectionné) */}
+          {roundTrip === "round_trip" && (
+            <div className="flex flex-col border-t border-gray-200 pt-4 lg:flex-row gap-y-3 lg:gap-y-0 lg:gap-x-4 xl:gap-x-6">
+              <div className="flex-1">
                 <AirportSelect
-                  label="Point de départ"
-                  dropdownId="depart-aller"
-                  activeDropdown={activeDropdown}
-                  setActiveDropdown={setActiveDropdown}
-                  isAirport={invertDepartureArrival ? true : false}
-                  value={departureAller}
-                  onChange={setDepartureAller}
-                  required
-                  error={showErrors && !departureAller}
-                  showDivider={false}
-                  locations={locations}
-                  isLoading={isLoadingLocations}
-                />
-              </div>
-              <div className="flex-1 md:flex-none md:w-60">
-                <AirportSelect
-                  label="Point d'arrivée"
-                  dropdownId="arrivee-aller"
+                  label="Point de départ (retour)"
+                  dropdownId="depart-retour"
                   activeDropdown={activeDropdown}
                   setActiveDropdown={setActiveDropdown}
                   isAirport={invertDepartureArrival ? false : true}
-                  value={arrivalAller}
-                  onChange={setArrivalAller}
+                  value={departureRetour}
+                  onChange={setDepartureRetour}
                   required
-                  error={showErrors && !arrivalAller}
+                  error={showErrors && !departureRetour}
+                  showDivider={false}
+                  locations={locations}
+                  isLoading={isLoadingLocations}
+                  disabled={true} // DÉSACTIVÉ
+                />
+              </div>
+              <div className="flex-1">
+                <AirportSelect
+                  label="Point d'arrivée (retour)"
+                  dropdownId="arrivee-retour"
+                  activeDropdown={activeDropdown}
+                  setActiveDropdown={setActiveDropdown}
+                  isAirport={invertDepartureArrival ? true : false}
+                  value={arrivalRetour}
+                  onChange={setArrivalRetour}
+                  required
+                  error={showErrors && !arrivalRetour}
                   showDivider={true}
                   locations={locations}
                   isLoading={isLoadingLocations}
+                  disabled={true} // DÉSACTIVÉ
                 />
               </div>
-              <div className="flex-1 md:flex-none md:w-60">
+              <div className="flex-1">
                 <DateTimePicker
-                  label="Date & Heure départ"
-                  dropdownId="date-aller"
+                  label="Date & Heure retour"
+                  dropdownId="date-retour"
                   activeDropdown={activeDropdown}
                   setActiveDropdown={setActiveDropdown}
-                  value={dateAller}
-                  onChange={setDateAller}
+                  value={dateRetour}
+                  onChange={setDateRetour}
                   required
-                  error={showErrors && !dateAller}
-                  showDivider={true}
-                />
-              </div>
-              <div className="flex-1 md:flex-none md:w-60">
-                <VehicleCategorySelect
-                  dropdownId="vehicle-category"
-                  activeDropdown={activeDropdown}
-                  setActiveDropdown={setActiveDropdown}
-                  value={vehicleCategory}
-                  onChange={setVehicleCategory}
-                  required
-                  error={showErrors && !vehicleCategory}
+                  error={showErrors && !dateRetour}
+                  minDate={dateAller}
                   showDivider={true}
                 />
               </div>
             </div>
-          </div>
-
-          {/* Section Retour (si aller-retour) */}
-          {roundTrip === "round_trip" && (
-            <>
-              <div className="border-t pt-4 md:pt-6">
-                <div className="flex items-center justify-between mb-3"></div>
-                <div className="flex flex-col md:flex-row gap-3 md:gap-1 items-stretch">
-                  <div className="flex-1 md:flex-none md:w-60">
-                    <AirportSelect
-                      label="Point de départ"
-                      dropdownId="depart-retour"
-                      activeDropdown={activeDropdown}
-                      setActiveDropdown={setActiveDropdown}
-                      isAirport={invertDepartureArrival ? false : true}
-                      value={departureRetour}
-                      onChange={setDepartureRetour}
-                      required
-                      error={showErrors && !departureRetour}
-                      showDivider={false}
-                      locations={locations}
-                      isLoading={isLoadingLocations}
-                      disabled={true} // DÉSACTIVÉ
-                    />
-                  </div>
-                  <div className="flex-1 md:flex-none md:w-60">
-                    <AirportSelect
-                      label="Point d'arrivée"
-                      dropdownId="arrivee-retour"
-                      activeDropdown={activeDropdown}
-                      setActiveDropdown={setActiveDropdown}
-                      isAirport={invertDepartureArrival ? true : false}
-                      value={arrivalRetour}
-                      onChange={setArrivalRetour}
-                      required
-                      error={showErrors && !arrivalRetour}
-                      showDivider={true}
-                      locations={locations}
-                      isLoading={isLoadingLocations}
-                      disabled={true} // DÉSACTIVÉ
-                    />
-                  </div>
-                  <div className="flex-1 md:flex-none md:w-60">
-                    <DateTimePicker
-                      label="Date & Heure retour"
-                      dropdownId="date-retour"
-                      activeDropdown={activeDropdown}
-                      setActiveDropdown={setActiveDropdown}
-                      value={dateRetour}
-                      onChange={setDateRetour}
-                      required
-                      error={showErrors && !dateRetour}
-                      minDate={dateAller}
-                      showDivider={true}
-                    />
-                  </div>
-                </div>
-              </div>
-            </>
           )}
+        </form>
 
-          {/* Message d'erreur si champs manquants */}
-          {showErrors && !isFormValid() && (
-            <div className="mt-2 p-3 bg-red-50 border border-red-200 rounded-lg">
-              <p className="text-sm text-red-700 font-medium">
-                Veuillez remplir tous les champs obligatoires :
-              </p>
-              <ul className="mt-1 text-sm text-red-600 list-disc list-inside">
-                {getMissingFields().map((field, index) => (
-                  <li key={index}>{field}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {/* Boutons d'action */}
-          <div className="mt-2 sm:mt-4 flex flex-col sm:flex-row gap-3 justify-center sm:justify-end">
-            <button
-              onClick={resetForm}
-              className="w-full sm:w-auto font-medium px-4 sm:px-6 py-3 rounded-full transition-all text-base border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 active:scale-95 flex items-center justify-center gap-2"
-            >
-              <RotateCcw size={18} />
-              <span>Réinitialiser</span>
-            </button>
-            <button
-              onClick={handleSubmit}
-              disabled={
-                (showErrors && !isFormValid()) ||
-                isLoadingLocations ||
-                isSearching
-              }
-              className={`w-full sm:w-auto font-medium px-6 sm:px-8 py-3 rounded-full transition-all text-base ${
-                isFormValid() && !isLoadingLocations && !isSearching
-                  ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white hover:opacity-90 cursor-pointer active:scale-95"
-                  : "bg-gray-300 text-gray-500 cursor-not-allowed"
-              }`}
-            >
-              {isLoadingLocations
-                ? "Chargement..."
-                : isSearching
-                  ? "Recherche en cours..."
-                  : "Rechercher"}
-            </button>
+        {/* Message d'erreur si champs manquants */}
+        {showErrors && !isFormValid() && (
+          <div className="mt-2 p-3 bg-red-50 border border-red-200 rounded-lg">
+            <p className="text-sm text-red-700 font-medium">
+              Veuillez remplir tous les champs obligatoires :
+            </p>
+            <ul className="mt-1 text-sm text-red-600 list-disc list-inside">
+              {getMissingFields().map((field, index) => (
+                <li key={index}>{field}</li>
+              ))}
+            </ul>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
