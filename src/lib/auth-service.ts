@@ -89,6 +89,14 @@ export interface ApiError {
   statusCode: number;
 }
 
+interface ResetPasswordResponse {
+  status: number;
+  message: string;
+  data?: {
+    success: boolean;
+  };
+}
+
 // Service d'authentification
 export const authService = {
   // Connexion
@@ -191,6 +199,40 @@ export const authService = {
   // Obtenir le token d'accès
   getAccessToken(): string | null {
     return localStorage.getItem("access_token");
+  },
+
+  async resetPassword(
+    token: string,
+    newPassword: string
+  ): Promise<ResetPasswordResponse> {
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/auth/customer/reset-password`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            newPassword,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Erreur API: ${response.status}`);
+      }
+
+      const data: ResetPasswordResponse = await response.json();
+      return data;
+    } catch (error) {
+      console.error(
+        "Erreur lors de la réinitialisation du mot de passe:",
+        error
+      );
+      throw error;
+    }
   },
 };
 

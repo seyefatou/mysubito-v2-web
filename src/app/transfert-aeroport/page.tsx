@@ -2,12 +2,12 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import HeroSection from "@/components/HeroSection";
 import VillesDispo from "@/components/Villes-dispo";
 import VehicleList from "@/components/VehiclesList";
-import StatSection from "@/components/ui/stats";
 import Footer from "@/components/Footer";
+import HeroSectionTransfertAeroport from "@/components/HeroSection-transfert-aeroport";
 
+// Interface pour les locations
 // Interface pour les trajets aéroport
 interface TrajetAeroport {
   id: number;
@@ -66,22 +66,75 @@ export default function TransfertAeroport() {
   const router = useRouter();
   const vehicleListRef = useRef<HTMLDivElement | null>(null);
   const [searchData, setSearchData] = useState({
-    isValid: false,
+    isValid: false, // CHANGER À FALSE POUR CACHER PAR DÉFAUT
     category: "",
     categoryName: "",
-    vehiclesList: [] as TrajetAeroport[], // AJOUT DE LA LISTE DES VÉHICULES
+    vehiclesList: [] as TrajetAeroport[],
     searchDetails: undefined as
       | {
           departure: string;
           arrival: string;
           departureDate: Date | null;
-          returnDate?: Date | null;
-          tripType: "one_way" | "round_trip";
-          tripDirection: "aeroport" | "inter_city";
+          tripType: "one_way";
+          tripDirection: "aeroport";
           fromAirport: boolean;
         }
       | undefined,
   });
+
+  // Vérifier s'il y a des résultats de recherche dans localStorage
+  useEffect(() => {
+    const storedResults = localStorage.getItem("searchResults");
+    const storedParams = localStorage.getItem("searchParams");
+
+    if (storedResults && storedParams) {
+      try {
+        const results = JSON.parse(storedResults);
+        const params = JSON.parse(storedParams);
+
+        // Vérifier que c'est bien pour un trajet aéroport
+        if (params.tripType === "aeroport_shuttle") {
+          // Convertir l'ID de catégorie en nom
+          const vehicleCategories = [
+            { id: "sedan", name: "Berline" },
+            { id: "suv", name: "SUV" },
+            { id: "minivan", name: "Minivan" },
+            { id: "van", name: "Van" },
+          ];
+
+          const selectedCategory = vehicleCategories.find(
+            (cat) => cat.id === params.vehicleCategory
+          );
+          const categoryName = selectedCategory
+            ? selectedCategory.name
+            : "Berline";
+
+          setSearchData({
+            isValid: true,
+            category: params.vehicleCategory || "",
+            categoryName: categoryName,
+            vehiclesList: results,
+            searchDetails: {
+              departure: params.departureCity,
+              arrival: params.arrivalCity,
+              departureDate: params.departureDate
+                ? new Date(params.departureDate)
+                : null,
+              tripType: "one_way" as const,
+              tripDirection: "aeroport" as const,
+              fromAirport: params.airportDirection === "from_airport",
+            },
+          });
+
+          // Nettoyer localStorage après avoir récupéré les données
+          localStorage.removeItem("searchResults");
+          localStorage.removeItem("searchParams");
+        }
+      } catch (error) {
+        console.error("Erreur lors de la récupération des résultats:", error);
+      }
+    }
+  }, []);
 
   const isMaintenance = process.env.NEXT_PUBLIC_ENV;
   if (isMaintenance === "development") {
@@ -92,7 +145,7 @@ export default function TransfertAeroport() {
     isValid: boolean;
     category: string;
     categoryName: string;
-    vehiclesList?: TrajetAeroport[]; // TYPE OPTIONNEL
+    vehiclesList?: TrajetAeroport[];
     searchDetails?: {
       departure: string;
       arrival: string;
@@ -103,27 +156,47 @@ export default function TransfertAeroport() {
       fromAirport: boolean;
     };
   }) => {
+    console.log("🔍 Recherche soumise:", data);
     setSearchData({
-      ...data,
-      vehiclesList: data.vehiclesList || [], // S&apos;ASSURER QUE LA LISTE EXISTE
-      searchDetails: data.searchDetails || undefined,
+      isValid: data.isValid,
+      category: data.category,
+      categoryName: data.categoryName,
+      vehiclesList: data.vehiclesList || [],
+      searchDetails:
+        data.searchDetails && data.searchDetails.departureDate
+          ? {
+              departure: data.searchDetails.departure,
+              arrival: data.searchDetails.arrival,
+              departureDate: data.searchDetails.departureDate,
+              tripType: "one_way" as const,
+              tripDirection: "aeroport" as const,
+              fromAirport: data.searchDetails.fromAirport,
+            }
+          : undefined,
     });
   };
 
-  // Scroll automatique quand searchData devient valide
+  // Scroll automatique à chaque recherche
   useEffect(() => {
-    if (searchData.isValid && vehicleListRef.current) {
-      vehicleListRef.current.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+    if (
+      searchData.isValid &&
+      vehicleListRef.current &&
+      searchData.vehiclesList.length > 0
+    ) {
+      // Petit délai pour s'assurer que le DOM est mis à jour
+      setTimeout(() => {
+        vehicleListRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }, 100);
     }
-  }, [searchData.isValid]);
+  }, [searchData.vehiclesList, searchData.isValid]); // Ajout de searchData.isValid pour capturer les changements depuis localStorage
 
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
-      <HeroSection typeSearch="flight" onSearchSubmit={handleSearchSubmit} />
+      <HeroSectionTransfertAeroport onSearchSubmit={handleSearchSubmit} />
 
       {/* VehicleList avec vague décorative */}
       {searchData.isValid && (
@@ -153,7 +226,7 @@ export default function TransfertAeroport() {
             />
           </div>
           {/* Stats Section */}
-          <StatSection />
+          {/* <StatSection /> */}
         </div>
       )}
 

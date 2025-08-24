@@ -1,12 +1,25 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Header from "@/components/Header";
-import { 
-  Car, MapPin, Calendar, Users, Settings, Check, Briefcase, Luggage, 
-  Clock, Dog, Baby, Navigation, ArrowRight, MessageSquare
+import {
+  Car,
+  MapPin,
+  Calendar,
+  Users,
+  Settings,
+  Check,
+  Briefcase,
+  Luggage,
+  Clock,
+  Dog,
+  Baby,
+  Navigation,
+  ArrowRight,
+  MessageSquare,
 } from "lucide-react";
+import Image from "next/image";
 
 interface Vehicle {
   id: number;
@@ -43,7 +56,7 @@ interface ExtrasState {
   nombreSiegesBebe: number;
 }
 
-export default function BookingFinalization() {
+function BookingFinalizationContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
@@ -56,7 +69,7 @@ export default function BookingFinalization() {
   const prices = {
     prixAdresseSupplementaire: 10000,
     prixSiegeBebe: 5000,
-    prixAnimalCompagnie: 10000
+    prixAnimalCompagnie: 10000,
   };
 
   // État pour les extras aller
@@ -64,7 +77,7 @@ export default function BookingFinalization() {
     adresseSupplementaire: false,
     siegeBebe: false,
     animalCompagnie: false,
-    nombreSiegesBebe: 1
+    nombreSiegesBebe: 1,
   });
 
   // État pour les extras retour
@@ -72,19 +85,19 @@ export default function BookingFinalization() {
     adresseSupplementaire: false,
     siegeBebe: false,
     animalCompagnie: false,
-    nombreSiegesBebe: 1
+    nombreSiegesBebe: 1,
   });
 
-  const [escalesAller, setEscalesAller] = useState(['']);
-  const [escalesRetour, setEscalesRetour] = useState(['']);
-  
+  const [escalesAller, setEscalesAller] = useState([""]);
+  const [escalesRetour, setEscalesRetour] = useState([""]);
+
   const [passengerDetails, setPassengerDetails] = useState({
     firstName: "",
     lastName: "",
     email: "",
     phone: "",
     address: "",
-    specialRequests: ""
+    specialRequests: "",
   });
 
   useEffect(() => {
@@ -95,7 +108,7 @@ export default function BookingFinalization() {
       if (vehicleData && tripData) {
         const parsedVehicle = JSON.parse(decodeURIComponent(vehicleData));
         const parsedTrip = JSON.parse(decodeURIComponent(tripData));
-        
+
         setVehicle(parsedVehicle);
         setTripInfo(parsedTrip);
       }
@@ -108,47 +121,51 @@ export default function BookingFinalization() {
 
   // Vérifier si la différence entre aller et retour dépasse 3h
   const shouldChargeDoubleFare = () => {
-    if (!tripInfo || tripInfo.type !== "round_trip" || !tripInfo.returnDate) return false;
-    
+    if (!tripInfo || tripInfo.type !== "round_trip" || !tripInfo.returnDate)
+      return false;
+
     const departureTime = new Date(tripInfo.departureDate).getTime();
     const returnTime = new Date(tripInfo.returnDate).getTime();
     const diffHours = Math.abs(returnTime - departureTime) / (1000 * 60 * 60);
-    
+
     return diffHours > 3;
   };
 
-  const handleExtraToggle = (extra: keyof Omit<ExtrasState, 'nombreSiegesBebe'>, isAller: boolean) => {
+  const handleExtraToggle = (
+    extra: keyof Omit<ExtrasState, "nombreSiegesBebe">,
+    isAller: boolean
+  ) => {
     const setExtras = isAller ? setExtrasAller : setExtrasRetour;
     const setEscales = isAller ? setEscalesAller : setEscalesRetour;
-    
-    setExtras(prev => ({ ...prev, [extra]: !prev[extra] }));
-    
-    if (extra === 'adresseSupplementaire') {
+
+    setExtras((prev) => ({ ...prev, [extra]: !prev[extra] }));
+
+    if (extra === "adresseSupplementaire") {
       const currentExtras = isAller ? extrasAller : extrasRetour;
       if (!currentExtras.adresseSupplementaire) {
-        setEscales(['']);
+        setEscales([""]);
       }
     }
   };
 
   const handleSiegeBebeName = (count: number, isAller: boolean) => {
     const setExtras = isAller ? setExtrasAller : setExtrasRetour;
-    setExtras(prev => ({ ...prev, nombreSiegesBebe: count }));
+    setExtras((prev) => ({ ...prev, nombreSiegesBebe: count }));
   };
 
   const addEscale = (isAller: boolean) => {
     const escales = isAller ? escalesAller : escalesRetour;
     const setEscales = isAller ? setEscalesAller : setEscalesRetour;
-    
+
     if (escales.length < 5) {
-      setEscales([...escales, '']);
+      setEscales([...escales, ""]);
     }
   };
 
   const removeEscale = (index: number, isAller: boolean) => {
     const escales = isAller ? escalesAller : escalesRetour;
     const setEscales = isAller ? setEscalesAller : setEscalesRetour;
-    
+
     const newEscales = escales.filter((_, i) => i !== index);
     setEscales(newEscales);
   };
@@ -156,7 +173,7 @@ export default function BookingFinalization() {
   const updateEscale = (index: number, value: string, isAller: boolean) => {
     const escales = isAller ? escalesAller : escalesRetour;
     const setEscales = isAller ? setEscalesAller : setEscalesRetour;
-    
+
     const newEscales = [...escales];
     newEscales[index] = value;
     setEscales(newEscales);
@@ -164,9 +181,9 @@ export default function BookingFinalization() {
 
   const calculateTotal = () => {
     if (!tripInfo) return 0;
-    
+
     let basePrice = tripInfo.basePrice;
-    
+
     // Pour aller-retour, déterminer le prix selon la différence de temps
     if (tripInfo.type === "round_trip") {
       if (shouldChargeDoubleFare()) {
@@ -177,12 +194,14 @@ export default function BookingFinalization() {
         basePrice = tripInfo.roundTripPrice || tripInfo.basePrice;
       }
     }
-    
+
     let extrasTotal = 0;
-    
+
     // Extras aller
     if (extrasAller.adresseSupplementaire) {
-      extrasTotal += prices.prixAdresseSupplementaire * escalesAller.filter(e => e.trim() !== '').length;
+      extrasTotal +=
+        prices.prixAdresseSupplementaire *
+        escalesAller.filter((e) => e.trim() !== "").length;
     }
     if (extrasAller.siegeBebe) {
       extrasTotal += prices.prixSiegeBebe * extrasAller.nombreSiegesBebe;
@@ -190,11 +209,13 @@ export default function BookingFinalization() {
     if (extrasAller.animalCompagnie) {
       extrasTotal += prices.prixAnimalCompagnie;
     }
-    
+
     // Extras retour (si aller-retour)
     if (tripInfo.type === "round_trip") {
       if (extrasRetour.adresseSupplementaire) {
-        extrasTotal += prices.prixAdresseSupplementaire * escalesRetour.filter(e => e.trim() !== '').length;
+        extrasTotal +=
+          prices.prixAdresseSupplementaire *
+          escalesRetour.filter((e) => e.trim() !== "").length;
       }
       if (extrasRetour.siegeBebe) {
         extrasTotal += prices.prixSiegeBebe * extrasRetour.nombreSiegesBebe;
@@ -203,12 +224,12 @@ export default function BookingFinalization() {
         extrasTotal += prices.prixAnimalCompagnie;
       }
     }
-    
+
     return basePrice + extrasTotal;
   };
 
   const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('fr-FR').format(price);
+    return new Intl.NumberFormat("fr-FR").format(price);
   };
 
   const formatDate = (dateString: string) => {
@@ -217,7 +238,7 @@ export default function BookingFinalization() {
     return new Intl.DateTimeFormat("fr-FR", {
       day: "numeric",
       month: "long",
-      year: "numeric"
+      year: "numeric",
     }).format(date);
   };
 
@@ -226,15 +247,17 @@ export default function BookingFinalization() {
     const date = new Date(dateString);
     return new Intl.DateTimeFormat("fr-FR", {
       hour: "2-digit",
-      minute: "2-digit"
+      minute: "2-digit",
     }).format(date);
   };
 
   const renderExtrasSection = (isAller: boolean) => {
     const extras = isAller ? extrasAller : extrasRetour;
     const escales = isAller ? escalesAller : escalesRetour;
-    const title = isAller ? "Options supplémentaires - ALLER" : "Options supplémentaires - RETOUR";
-    
+    const title = isAller
+      ? "Options supplémentaires - ALLER"
+      : "Options supplémentaires - RETOUR";
+
     return (
       <div className="mb-8">
         <h3 className="text-xl font-semibold mb-6 text-gray-800">
@@ -247,7 +270,9 @@ export default function BookingFinalization() {
               <input
                 type="checkbox"
                 checked={extras.adresseSupplementaire}
-                onChange={() => handleExtraToggle('adresseSupplementaire', isAller)}
+                onChange={() =>
+                  handleExtraToggle("adresseSupplementaire", isAller)
+                }
                 className="w-5 h-5 text-[#f24c74] rounded focus:ring-2 focus:ring-[#f24c74]"
               />
               <div>
@@ -255,51 +280,58 @@ export default function BookingFinalization() {
                   <Navigation size={18} className="text-gray-600" />
                   Escales supplémentaires
                 </span>
-                <p className="text-sm text-gray-600">Ajoutez des arrêts sur votre trajet (max 5)</p>
+                <p className="text-sm text-gray-600">
+                  Ajoutez des arrêts sur votre trajet (max 5)
+                </p>
               </div>
             </div>
-            <span className="text-gray-600 text-sm">{formatPrice(prices.prixAdresseSupplementaire)} XOF/escale</span>
+            <span className="text-gray-600 text-sm">
+              {formatPrice(prices.prixAdresseSupplementaire)} XOF/escale
+            </span>
           </label>
 
           {extras.adresseSupplementaire && (
-  <div className="ml-4 p-4 bg-gray-50 rounded-lg space-y-3">
-    {escales.map((escale, index) => (
-      <div key={index} className="flex gap-2">
-        <input
-          type="text"
-          placeholder={`Adresse de l'escale ${index + 1}`} // <-- correction ici
-          value={escale}
-          onChange={(e) => updateEscale(index, e.target.value, isAller)}
-          className="flex-1 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#f24c74]"
-        />
-        {escales.length > 1 && (
-          <button
-            type="button"
-            onClick={() => removeEscale(index, isAller)}
-            className="px-3 py-2 text-red-600 hover:bg-red-50 rounded-md transition-colors"
-          >
-            Supprimer
-          </button>
-        )}
-      </div>
-    ))}
+            <div className="ml-4 p-4 bg-gray-50 rounded-lg space-y-3">
+              {escales.map((escale, index) => (
+                <div key={index} className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder={`Adresse de l'escale ${index + 1}`} // <-- correction ici
+                    value={escale}
+                    onChange={(e) =>
+                      updateEscale(index, e.target.value, isAller)
+                    }
+                    className="flex-1 px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#f24c74]"
+                  />
+                  {escales.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => removeEscale(index, isAller)}
+                      className="px-3 py-2 text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                    >
+                      Supprimer
+                    </button>
+                  )}
+                </div>
+              ))}
 
-    {escales.length < 5 && (
-      <button
-        type="button"
-        onClick={() => addEscale(isAller)}
-        className="text-[#f24c74] hover:text-[#f67773] text-sm font-medium"
-      >
-        + Ajouter une escale
-      </button>
-    )}
+              {escales.length < 5 && (
+                <button
+                  type="button"
+                  onClick={() => addEscale(isAller)}
+                  className="text-[#f24c74] hover:text-[#f67773] text-sm font-medium"
+                >
+                  + Ajouter une escale
+                </button>
+              )}
 
-    {escales.length >= 5 && (
-      <p className="text-sm text-gray-500">Nombre maximum d&apos;escales atteint</p>
-    )}
-  </div>
-)}
-
+              {escales.length >= 5 && (
+                <p className="text-sm text-gray-500">
+                  Nombre maximum d&apos;escales atteint
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Siège bébé */}
           <label className="flex items-center justify-between p-4 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
@@ -307,7 +339,7 @@ export default function BookingFinalization() {
               <input
                 type="checkbox"
                 checked={extras.siegeBebe}
-                onChange={() => handleExtraToggle('siegeBebe', isAller)}
+                onChange={() => handleExtraToggle("siegeBebe", isAller)}
                 className="w-5 h-5 text-[#f24c74] rounded focus:ring-2 focus:ring-[#f24c74]"
               />
               <div className="flex items-center gap-2">
@@ -315,22 +347,30 @@ export default function BookingFinalization() {
                 <span className="font-medium">Siège(s) bébé</span>
               </div>
             </div>
-            <span className="text-gray-600 text-sm">{formatPrice(prices.prixSiegeBebe)} XOF/siège</span>
+            <span className="text-gray-600 text-sm">
+              {formatPrice(prices.prixSiegeBebe)} XOF/siège
+            </span>
           </label>
 
           {extras.siegeBebe && (
             <div className="ml-4 p-4 bg-gray-50 rounded-lg">
-              <label className="text-sm text-gray-600 mb-2 block">Nombre de sièges bébé (max 2)</label>
+              <label className="text-sm text-gray-600 mb-2 block">
+                Nombre de sièges bébé (max 2)
+              </label>
               <select
                 value={extras.nombreSiegesBebe}
-                onChange={(e) => handleSiegeBebeName(parseInt(e.target.value), isAller)}
+                onChange={(e) =>
+                  handleSiegeBebeName(parseInt(e.target.value), isAller)
+                }
                 className="px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#f24c74]"
               >
                 <option value={1}>1 siège</option>
                 <option value={2}>2 sièges</option>
               </select>
               <p className="text-sm text-gray-500 mt-2">
-                Total : {formatPrice(prices.prixSiegeBebe * extras.nombreSiegesBebe)} XOF
+                Total :{" "}
+                {formatPrice(prices.prixSiegeBebe * extras.nombreSiegesBebe)}{" "}
+                XOF
               </p>
             </div>
           )}
@@ -341,7 +381,7 @@ export default function BookingFinalization() {
               <input
                 type="checkbox"
                 checked={extras.animalCompagnie}
-                onChange={() => handleExtraToggle('animalCompagnie', isAller)}
+                onChange={() => handleExtraToggle("animalCompagnie", isAller)}
                 className="w-5 h-5 text-[#f24c74] rounded focus:ring-2 focus:ring-[#f24c74]"
               />
               <div className="flex items-center gap-2">
@@ -349,7 +389,9 @@ export default function BookingFinalization() {
                 <span className="font-medium">Animal de compagnie</span>
               </div>
             </div>
-            <span className="text-gray-600 text-sm">{formatPrice(prices.prixAnimalCompagnie)} XOF</span>
+            <span className="text-gray-600 text-sm">
+              {formatPrice(prices.prixAnimalCompagnie)} XOF
+            </span>
           </label>
         </div>
       </div>
@@ -358,13 +400,18 @@ export default function BookingFinalization() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!passengerDetails.firstName || !passengerDetails.lastName || !passengerDetails.email || !passengerDetails.phone || !passengerDetails.address) {
+
+    if (
+      !passengerDetails.firstName ||
+      !passengerDetails.lastName ||
+      !passengerDetails.email ||
+      !passengerDetails.phone ||
+      !passengerDetails.address
+    ) {
       alert("Veuillez remplir tous les champs obligatoires.");
       return;
     }
-    
-    // Afficher le modal de confirmation
+
     setShowConfirmationModal(true);
   };
 
@@ -394,13 +441,17 @@ export default function BookingFinalization() {
         <Header />
         <div className="min-h-screen flex items-center justify-center pt-[64px]">
           <div className="text-center">
-            <h1 className="text-2xl font-bold text-gray-800 mb-4">Informations manquantes</h1>
-            <p className="text-gray-600 mb-6">Les données de réservation sont introuvables.</p>
+            <h1 className="text-2xl font-bold text-gray-800 mb-4">
+              Informations manquantes
+            </h1>
+            <p className="text-gray-600 mb-6">
+              Les données de réservation sont introuvables.
+            </p>
             <button
               onClick={() => router.push("/")}
               className="bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white px-6 py-3 rounded-full hover:opacity-90 transition-opacity"
             >
-              Retour à l'accueil
+              Retour à l&apos;accueil
             </button>
           </div>
         </div>
@@ -410,17 +461,21 @@ export default function BookingFinalization() {
 
   return (
     <>
-      <Header 
-        showReturnButton={true} 
-        returnLink="/transfert-ville" 
-        isAuth={false} 
+      <Header
+      // showReturnButton={true}
+      // returnLink="/transfert-ville"
+      // isAuth={false}
       />
-      
+
       <div className="min-h-screen bg-gray-50 pt-44">
         <div className="container mx-auto px-4 py-8">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-gray-800 mb-2">Finalisation de votre réservation</h1>
-            <p className="text-gray-600">Complétez les informations pour confirmer votre trajet interurbain</p>
+            <h1 className="text-3xl font-bold text-gray-800 mb-2">
+              Finalisation de votre réservation
+            </h1>
+            <p className="text-gray-600">
+              Complétez les informations pour confirmer votre trajet interurbain
+            </p>
           </div>
 
           <div className="grid lg:grid-cols-2 gap-8">
@@ -429,14 +484,20 @@ export default function BookingFinalization() {
               {/* Vehicle Card */}
               <div className="bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white rounded-lg overflow-hidden mb-6">
                 <div className="relative">
-                  <img
-  src={vehicle.image?.[0] || "https://images.unsplash.com/photo-1623869675781-80aa31012a5a?w=800&h=600&fit=crop"}
-  alt={`${vehicle.marque} ${vehicle.model}`} // <-- interpolation correcte
-  className="w-full h-48 object-cover"
-  onError={(e) => {
-    (e.target as HTMLImageElement).src = "/assets/images/vehicle-placeholder.jpg";
-  }}
-/>
+                  <Image
+                    src={
+                      vehicle.image?.[0] ||
+                      "https://images.unsplash.com/photo-1623869675781-80aa31012a5a?w=800&h=600&fit=crop"
+                    }
+                    alt={`${vehicle.marque} ${vehicle.model}`} // <-- interpolation correcte
+                    className="w-full h-48 object-cover"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src =
+                        "/assets/images/vehicle-placeholder.jpg";
+                    }}
+                    width={100}
+                    height={100}
+                  />
 
                   <div className="absolute inset-0 bg-gradient-to-t from-gray-900/70 to-transparent"></div>
                   <div className="absolute top-4 right-4 bg-[#f24c74] text-white px-3 py-1 rounded-md font-semibold text-sm">
@@ -444,7 +505,9 @@ export default function BookingFinalization() {
                   </div>
                 </div>
                 <div className="p-4">
-                  <h2 className="text-2xl font-bold mb-3">{vehicle.marque} {vehicle.model}</h2>
+                  <h2 className="text-2xl font-bold mb-3">
+                    {vehicle.marque} {vehicle.model}
+                  </h2>
                   <div className="grid grid-cols-2 gap-2 text-sm">
                     {vehicle.climatisation && (
                       <div className="flex items-center gap-2">
@@ -478,7 +541,7 @@ export default function BookingFinalization() {
                   <Car size={24} className="text-[#f24c74]" />
                   Résumé du trajet
                 </h3>
-                
+
                 <div className="space-y-4">
                   {/* Aller */}
                   <div className="border-l-4 border-[#f24c74] pl-4">
@@ -504,12 +567,16 @@ export default function BookingFinalization() {
                   {/* Retour (si aller-retour) */}
                   {tripInfo.type === "round_trip" && tripInfo.returnDate && (
                     <div className="border-l-4 border-[#f67773] pl-4">
-                      <p className="text-sm text-gray-600 mb-1">Trajet retour</p>
+                      <p className="text-sm text-gray-600 mb-1">
+                        Trajet retour
+                      </p>
                       <div className="flex items-center gap-2 mb-2">
                         <MapPin size={16} className="text-gray-400" />
                         <span className="font-medium">{tripInfo.arrival}</span>
                         <ArrowRight size={16} className="text-gray-400" />
-                        <span className="font-medium">{tripInfo.departure}</span>
+                        <span className="font-medium">
+                          {tripInfo.departure}
+                        </span>
                       </div>
                       <div className="flex items-center gap-4 text-sm text-gray-600">
                         <div className="flex items-center gap-1">
@@ -527,21 +594,29 @@ export default function BookingFinalization() {
                   <div className="pt-4 border-t">
                     <div className="flex justify-between items-center">
                       <span className="text-gray-600">
-                        Prix de base ({tripInfo.type === "round_trip" ? "Aller-retour" : "Aller simple"})
+                        Prix de base (
+                        {tripInfo.type === "round_trip"
+                          ? "Aller-retour"
+                          : "Aller simple"}
+                        )
                       </span>
                       <span className="font-semibold text-lg">
                         {formatPrice(
                           tripInfo.type === "one_way"
-                            ? tripInfo.basePrice ?? 0
+                            ? (tripInfo.basePrice ?? 0)
                             : shouldChargeDoubleFare()
                               ? (tripInfo.basePrice ?? 0) * 2
-                              : tripInfo.roundTripPrice ?? 0
-                        )} XOF
+                              : (tripInfo.roundTripPrice ?? 0)
+                        )}{" "}
+                        XOF
                       </span>
                     </div>
                     {shouldChargeDoubleFare() && (
                       <div className="text-sm text-amber-600 mt-2">
-                        <p>* Facturation : 2 × tarif aller simple (écart {">"} 3h)</p>
+                        <p>
+                          * Facturation : 2 × tarif aller simple (écart {">"}{" "}
+                          3h)
+                        </p>
                       </div>
                     )}
                   </div>
@@ -554,27 +629,43 @@ export default function BookingFinalization() {
               <form onSubmit={handleSubmit}>
                 {/* Passenger Details */}
                 <div className="mb-8">
-                  <h3 className="text-xl font-semibold mb-6">Informations du passager</h3>
+                  <h3 className="text-xl font-semibold mb-6">
+                    Informations du passager
+                  </h3>
                   <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="text-sm text-gray-600 mb-1 block">Prénom *</label>
+                        <label className="text-sm text-gray-600 mb-1 block">
+                          Prénom *
+                        </label>
                         <input
                           type="text"
                           placeholder="Votre prénom"
                           value={passengerDetails.firstName}
-                          onChange={(e) => setPassengerDetails(prev => ({ ...prev, firstName: e.target.value }))}
+                          onChange={(e) =>
+                            setPassengerDetails((prev) => ({
+                              ...prev,
+                              firstName: e.target.value,
+                            }))
+                          }
                           className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f24c74]"
                           required
                         />
                       </div>
                       <div>
-                        <label className="text-sm text-gray-600 mb-1 block">Nom *</label>
+                        <label className="text-sm text-gray-600 mb-1 block">
+                          Nom *
+                        </label>
                         <input
                           type="text"
                           placeholder="Votre nom"
                           value={passengerDetails.lastName}
-                          onChange={(e) => setPassengerDetails(prev => ({ ...prev, lastName: e.target.value }))}
+                          onChange={(e) =>
+                            setPassengerDetails((prev) => ({
+                              ...prev,
+                              lastName: e.target.value,
+                            }))
+                          }
                           className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f24c74]"
                           required
                         />
@@ -582,35 +673,56 @@ export default function BookingFinalization() {
                     </div>
 
                     <div>
-                      <label className="text-sm text-gray-600 mb-1 block">Adresse email *</label>
+                      <label className="text-sm text-gray-600 mb-1 block">
+                        Adresse email *
+                      </label>
                       <input
                         type="email"
                         placeholder="Ex: nom@email.com"
                         value={passengerDetails.email}
-                        onChange={(e) => setPassengerDetails(prev => ({ ...prev, email: e.target.value }))}
+                        onChange={(e) =>
+                          setPassengerDetails((prev) => ({
+                            ...prev,
+                            email: e.target.value,
+                          }))
+                        }
                         className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f24c74]"
                         required
                       />
                     </div>
 
                     <div>
-                      <label className="text-sm text-gray-600 mb-1 block">Numéro de téléphone *</label>
+                      <label className="text-sm text-gray-600 mb-1 block">
+                        Numéro de téléphone *
+                      </label>
                       <input
                         type="tel"
                         placeholder="Ex: +221 77 123 45 67"
                         value={passengerDetails.phone}
-                        onChange={(e) => setPassengerDetails(prev => ({ ...prev, phone: e.target.value }))}
+                        onChange={(e) =>
+                          setPassengerDetails((prev) => ({
+                            ...prev,
+                            phone: e.target.value,
+                          }))
+                        }
                         className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f24c74]"
                         required
                       />
                     </div>
 
                     <div>
-                      <label className="text-sm text-gray-600 mb-1 block">Adresse *</label>
+                      <label className="text-sm text-gray-600 mb-1 block">
+                        Adresse *
+                      </label>
                       <textarea
                         placeholder="Votre adresse complète"
                         value={passengerDetails.address}
-                        onChange={(e) => setPassengerDetails(prev => ({ ...prev, address: e.target.value }))}
+                        onChange={(e) =>
+                          setPassengerDetails((prev) => ({
+                            ...prev,
+                            address: e.target.value,
+                          }))
+                        }
                         className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f24c74] resize-none"
                         rows={2}
                         required
@@ -618,14 +730,19 @@ export default function BookingFinalization() {
                     </div>
 
                     <div>
-                      <label className="text-sm text-gray-600 mb-1 block flex items-center gap-2">
+                      <label className="text-sm text-gray-600 mb-1 flex items-center gap-2">
                         <MessageSquare size={16} />
                         Demandes spéciales (optionnel)
                       </label>
                       <textarea
                         placeholder="Ex: Besoin d'aide avec les bagages, préférences particulières..."
                         value={passengerDetails.specialRequests}
-                        onChange={(e) => setPassengerDetails(prev => ({ ...prev, specialRequests: e.target.value }))}
+                        onChange={(e) =>
+                          setPassengerDetails((prev) => ({
+                            ...prev,
+                            specialRequests: e.target.value,
+                          }))
+                        }
                         className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f24c74] resize-none"
                         rows={3}
                       />
@@ -641,78 +758,153 @@ export default function BookingFinalization() {
 
                 {/* Final Calculations */}
                 <div className="border-t pt-6">
-                  <h3 className="text-xl font-semibold mb-4">Récapitulatif de paiement</h3>
-                  
+                  <h3 className="text-xl font-semibold mb-4">
+                    Récapitulatif de paiement
+                  </h3>
+
                   <div className="space-y-2 mb-4">
                     <div className="flex justify-between text-gray-600">
                       <span>
-                        {tripInfo.type === "round_trip" 
-                          ? (shouldChargeDoubleFare() ? "Aller-retour (2 × tarif aller)" : "Aller-retour") 
+                        {tripInfo.type === "round_trip"
+                          ? shouldChargeDoubleFare()
+                            ? "Aller-retour (2 × tarif aller)"
+                            : "Aller-retour"
                           : "Aller simple"}
                       </span>
                       <span>
                         {formatPrice(
-                          tripInfo.type === "one_way" 
-                            ? tripInfo.basePrice 
-                            : (shouldChargeDoubleFare() ? tripInfo.basePrice * 2 : (tripInfo.roundTripPrice || tripInfo.basePrice))
-                        )} XOF
+                          tripInfo.type === "one_way"
+                            ? tripInfo.basePrice
+                            : shouldChargeDoubleFare()
+                              ? tripInfo.basePrice * 2
+                              : tripInfo.roundTripPrice || tripInfo.basePrice
+                        )}{" "}
+                        XOF
                       </span>
                     </div>
-                    
+
                     {/* Extras Aller */}
-                    {(extrasAller.adresseSupplementaire || extrasAller.siegeBebe || extrasAller.animalCompagnie) && (
+                    {(extrasAller.adresseSupplementaire ||
+                      extrasAller.siegeBebe ||
+                      extrasAller.animalCompagnie) && (
                       <div className="mt-3">
-                        <p className="text-sm font-medium text-gray-700 mb-1">Options aller :</p>
-                        {extrasAller.adresseSupplementaire && escalesAller.filter(e => e.trim() !== '').length > 0 && (
-                          <div className="flex justify-between text-gray-600 ml-4">
-                            <span>{escalesAller.filter(e => e.trim() !== '').length} escale(s)</span>
-                            <span>+{formatPrice(prices.prixAdresseSupplementaire * escalesAller.filter(e => e.trim() !== '').length)} XOF</span>
-                          </div>
-                        )}
+                        <p className="text-sm font-medium text-gray-700 mb-1">
+                          Options aller :
+                        </p>
+                        {extrasAller.adresseSupplementaire &&
+                          escalesAller.filter((e) => e.trim() !== "").length >
+                            0 && (
+                            <div className="flex justify-between text-gray-600 ml-4">
+                              <span>
+                                {
+                                  escalesAller.filter((e) => e.trim() !== "")
+                                    .length
+                                }{" "}
+                                escale(s)
+                              </span>
+                              <span>
+                                +
+                                {formatPrice(
+                                  prices.prixAdresseSupplementaire *
+                                    escalesAller.filter((e) => e.trim() !== "")
+                                      .length
+                                )}{" "}
+                                XOF
+                              </span>
+                            </div>
+                          )}
                         {extrasAller.siegeBebe && (
                           <div className="flex justify-between text-gray-600 ml-4">
-                            <span>{extrasAller.nombreSiegesBebe} siège(s) bébé</span>
-                            <span>+{formatPrice(prices.prixSiegeBebe * extrasAller.nombreSiegesBebe)} XOF</span>
+                            <span>
+                              {extrasAller.nombreSiegesBebe} siège(s) bébé
+                            </span>
+                            <span>
+                              +
+                              {formatPrice(
+                                prices.prixSiegeBebe *
+                                  extrasAller.nombreSiegesBebe
+                              )}{" "}
+                              XOF
+                            </span>
                           </div>
                         )}
                         {extrasAller.animalCompagnie && (
                           <div className="flex justify-between text-gray-600 ml-4">
                             <span>Animal de compagnie</span>
-                            <span>+{formatPrice(prices.prixAnimalCompagnie)} XOF</span>
+                            <span>
+                              +{formatPrice(prices.prixAnimalCompagnie)} XOF
+                            </span>
                           </div>
                         )}
                       </div>
                     )}
-                    
+
                     {/* Extras Retour */}
-                    {tripInfo.type === "round_trip" && (extrasRetour.adresseSupplementaire || extrasRetour.siegeBebe || extrasRetour.animalCompagnie) && (
-                      <div className="mt-3">
-                        <p className="text-sm font-medium text-gray-700 mb-1">Options retour :</p>
-                        {extrasRetour.adresseSupplementaire && escalesRetour.filter(e => e.trim() !== '').length > 0 && (
-                          <div className="flex justify-between text-gray-600 ml-4">
-                            <span>{escalesRetour.filter(e => e.trim() !== '').length} escale(s)</span>
-                            <span>+{formatPrice(prices.prixAdresseSupplementaire * escalesRetour.filter(e => e.trim() !== '').length)} XOF</span>
-                          </div>
-                        )}
-                        {extrasRetour.siegeBebe && (
-                          <div className="flex justify-between text-gray-600 ml-4">
-                            <span>{extrasRetour.nombreSiegesBebe} siège(s) bébé</span>
-                            <span>+{formatPrice(prices.prixSiegeBebe * extrasRetour.nombreSiegesBebe)} XOF</span>
-                          </div>
-                        )}
-                        {extrasRetour.animalCompagnie && (
-                          <div className="flex justify-between text-gray-600 ml-4">
-                            <span>Animal de compagnie</span>
-                            <span>+{formatPrice(prices.prixAnimalCompagnie)} XOF</span>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                    
+                    {tripInfo.type === "round_trip" &&
+                      (extrasRetour.adresseSupplementaire ||
+                        extrasRetour.siegeBebe ||
+                        extrasRetour.animalCompagnie) && (
+                        <div className="mt-3">
+                          <p className="text-sm font-medium text-gray-700 mb-1">
+                            Options retour :
+                          </p>
+                          {extrasRetour.adresseSupplementaire &&
+                            escalesRetour.filter((e) => e.trim() !== "")
+                              .length > 0 && (
+                              <div className="flex justify-between text-gray-600 ml-4">
+                                <span>
+                                  {
+                                    escalesRetour.filter((e) => e.trim() !== "")
+                                      .length
+                                  }{" "}
+                                  escale(s)
+                                </span>
+                                <span>
+                                  +
+                                  {formatPrice(
+                                    prices.prixAdresseSupplementaire *
+                                      escalesRetour.filter(
+                                        (e) => e.trim() !== ""
+                                      ).length
+                                  )}{" "}
+                                  XOF
+                                </span>
+                              </div>
+                            )}
+                          {extrasRetour.siegeBebe && (
+                            <div className="flex justify-between text-gray-600 ml-4">
+                              <span>
+                                {extrasRetour.nombreSiegesBebe} siège(s) bébé
+                              </span>
+                              <span>
+                                +
+                                {formatPrice(
+                                  prices.prixSiegeBebe *
+                                    extrasRetour.nombreSiegesBebe
+                                )}{" "}
+                                XOF
+                              </span>
+                            </div>
+                          )}
+                          {extrasRetour.animalCompagnie && (
+                            <div className="flex justify-between text-gray-600 ml-4">
+                              <span>Animal de compagnie</span>
+                              <span>
+                                +{formatPrice(prices.prixAnimalCompagnie)} XOF
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                     <div className="border-t pt-3 mt-4">
                       <div className="flex items-center justify-between">
-                        <span className="text-xl font-semibold">Total à payer</span>
-                        <span className="text-3xl font-bold text-[#f24c74]">{formatPrice(calculateTotal())} XOF</span>
+                        <span className="text-xl font-semibold">
+                          Total à payer
+                        </span>
+                        <span className="text-3xl font-bold text-[#f24c74]">
+                          {formatPrice(calculateTotal())} XOF
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -721,22 +913,34 @@ export default function BookingFinalization() {
                     <div className="flex items-start gap-2">
                       <Check className="text-[#f24c74] mt-0.5" size={20} />
                       <div className="text-sm text-[#f24c74]">
-                        <p className="font-semibold mb-1">Paiement en espèces</p>
-                        <p>Le montant total sera à régler directement au chauffeur en espèces (XOF).</p>
+                        <p className="font-semibold mb-1">
+                          Paiement en espèces
+                        </p>
+                        <p>
+                          Le montant total sera à régler directement au
+                          chauffeur en espèces (XOF).
+                        </p>
                       </div>
                     </div>
                   </div>
 
-                  <button 
+                  <button
                     type="submit"
                     className="w-full bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white py-4 rounded-lg font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
-                    disabled={!passengerDetails.firstName || !passengerDetails.lastName || !passengerDetails.phone || !passengerDetails.email || !passengerDetails.address}
+                    disabled={
+                      !passengerDetails.firstName ||
+                      !passengerDetails.lastName ||
+                      !passengerDetails.phone ||
+                      !passengerDetails.email ||
+                      !passengerDetails.address
+                    }
                   >
                     CONFIRMER LA RÉSERVATION
                   </button>
-                  
+
                   <p className="text-xs text-gray-500 text-center mt-3">
-                    En confirmant, vous acceptez nos conditions générales de service
+                    En confirmant, vous acceptez nos conditions générales de
+                    service
                   </p>
                 </div>
               </form>
@@ -753,12 +957,17 @@ export default function BookingFinalization() {
               <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">
                 Confirmation de votre réservation
               </h2>
-              
+
               {/* Résumé du véhicule */}
               <div className="mb-6 p-4 bg-gray-50 rounded-lg">
                 <h3 className="font-semibold text-lg mb-2">Véhicule</h3>
-                <p className="text-gray-700">{vehicle?.marque} {vehicle?.model} - {vehicle?.categorie}</p>
-                <p className="text-sm text-gray-600">{vehicle?.nombrePlace} places, {vehicle?.climatisation ? 'Climatisé' : 'Non climatisé'}</p>
+                <p className="text-gray-700">
+                  {vehicle?.marque} {vehicle?.model} - {vehicle?.categorie}
+                </p>
+                <p className="text-sm text-gray-600">
+                  {vehicle?.nombrePlace} places,{" "}
+                  {vehicle?.climatisation ? "Climatisé" : "Non climatisé"}
+                </p>
               </div>
 
               {/* Résumé du trajet */}
@@ -767,14 +976,24 @@ export default function BookingFinalization() {
                 <div className="space-y-2">
                   <div>
                     <p className="text-sm text-gray-600">Aller</p>
-                    <p className="text-gray-700">{tripInfo?.departure} → {tripInfo?.arrival}</p>
-                    <p className="text-sm text-gray-600">{formatDate(tripInfo?.departureDate || "")} à {formatTime(tripInfo?.departureDate || "")}</p>
+                    <p className="text-gray-700">
+                      {tripInfo?.departure} → {tripInfo?.arrival}
+                    </p>
+                    <p className="text-sm text-gray-600">
+                      {formatDate(tripInfo?.departureDate || "")} à{" "}
+                      {formatTime(tripInfo?.departureDate || "")}
+                    </p>
                   </div>
                   {tripInfo?.type === "round_trip" && (
                     <div className="mt-3">
                       <p className="text-sm text-gray-600">Retour</p>
-                      <p className="text-gray-700">{tripInfo?.arrival} → {tripInfo?.departure}</p>
-                      <p className="text-sm text-gray-600">{formatDate(tripInfo?.returnDate || "")} à {formatTime(tripInfo?.returnDate || "")}</p>
+                      <p className="text-gray-700">
+                        {tripInfo?.arrival} → {tripInfo?.departure}
+                      </p>
+                      <p className="text-sm text-gray-600">
+                        {formatDate(tripInfo?.returnDate || "")} à{" "}
+                        {formatTime(tripInfo?.returnDate || "")}
+                      </p>
                     </div>
                   )}
                 </div>
@@ -782,29 +1001,61 @@ export default function BookingFinalization() {
 
               {/* Résumé des informations passager */}
               <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-                <h3 className="font-semibold text-lg mb-2">Informations passager</h3>
-                <p className="text-gray-700">{passengerDetails.firstName} {passengerDetails.lastName}</p>
-                <p className="text-sm text-gray-600">{passengerDetails.email}</p>
-                <p className="text-sm text-gray-600">{passengerDetails.phone}</p>
-                <p className="text-sm text-gray-600 mt-2">Adresse: {passengerDetails.address}</p>
+                <h3 className="font-semibold text-lg mb-2">
+                  Informations passager
+                </h3>
+                <p className="text-gray-700">
+                  {passengerDetails.firstName} {passengerDetails.lastName}
+                </p>
+                <p className="text-sm text-gray-600">
+                  {passengerDetails.email}
+                </p>
+                <p className="text-sm text-gray-600">
+                  {passengerDetails.phone}
+                </p>
+                <p className="text-sm text-gray-600 mt-2">
+                  Adresse: {passengerDetails.address}
+                </p>
               </div>
 
               {/* Résumé des options */}
-              {(extrasAller.adresseSupplementaire || extrasAller.siegeBebe || extrasAller.animalCompagnie || 
-                (tripInfo?.type === "round_trip" && (extrasRetour.adresseSupplementaire || extrasRetour.siegeBebe || extrasRetour.animalCompagnie))) && (
+              {(extrasAller.adresseSupplementaire ||
+                extrasAller.siegeBebe ||
+                extrasAller.animalCompagnie ||
+                (tripInfo?.type === "round_trip" &&
+                  (extrasRetour.adresseSupplementaire ||
+                    extrasRetour.siegeBebe ||
+                    extrasRetour.animalCompagnie))) && (
                 <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-                  <h3 className="font-semibold text-lg mb-2">Options sélectionnées</h3>
-                  
+                  <h3 className="font-semibold text-lg mb-2">
+                    Options sélectionnées
+                  </h3>
+
                   {/* Options aller */}
-                  {(extrasAller.adresseSupplementaire || extrasAller.siegeBebe || extrasAller.animalCompagnie) && (
+                  {(extrasAller.adresseSupplementaire ||
+                    extrasAller.siegeBebe ||
+                    extrasAller.animalCompagnie) && (
                     <div className="mb-2">
-                      <p className="text-sm font-medium text-gray-700">Aller:</p>
+                      <p className="text-sm font-medium text-gray-700">
+                        Aller:
+                      </p>
                       <ul className="text-sm text-gray-600 ml-4">
-                        {extrasAller.adresseSupplementaire && escalesAller.filter(e => e.trim() !== '').length > 0 && (
-                          <li>• {escalesAller.filter(e => e.trim() !== '').length} escale(s)</li>
-                        )}
+                        {extrasAller.adresseSupplementaire &&
+                          escalesAller.filter((e) => e.trim() !== "").length >
+                            0 && (
+                            <li>
+                              •{" "}
+                              {
+                                escalesAller.filter((e) => e.trim() !== "")
+                                  .length
+                              }{" "}
+                              escale(s)
+                            </li>
+                          )}
                         {extrasAller.siegeBebe && (
-                          <li>• {extrasAller.nombreSiegesBebe} siège(s) bébé</li>
+                          <li>
+                            • {extrasAller.nombreSiegesBebe} siège(s) bébé
+                          </li>
                         )}
                         {extrasAller.animalCompagnie && (
                           <li>• Animal de compagnie</li>
@@ -812,24 +1063,40 @@ export default function BookingFinalization() {
                       </ul>
                     </div>
                   )}
-                  
+
                   {/* Options retour */}
-                  {tripInfo?.type === "round_trip" && (extrasRetour.adresseSupplementaire || extrasRetour.siegeBebe || extrasRetour.animalCompagnie) && (
-                    <div>
-                      <p className="text-sm font-medium text-gray-700">Retour:</p>
-                      <ul className="text-sm text-gray-600 ml-4">
-                        {extrasRetour.adresseSupplementaire && escalesRetour.filter(e => e.trim() !== '').length > 0 && (
-                          <li>• {escalesRetour.filter(e => e.trim() !== '').length} escale(s)</li>
-                        )}
-                        {extrasRetour.siegeBebe && (
-                          <li>• {extrasRetour.nombreSiegesBebe} siège(s) bébé</li>
-                        )}
-                        {extrasRetour.animalCompagnie && (
-                          <li>• Animal de compagnie</li>
-                        )}
-                      </ul>
-                    </div>
-                  )}
+                  {tripInfo?.type === "round_trip" &&
+                    (extrasRetour.adresseSupplementaire ||
+                      extrasRetour.siegeBebe ||
+                      extrasRetour.animalCompagnie) && (
+                      <div>
+                        <p className="text-sm font-medium text-gray-700">
+                          Retour:
+                        </p>
+                        <ul className="text-sm text-gray-600 ml-4">
+                          {extrasRetour.adresseSupplementaire &&
+                            escalesRetour.filter((e) => e.trim() !== "")
+                              .length > 0 && (
+                              <li>
+                                •{" "}
+                                {
+                                  escalesRetour.filter((e) => e.trim() !== "")
+                                    .length
+                                }{" "}
+                                escale(s)
+                              </li>
+                            )}
+                          {extrasRetour.siegeBebe && (
+                            <li>
+                              • {extrasRetour.nombreSiegesBebe} siège(s) bébé
+                            </li>
+                          )}
+                          {extrasRetour.animalCompagnie && (
+                            <li>• Animal de compagnie</li>
+                          )}
+                        </ul>
+                      </div>
+                    )}
                 </div>
               )}
 
@@ -837,9 +1104,13 @@ export default function BookingFinalization() {
               <div className="mb-6 p-4 bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white rounded-lg">
                 <div className="flex justify-between items-center">
                   <span className="text-lg font-semibold">Total à payer</span>
-                  <span className="text-2xl font-bold">{formatPrice(calculateTotal())} XOF</span>
+                  <span className="text-2xl font-bold">
+                    {formatPrice(calculateTotal())} XOF
+                  </span>
                 </div>
-                <p className="text-sm mt-2 opacity-90">Paiement en espèces au chauffeur</p>
+                <p className="text-sm mt-2 opacity-90">
+                  Paiement en espèces au chauffeur
+                </p>
               </div>
 
               {/* Boutons */}
@@ -867,30 +1138,54 @@ export default function BookingFinalization() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0000006B] bg-opacity-50">
           <div className="bg-white rounded-lg p-8 max-w-md mx-4 text-center">
             <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              <svg
+                className="w-8 h-8 text-green-500"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M5 13l4 4L19 7"
+                />
               </svg>
             </div>
-            <h2 className="text-2xl font-bold text-gray-800 mb-2">Réservation confirmée !</h2>
-            <p className="text-gray-600 mb-6">Votre réservation a été prise en compte avec succès.</p>
-            <p className="text-sm text-gray-500 mb-6">Vous recevrez un SMS de confirmation à {passengerDetails.phone}</p>
+            <h2 className="text-2xl font-bold text-gray-800 mb-2">
+              Réservation confirmée !
+            </h2>
+            <p className="text-gray-600 mb-6">
+              Votre réservation a été prise en compte avec succès.
+            </p>
+            <p className="text-sm text-gray-500 mb-6">
+              Vous recevrez un SMS de confirmation à {passengerDetails.phone}
+            </p>
             <div className="flex flex-col gap-3">
-              <button 
-                onClick={() => router.push('/inter_villes')}
+              <button
+                onClick={() => router.push("/inter_villes")}
                 className="w-full bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white py-3 rounded-full hover:opacity-90 transition-opacity"
               >
                 Nouvelle réservation
               </button>
-              <button 
-                onClick={() => router.push('/')}
+              <button
+                onClick={() => router.push("/")}
                 className="w-full border border-gray-300 text-gray-700 py-3 rounded-full hover:bg-gray-50 transition-colors"
               >
-                Retour à l'accueil
+                Retour à l&apos;accueil
               </button>
             </div>
           </div>
         </div>
       )}
     </>
+  );
+}
+
+export default function BookingFinalization() {
+  return (
+    <Suspense fallback={<div>Chargement...</div>}>
+      <BookingFinalizationContent />
+    </Suspense>
   );
 }

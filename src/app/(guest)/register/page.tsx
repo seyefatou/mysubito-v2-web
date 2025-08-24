@@ -100,8 +100,8 @@ export default function RegisterPage() {
           console.log("Géolocalisation non supportée, utilisation de l'IP");
           await detectByIP();
         }
-      } catch (error) {
-        console.log("Erreur de détection de localisation:", error);
+      } catch {
+        console.log("Erreur de détection de localisation");
         setIsLoadingLocation(false);
       }
     };

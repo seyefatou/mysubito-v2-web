@@ -25,6 +25,11 @@ const nextConfig: NextConfig = {
         hostname: "mysubito.net",
         pathname: "/uploads/**",
       },
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+        pathname: "/**",
+      },
     ],
   },
 

@@ -83,8 +83,6 @@ export default function TestimonialsAndDownload() {
                 </div>
               </div>
             </SwiperSlide>
-
-            {/* Ajouter d'autres témoignages ici */}
           </Swiper>
         </div>
       </div>

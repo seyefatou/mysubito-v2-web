@@ -1,5 +1,8 @@
 // Service pour gérer les appels API des réservations
 
+import { TrajetAeroport } from "./trajetAeroportService";
+import { TrajetInterVille } from "./trajetInterVilleService";
+
 export interface Booking {
   id: number;
   bookingCode: string;
@@ -10,7 +13,9 @@ export interface Booking {
   clientPhone: string;
   clientAddress: string;
   pickupDate: string;
+  returnDate?: string;
   pickupTime: string;
+  returnTime?: string;
   pickupLocation: string;
   passengers: number;
   totalPrice: number;
@@ -36,12 +41,17 @@ interface AirportShuttle {
   flightNumber?: string;
   serviceType: string;
   adresseSupplement?: number;
+  adresseSupplementRetour?: number;
   siegeBebes: number;
+  siegeBebesRetour: number;
   animalDeCompagnie: boolean;
+  animalDeCompagnieRetour: boolean;
   driverId?: number;
   smallBags: number;
   largeBags: number;
   specialRequests?: string;
+  isOneWay: boolean;
+  trajetAeroport: TrajetAeroport;
 }
 
 interface InterCityBooking {
@@ -57,6 +67,7 @@ interface InterCityBooking {
   animalCompagnie: boolean;
   adresseSupplement: boolean;
   specialRequests?: string;
+  trajetInterVille: TrajetInterVille;
 }
 
 export interface PaginationInfo {

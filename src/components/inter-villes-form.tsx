@@ -858,9 +858,9 @@ export default function InterCitySearchComponent({
     // Pour l'aller-retour, vérifier seulement la date de retour (les villes sont automatiques)
     const returnDateTimeValid = returnDateTime && returnDateTime; // Retour après l'aller
 
-    // !!returnDateTime &&
-    //   !!departureDateTime &&
-    //   returnDateTime > departureDateTime;
+    !!returnDateTime &&
+      !!departureDateTime &&
+      returnDateTime > departureDateTime;
 
     return departureValid && returnDateTimeValid;
   };

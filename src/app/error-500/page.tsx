@@ -1,6 +1,6 @@
 "use client";
 import { Card, CardContent } from "@/components/ui/card";
-import { ServerCrash, Home, RefreshCw, Phone, Clock } from "lucide-react";
+import { Home, RefreshCw, Phone, Clock, AlertTriangle } from "lucide-react";
 import Image from "next/image";
 
 export default function Error500() {
@@ -42,7 +42,7 @@ export default function Error500() {
             <CardContent className="p-8 text-center">
               <div className="mb-6">
                 <div className="mx-auto w-16 h-16 bg-gradient-to-r from-[rgba(243,192,204,0.3)] to-[rgba(246,119,115,0.3)] rounded-full flex items-center justify-center mb-4">
-                  <ServerCrash className="w-8 h-8 text-pink-700" />
+                  <AlertTriangle className="w-8 h-8 text-pink-700" />
                 </div>
                 {/* <Badge fontVariant="destructive" className="mb-4">
                   Erreur 500 - Problème serveur

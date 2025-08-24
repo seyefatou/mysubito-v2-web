@@ -567,7 +567,7 @@ function TrajetDetailContent() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Header showReturnButton={true} />
+      <Header />
 
       {/* Hero Section avec image */}
       <div
@@ -633,7 +633,7 @@ function TrajetDetailContent() {
           </h2>
 
           {/* Sélecteur Aller simple / Aller-retour */}
-          <div className="flex gap-0 mb-6 inline-flex rounded-full overflow-hidden border border-gray-200">
+          <div className="flex gap-0 mb-6 rounded-full overflow-hidden border border-gray-200">
             <button
               className={`px-6 py-2.5 font-medium transition text-sm ${
                 tripType === "one_way"

@@ -698,9 +698,9 @@ function BookingFinalizationContent() {
   return (
     <>
       <Header
-        showReturnButton={true}
-        returnLink="/transfert-aeroport"
-        isAuth={false}
+      // showReturnButton={true}
+      // returnLink="/transfert-aeroport"
+      // isAuth={false}
       />
 
       <div className="min-h-screen bg-gray-50 pt-44">
