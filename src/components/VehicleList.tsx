@@ -4,7 +4,7 @@ import { Users, Briefcase, Star } from "lucide-react";
 import Image from "next/image";
 
 interface VehicleListProps {
-  categoryName?: string;
+  categorie?: string;
   searchData?: {
     departure: string;
     arrival: string;
@@ -31,7 +31,7 @@ interface Vehicle {
   categorie: string;
   climatisation: boolean;
   // Propriétés affichées dans la liste
-  name: string;
+  // name: string;
   categoryId: string;
   capacity: number;
   luggage: number;
@@ -57,7 +57,7 @@ const vehicles: Vehicle[] = [
     categorie: "Standard",
     climatisation: true,
     // Propriétés pour l'affichage
-    name: "Mercedes Classe E",
+    // name: "Mercedes Classe E",
     categoryId: "sedan",
     capacity: 4,
     luggage: 3,
@@ -79,7 +79,7 @@ const vehicles: Vehicle[] = [
     image: ["/assets/images/bmw-5.jpg"],
     categorie: "Standard",
     climatisation: true,
-    name: "BMW Série 5",
+    // name: "BMW Série 5",
     categoryId: "sedan",
     capacity: 4,
     luggage: 3,
@@ -101,7 +101,7 @@ const vehicles: Vehicle[] = [
     image: ["/assets/images/audi-q7.jpg"],
     categorie: "SUV",
     climatisation: true,
-    name: "Audi Q7",
+    // name: "Audi Q7",
     categoryId: "suv",
     capacity: 7,
     luggage: 5,
@@ -128,7 +128,7 @@ const vehicles: Vehicle[] = [
     image: ["/assets/images/mercedes-gle.jpg"],
     categorie: "SUV",
     climatisation: true,
-    name: "Mercedes GLE",
+    // name: "Mercedes GLE",
     categoryId: "suv",
     capacity: 5,
     luggage: 4,
@@ -150,7 +150,7 @@ const vehicles: Vehicle[] = [
     image: ["/assets/images/mercedes-vito.jpg"],
     categorie: "Minivan",
     climatisation: true,
-    name: "Mercedes Vito",
+    // name: "Mercedes Vito",
     categoryId: "minivan",
     capacity: 8,
     luggage: 6,
@@ -177,7 +177,7 @@ const vehicles: Vehicle[] = [
     image: ["/assets/images/mercedes-v.jpg"],
     categorie: "Van",
     climatisation: true,
-    name: "Mercedes Classe V",
+    // name: "Mercedes Classe V",
     categoryId: "van",
     capacity: 7,
     luggage: 7,
@@ -199,7 +199,7 @@ const vehicles: Vehicle[] = [
     image: ["/assets/images/ford-transit.jpg"],
     categorie: "Utilitaire",
     climatisation: true,
-    name: "Ford Transit",
+    // name: "Ford Transit",
     categoryId: "utility",
     capacity: 3,
     luggage: 15,
@@ -226,7 +226,7 @@ const vehicles: Vehicle[] = [
     image: ["/assets/images/mercedes-sprinter.jpg"],
     categorie: "Utilitaire",
     climatisation: true,
-    name: "Mercedes Sprinter",
+    // name: "Mercedes Sprinter",
     categoryId: "utility",
     capacity: 3,
     luggage: 20,
@@ -243,7 +243,7 @@ const vehicles: Vehicle[] = [
 ];
 
 export default function VehicleList({
-  categoryName,
+  categorie,
   searchData,
 }: VehicleListProps) {
   const router = useRouter();
@@ -261,13 +261,13 @@ export default function VehicleList({
     return pluralMap[category] || `${category}s`;
   };
 
-  const title = categoryName
-    ? `Nos ${getPluralCategory(categoryName)} disponibles`
+  const title = categorie
+    ? `Nos ${getPluralCategory(categorie)} disponibles`
     : "Nos Véhicules disponibles";
 
-  const filteredVehicles = categoryName
+  const filteredVehicles = categorie
     ? vehicles.filter(
-        (v) => v.categorie === categoryName && v.statut === "ACTIVE"
+        (v) => v.categorie === categorie && v.statut === "ACTIVE"
       )
     : vehicles.filter((v) => v.statut === "ACTIVE");
 
@@ -311,7 +311,7 @@ export default function VehicleList({
     router.push(`/inter_villes/reservation?${queryParams.toString()}`);
   };
 
-  if (categoryName && filteredVehicles.length === 0) {
+  if (categorie && filteredVehicles.length === 0) {
     return (
       <section className="py-12 px-4 sm:px-6 lg:px-8 bg-gray-50">
         <div className="max-w-7xl mx-auto text-center">
@@ -346,13 +346,13 @@ export default function VehicleList({
           {filteredVehicles.map((vehicle) => (
             <div
               key={vehicle.id}
-              className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300"
+              className="bg-red-500 rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300"
             >
               {/* Image du véhicule */}
               <div className="relative h-48 bg-gray-200">
                 <Image
                   src={vehicle.image[0]}
-                  alt={vehicle.name}
+                  alt={vehicle.categorie}
                   className="w-full h-full object-cover"
                   onError={(e) => {
                     (e.target as HTMLImageElement).src =
@@ -372,11 +372,8 @@ export default function VehicleList({
               {/* Contenu */}
               <div className="p-6">
                 <h3 className="text-xl font-bold text-gray-900 mb-2">
-                  {vehicle.name}
+                  {vehicle.categorie}hhhh
                 </h3>
-                <p className="text-sm text-gray-500 mb-4">
-                  {vehicle.categorie}
-                </p>
 
                 {/* Caractéristiques */}
                 <div className="flex items-center gap-4 mb-4">

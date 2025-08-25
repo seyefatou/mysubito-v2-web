@@ -726,7 +726,7 @@ function BookingFinalizationContent() {
                       vehicle.image?.[0] ||
                       "https://images.unsplash.com/photo-1623869675781-80aa31012a5a?w=800&h=600&fit=crop"
                     }
-                    alt={`${vehicle.marque} ${vehicle.model}`}
+                    alt={`${vehicle.categorie}`}
                     className="w-full h-48 object-cover"
                     onError={(e) => {
                       (e.target as HTMLImageElement).src =
@@ -742,7 +742,7 @@ function BookingFinalizationContent() {
                 </div>
                 <div className="p-4">
                   <h2 className="text-2xl font-bold mb-3">
-                    {vehicle.marque} {vehicle.model}
+                    {vehicle.categorie}
                   </h2>
                   <div className="grid grid-cols-2 gap-2 text-sm">
                     {vehicle.climatisation && (

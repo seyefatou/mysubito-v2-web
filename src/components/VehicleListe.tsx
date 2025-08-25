@@ -215,7 +215,7 @@ const title = categoryName
           {vehiclesList.map((trajet) => (
             <div
               key={trajet.id}
-              className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300"
+              className="bg-red-200 rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300"
             >
               {/* Image du véhicule */}
               <div className="relative h-48 bg-gray-200">
@@ -256,7 +256,7 @@ const title = categoryName
               {/* Contenu */}
               <div className="p-6">
                 <h3 className="text-xl font-bold text-gray-900 mb-2">
-                  {trajet.vehicule.marque} {trajet.vehicule.model}
+                  {trajet.vehicule.categorie}
                 </h3>
 
                 {/* Caractéristiques principales */}

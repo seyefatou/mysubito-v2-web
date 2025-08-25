@@ -234,15 +234,13 @@ export default function VehicleList({
                   <span className="text-sm font-semibold">4.8</span>
                 </div>
                 {/* Badge de catégorie */}
-                <div className="absolute top-4 left-4 bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white px-3 py-1 rounded-full text-xs font-medium shadow-md">
-                  {trajet.vehicule.categorie}
-                </div>
+            
               </div>
 
               {/* Contenu */}
               <div className="p-6">
                 <h3 className="text-xl font-bold text-gray-900 mb-2">
-                  {trajet.vehicule.marque} {trajet.vehicule.model}
+                  {trajet.vehicule.categorie} 
                 </h3>
 
                 {/* Caractéristiques principales */}
