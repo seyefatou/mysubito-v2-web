@@ -15,7 +15,8 @@ export interface CreateAirportBookingRequest {
   pickupTimeRetour?: string;
   passengers: number;
   paymentMethod?: string;
-  serviceType: "airport_to_city" | "city_to_airport" | "round_trip";
+  serviceType: "airport_shuttle"; // Type principal de la réservation
+  airportServiceType: "airport_to_city" | "city_to_airport" | "round_trip"; // Type spécifique à l'aéroport
   flightNumber?: string;
   siegeBebes?: number;
   animalDeCompagnie?: boolean;

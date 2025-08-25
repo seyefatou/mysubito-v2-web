@@ -614,7 +614,8 @@ export default function RegisterPage() {
                         <span className="text-xs sm:text-sm text-gray-600">
                           J&apos;accepte les{" "}
                           <Link
-                            href="/terms"
+                            target="_blank"
+                            href="/terme-condition"
                             className="text-[#f24c74] hover:text-[#e03e5c] font-medium"
                           >
                             conditions d&apos;utilisation

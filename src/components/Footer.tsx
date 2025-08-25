@@ -131,7 +131,6 @@ export default function Footer() {
               <Image
                 src="/assets/logo/logo_subito.png"
                 alt="Logo"
-                className="w-15 h-15 "
                 width={100}
                 height={100}
               />

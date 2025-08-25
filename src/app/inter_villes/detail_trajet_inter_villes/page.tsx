@@ -522,54 +522,54 @@ function InterVilleDetailContent() {
 
       // Mapper le type de véhicule avec la catégorie API (même mapping que InterCitySearchComponent)
       const categoryMap: { [key: string]: string } = {
-        "berline": "Berline",
-        "suv": "SUV",
-        "minibus": "Minivan",
-        "bus": "Van",
-        "utilitaire": "Utilitaire"
+        berline: "Berline",
+        suv: "SUV",
+        minibus: "Minivan",
+        bus: "Van",
+        utilitaire: "Utilitaire",
       };
-      
+
       const vehiculeCategorie = categoryMap[vehicleCategory] || "";
 
-    //   console.log(🔍 Recherche de trajets inter-villes...);
-    //   console.log(Départ: ${trajetData.villeDepart.name} (ID: ${trajetData.villeDepart.id}));
-    //   console.log(Arrivée: ${trajetData.villeArrivee.name} (ID: ${trajetData.villeArrivee.id}));
-    //   console.log(Catégorie: ${vehiculeCategorie});
+      //   console.log(🔍 Recherche de trajets inter-villes...);
+      //   console.log(Départ: ${trajetData.villeDepart.name} (ID: ${trajetData.villeDepart.id}));
+      //   console.log(Arrivée: ${trajetData.villeArrivee.name} (ID: ${trajetData.villeArrivee.id}));
+      //   console.log(Catégorie: ${vehiculeCategorie});
 
       // Construire l'URL avec les query parameters
       const params = new URLSearchParams({
         villeDepartId: trajetData.villeDepart.id.toString(),
         villeArriveeId: trajetData.villeArrivee.id.toString(),
-        vehiculeCategorie: vehiculeCategorie
+        vehiculeCategorie: vehiculeCategorie,
       });
 
       const url = `https://api.mysubito.net/v1/trajet-inter-ville?${params.toString()}`;
-      
-    //   console.log('🔍 Requête API trajets:', url);
+
+      //   console.log('🔍 Requête API trajets:', url);
 
       // Utiliser GET au lieu de POST
       const response = await fetch(url, {
-        method: 'GET',
+        method: "GET",
         headers: {
-          'Content-Type': 'application/json',
-        }
+          "Content-Type": "application/json",
+        },
       });
 
-      console.log('📡 Status de la réponse:', response.status);
+      console.log("📡 Status de la réponse:", response.status);
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error('❌ Erreur de réponse:', errorText);
+        console.error("❌ Erreur de réponse:", errorText);
         throw new Error(`Erreur HTTP: ${response.status}`);
       }
 
       const result = await response.json();
-      console.log('✅ Réponse API trajets:', result);
+      console.log("✅ Réponse API trajets:", result);
 
       if (result.status === 200 && result.data && result.data.list) {
         const vehiclesList = result.data.list;
         // console.log(✅ ${vehiclesList.length} trajets/véhicules trouvés);
-        
+
         // Afficher les détails de chaque trajet
         vehiclesList.forEach((trajet: TrajetInterVille, index: number) => {
           console.log(`
@@ -583,7 +583,7 @@ Trajet ${index + 1}:
 - Bagages: ${trajet.vehicule.petitBagage} petits, ${trajet.vehicule.grandBagage} grands
           `);
         });
-        
+
         setVehiclesList(vehiclesList);
         setShowResults(true);
 
@@ -621,12 +621,11 @@ Trajet ${index + 1}:
 
       {/* Hero Section avec image */}
       <div
-  className="relative h-[300px] sm:h-[400px] bg-cover bg-center"
-  style={{
-    backgroundImage: `url(${trajetData.image || "/assets/images/header.jpg"})`,
-  }}
->
-
+        className="relative h-[300px] sm:h-[400px] bg-cover bg-center"
+        style={{
+          backgroundImage: `url(${trajetData.image || "/assets/images/header.jpg"})`,
+        }}
+      >
         <div className="absolute inset-0 bg-black bg-opacity-50" />
         <div className="relative z-10 h-full flex items-center justify-center text-white">
           <div className="text-center px-4">

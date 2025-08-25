@@ -3,27 +3,32 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@radix-ui/react-separator";
 import { Badge } from "lucide-react";
-import { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<string>("introduction");
 
-  const sections = [
-    { id: "introduction", title: "1. Introduction" },
-    { id: "definitions", title: "2. Définitions" },
-    { id: "acceptance", title: "3. Acceptation des Conditions" },
-    { id: "services", title: "4. Description des Services" },
-    { id: "reservations", title: "5. Réservations" },
-    { id: "paiements", title: "6. Paiements" },
-    { id: "annulations", title: "7. Annulations et Remboursements" },
-    { id: "utilisateur", title: "8. Obligations de l'Utilisateur" },
-    { id: "responsabilites", title: "9. Responsabilités et Limitations" },
-    { id: "donnees", title: "10. Protection des Données Personnelles" },
-    { id: "propriete", title: "11. Propriété Intellectuelle" },
-    { id: "modification", title: "12. Modification des Conditions" },
-    { id: "droit", title: "13. Droit Applicable et Juridiction" },
-    { id: "contact", title: "14. Contact" },
-  ];
+  const sections = useMemo(
+    () => [
+      { id: "introduction", title: "1. Introduction" },
+      { id: "definitions", title: "2. Définitions" },
+      { id: "acceptance", title: "3. Acceptation des Conditions" },
+      { id: "services", title: "4. Description des Services" },
+      { id: "reservations", title: "5. Réservations" },
+      { id: "paiements", title: "6. Paiements" },
+      { id: "annulations", title: "7. Annulations et Remboursements" },
+      { id: "utilisateur", title: "8. Obligations de l'Utilisateur" },
+      { id: "responsabilites", title: "9. Responsabilités et Limitations" },
+      { id: "donnees", title: "10. Protection des Données Personnelles" },
+      { id: "propriete", title: "11. Propriété Intellectuelle" },
+      { id: "modification", title: "12. Modification des Conditions" },
+      { id: "droit", title: "13. Droit Applicable et Juridiction" },
+      { id: "contact", title: "14. Contact" },
+    ],
+    []
+  );
 
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -52,19 +57,23 @@ export default function App() {
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
-  }, []);
+  }, [sections]);
 
   return (
     <div id="terme-condition" className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-4xl mx-auto px-4">
+      <div className="max-w-6xl mx-auto px-4">
         {/* En-tête */}
         <div className="text-center mb-8">
           <div className="mb-4 flex flex-row items-center justify-center gap-4">
-            <img
-              src="/assets/logo/logo_subito.png"
-              alt="Logo"
-              className="w-12 h-12 object-contain"
-            />
+            <Link href="/">
+              <Image
+                src="/assets/logo/logo_subito.png"
+                alt="Logo"
+                className="w-12 h-12 object-contain"
+                width={100}
+                height={100}
+              />
+            </Link>
             <h1 className="mb-2 text-2xl">
               Conditions Générales d&apos;Utilisation
             </h1>
@@ -216,7 +225,7 @@ export default function App() {
                   <div className="space-y-4">
                     <div className="bg-muted/30 p-4 rounded-lg">
                       <div className="flex gap-2">
-                        <img
+                        <Image
                           src="/assets/icons/airplane.png"
                           alt="airplane"
                           width={18}
@@ -232,7 +241,7 @@ export default function App() {
                     </div>
                     <div className="bg-muted/30 p-4 rounded-lg">
                       <div className="flex gap-2">
-                        <img
+                        <Image
                           src="/assets/icons/car.png"
                           alt="car"
                           width={18}
@@ -539,12 +548,10 @@ export default function App() {
                       <strong>My Subito</strong>
                     </p>
                     <p>Service Client</p>
-                    <p>Email : contact@mysubito.sn</p>
-                    <p>Téléphone : +221 XX XX XX XX</p>
-                    <p>Horaires : Du lundi au vendredi de 9h à 18h</p>
-                    <p>Urgence 24h/7j : +221 XX XX XX XX</p>
-                    <p>Adresse : Liberté 6, Dakar</p>
-                    <p>SIRET : [Numéro SIRET]</p>
+                    <p>Email : contact@mysubito.net</p>
+                    <p>Téléphone : +221 78 136 36 35</p>
+                    <p>Horaires : 24h/7j</p>
+                    <p>Adresse : Scat Urbam, Immeuble prestige deco</p>
                   </div>
                 </div>
               </CardContent>
@@ -557,7 +564,7 @@ export default function App() {
         {/* Pied de page */}
         <div className="text-center text-sm text-muted-foreground">
           <p>© 2025 My Subito. Tous droits réservés.</p>
-          <p className="mt-2">Dernière mise à jour : 19 août 2025</p>
+          <p className="mt-2">Dernière mise à jour : 25 août 2025</p>
         </div>
       </div>
     </div>
