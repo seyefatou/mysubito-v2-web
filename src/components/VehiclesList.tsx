@@ -271,9 +271,9 @@ export default function VehicleList({
                       Climatisation
                     </span>
                   )}
-                  <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">
+                  {/* <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">
                     {trajet.vehicule.transmission}
-                  </span>
+                  </span> */}
                   <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">
                     GPS
                   </span>

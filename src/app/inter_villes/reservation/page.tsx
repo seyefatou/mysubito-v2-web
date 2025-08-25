@@ -95,6 +95,7 @@ function BookingFinalizationContent() {
     lastName: "",
     email: "",
     phone: "",
+    countryCode: "",
     address: "",
     specialRequests: "",
   });
@@ -689,19 +690,68 @@ function BookingFinalizationContent() {
                       <label className="text-sm text-gray-600 mb-1 block">
                         Numéro de téléphone *
                       </label>
-                      <input
-                        type="tel"
-                        placeholder="Ex: +221 77 123 45 67"
-                        value={passengerDetails.phone}
-                        onChange={(e) =>
-                          setPassengerDetails((prev) => ({
-                            ...prev,
-                            phone: e.target.value,
-                          }))
-                        }
-                        className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f24c74]"
-                        required
-                      />
+                      <div className="flex">
+                        <select
+                          value={passengerDetails.countryCode || '+221'}
+                          onChange={(e) =>
+                            setPassengerDetails((prev) => ({
+                              ...prev,
+                              countryCode: e.target.value,
+                            }))
+                          }
+                          className="px-3 py-3 border border-r-0 rounded-l-lg focus:outline-none focus:ring-2  bg-gray-50 text-sm "
+                        >
+                          <option value="+221">🇸🇳 +221</option>
+                          <option value="+225">🇨🇮 +225</option>
+                          <option value="+33">🇫🇷 +33</option>
+                          <option value="+1">🇺🇸 +1</option>
+                          <option value="+44">🇬🇧 +44</option>
+                          <option value="+49">🇩🇪 +49</option>
+                          <option value="+39">🇮🇹 +39</option>
+                          <option value="+34">🇪🇸 +34</option>
+                          <option value="+351">🇵🇹 +351</option>
+                          <option value="+32">🇧🇪 +32</option>
+                          <option value="+31">🇳🇱 +31</option>
+                          <option value="+41">🇨🇭 +41</option>
+                          <option value="+43">🇦🇹 +43</option>
+                          <option value="+45">🇩🇰 +45</option>
+                          <option value="+46">🇸🇪 +46</option>
+                          <option value="+47">🇳🇴 +47</option>
+                          <option value="+358">🇫🇮 +358</option>
+                          <option value="+212">🇲🇦 +212</option>
+                          <option value="+213">🇩🇿 +213</option>
+                          <option value="+216">🇹🇳 +216</option>
+                          <option value="+223">🇲🇱 +223</option>
+                          <option value="+226">🇧🇫 +226</option>
+                          <option value="+227">🇳🇪 +227</option>
+                          <option value="+229">🇧🇯 +229</option>
+                          <option value="+224">🇬🇳 +224</option>
+                          <option value="+220">🇬🇲 +220</option>
+                          <option value="+238">🇨🇻 +238</option>
+                          <option value="+245">🇬🇼 +245</option>
+                          <option value="+230">🇲🇺 +230</option>
+                          <option value="+262">🇷🇪 +262</option>
+                          <option value="+590">🇬🇵 +590</option>
+                          <option value="+596">🇲🇶 +596</option>
+                          <option value="+594">🇬🇫 +594</option>
+                        </select>
+                        <input
+                          type="tel"
+                          placeholder="77 123 45 67"
+                          value={passengerDetails.phone}
+                          onChange={(e) =>
+                            setPassengerDetails((prev) => ({
+                              ...prev,
+                              phone: e.target.value,
+                            }))
+                          }
+                          className="flex-1 px-4 py-3 border rounded-r-lg focus:outline-none focus:ring-2 focus:ring-[#f24c74]"
+                          required
+                        />
+                      </div>
+                      <p className="text-xs text-gray-500 mt-1">
+                        Format: {passengerDetails.countryCode || '+221'} suivi de votre numéro sans le 0 initial
+                      </p>
                     </div>
 
                     <div>
