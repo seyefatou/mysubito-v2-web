@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, Suspense } from "react";
+import React, { useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Header from "@/components/Header";
 import {
@@ -19,7 +19,6 @@ import {
   ArrowRight,
   MessageSquare,
 } from "lucide-react";
-import Image from "next/image";
 
 interface Vehicle {
   id: number;
@@ -56,7 +55,7 @@ interface ExtrasState {
   nombreSiegesBebe: number;
 }
 
-function BookingFinalizationContent() {
+export default function BookingFinalization() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
@@ -296,7 +295,7 @@ function BookingFinalizationContent() {
                 <div key={index} className="flex gap-2">
                   <input
                     type="text"
-                    placeholder={`Adresse de l'escale ${index + 1}`} // <-- correction ici
+                    placeholder={`Adresse de l&apos;escale ${index + 1}`} // <-- correction ici
                     value={escale}
                     onChange={(e) =>
                       updateEscale(index, e.target.value, isAller)
@@ -412,6 +411,7 @@ function BookingFinalizationContent() {
       return;
     }
 
+    // Afficher le modal de confirmation
     setShowConfirmationModal(true);
   };
 
@@ -462,9 +462,9 @@ function BookingFinalizationContent() {
   return (
     <>
       <Header
-      // showReturnButton={true}
-      // returnLink="/transfert-ville"
-      // isAuth={false}
+        showReturnButton={true}
+        returnLink="/transfert-ville"
+        isAuth={false}
       />
 
       <div className="min-h-screen bg-gray-50 pt-44">
@@ -484,7 +484,7 @@ function BookingFinalizationContent() {
               {/* Vehicle Card */}
               <div className="bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white rounded-lg overflow-hidden mb-6">
                 <div className="relative">
-                  <Image
+                  <img
                     src={
                       vehicle.image?.[0] ||
                       "https://images.unsplash.com/photo-1623869675781-80aa31012a5a?w=800&h=600&fit=crop"
@@ -495,8 +495,6 @@ function BookingFinalizationContent() {
                       (e.target as HTMLImageElement).src =
                         "/assets/images/vehicle-placeholder.jpg";
                     }}
-                    width={100}
-                    height={100}
                   />
 
                   <div className="absolute inset-0 bg-gradient-to-t from-gray-900/70 to-transparent"></div>
@@ -730,7 +728,7 @@ function BookingFinalizationContent() {
                     </div>
 
                     <div>
-                      <label className="text-sm text-gray-600 mb-1 flex items-center gap-2">
+                      <label className="text-sm text-gray-600 mb-1 block flex items-center gap-2">
                         <MessageSquare size={16} />
                         Demandes spéciales (optionnel)
                       </label>
@@ -1179,13 +1177,5 @@ function BookingFinalizationContent() {
         </div>
       )}
     </>
-  );
-}
-
-export default function BookingFinalization() {
-  return (
-    <Suspense fallback={<div>Chargement...</div>}>
-      <BookingFinalizationContent />
-    </Suspense>
   );
 }

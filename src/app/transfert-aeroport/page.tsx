@@ -2,10 +2,11 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import VillesDispo from "@/components/Villes-dispo";
+// import VillesDispo from "@/components/Villes-dispo";
 import VehicleList from "@/components/VehiclesList";
 import Footer from "@/components/Footer";
 import HeroSectionTransfertAeroport from "@/components/HeroSection-transfert-aeroport";
+import VillesDispo from "@/components/Villes-disponible";
 
 // Interface pour les locations
 // Interface pour les trajets aéroport
@@ -141,18 +142,18 @@ export default function TransfertAeroport() {
     router.push("/maintenance");
   }
 
+  // Fonction pour gérer la soumission de recherche
   const handleSearchSubmit = (data: {
     isValid: boolean;
     category: string;
     categoryName: string;
-    vehiclesList?: TrajetAeroport[];
-    searchDetails?: {
+    vehiclesList: unknown[];
+    searchDetails: {
       departure: string;
       arrival: string;
       departureDate: Date | null;
-      returnDate?: Date | null;
-      tripType: "one_way" | "round_trip";
-      tripDirection: "aeroport" | "inter_city";
+      tripType: "one_way";
+      tripDirection: "aeroport";
       fromAirport: boolean;
     };
   }) => {
@@ -161,18 +162,15 @@ export default function TransfertAeroport() {
       isValid: data.isValid,
       category: data.category,
       categoryName: data.categoryName,
-      vehiclesList: data.vehiclesList || [],
-      searchDetails:
-        data.searchDetails && data.searchDetails.departureDate
-          ? {
-              departure: data.searchDetails.departure,
-              arrival: data.searchDetails.arrival,
-              departureDate: data.searchDetails.departureDate,
-              tripType: "one_way" as const,
-              tripDirection: "aeroport" as const,
-              fromAirport: data.searchDetails.fromAirport,
-            }
-          : undefined,
+      vehiclesList: data.vehiclesList as TrajetAeroport[],
+      searchDetails: {
+        departure: data.searchDetails.departure,
+        arrival: data.searchDetails.arrival,
+        departureDate: data.searchDetails.departureDate,
+        tripType: "one_way" as const,
+        tripDirection: "aeroport" as const,
+        fromAirport: data.searchDetails.fromAirport,
+      },
     });
   };
 

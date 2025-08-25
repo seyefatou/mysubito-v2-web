@@ -3,31 +3,27 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@radix-ui/react-separator";
 import { Badge } from "lucide-react";
-import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<string>("introduction");
 
-  const sections = useMemo(
-    () => [
-      { id: "introduction", title: "1. Introduction" },
-      { id: "definitions", title: "2. Définitions" },
-      { id: "acceptance", title: "3. Acceptation des Conditions" },
-      { id: "services", title: "4. Description des Services" },
-      { id: "reservations", title: "5. Réservations" },
-      { id: "paiements", title: "6. Paiements" },
-      { id: "annulations", title: "7. Annulations et Remboursements" },
-      { id: "utilisateur", title: "8. Obligations de l'Utilisateur" },
-      { id: "responsabilites", title: "9. Responsabilités et Limitations" },
-      { id: "donnees", title: "10. Protection des Données Personnelles" },
-      { id: "propriete", title: "11. Propriété Intellectuelle" },
-      { id: "modification", title: "12. Modification des Conditions" },
-      { id: "droit", title: "13. Droit Applicable et Juridiction" },
-      { id: "contact", title: "14. Contact" },
-    ],
-    []
-  );
+  const sections = [
+    { id: "introduction", title: "1. Introduction" },
+    { id: "definitions", title: "2. Définitions" },
+    { id: "acceptance", title: "3. Acceptation des Conditions" },
+    { id: "services", title: "4. Description des Services" },
+    { id: "reservations", title: "5. Réservations" },
+    { id: "paiements", title: "6. Paiements" },
+    { id: "annulations", title: "7. Annulations et Remboursements" },
+    { id: "utilisateur", title: "8. Obligations de l'Utilisateur" },
+    { id: "responsabilites", title: "9. Responsabilités et Limitations" },
+    { id: "donnees", title: "10. Protection des Données Personnelles" },
+    { id: "propriete", title: "11. Propriété Intellectuelle" },
+    { id: "modification", title: "12. Modification des Conditions" },
+    { id: "droit", title: "13. Droit Applicable et Juridiction" },
+    { id: "contact", title: "14. Contact" },
+  ];
 
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -56,7 +52,7 @@ export default function App() {
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
-  }, [sections]);
+  }, []);
 
   return (
     <div id="terme-condition" className="min-h-screen bg-gray-50 py-8">
@@ -64,7 +60,7 @@ export default function App() {
         {/* En-tête */}
         <div className="text-center mb-8">
           <div className="mb-4 flex flex-row items-center justify-center gap-4">
-            <Image
+            <img
               src="/assets/logo/logo_subito.png"
               alt="Logo"
               className="w-12 h-12 object-contain"
@@ -220,7 +216,7 @@ export default function App() {
                   <div className="space-y-4">
                     <div className="bg-muted/30 p-4 rounded-lg">
                       <div className="flex gap-2">
-                        <Image
+                        <img
                           src="/assets/icons/airplane.png"
                           alt="airplane"
                           width={18}
@@ -236,7 +232,7 @@ export default function App() {
                     </div>
                     <div className="bg-muted/30 p-4 rounded-lg">
                       <div className="flex gap-2">
-                        <Image
+                        <img
                           src="/assets/icons/car.png"
                           alt="car"
                           width={18}
