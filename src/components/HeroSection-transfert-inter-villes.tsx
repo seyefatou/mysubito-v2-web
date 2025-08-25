@@ -104,7 +104,7 @@ export default function HeroSectionTransfertInterVilles({
         </div>
 
         {/* Formulaire en bas */}
-        <div className="px-2   w-full sm:px-4 md:px-6 lg:px-8 my-12">
+        <div className="px-2   w-full sm:px-4 md:px-6 lg:px-8 my-12 z-9">
           {/* <BookingForm onSearchSubmit={onSearchSubmit} /> */}
           <BookingFormIntervilles onSearchSubmit={onSearchSubmit} />
         </div>

@@ -365,7 +365,7 @@ export default function HomePage() {
       )}
 
       {/* Villes disponibles */}
-      <div className="relative">
+      <div className="relative mt-30 z-8">
         {/* Vague en haut */}
         <div className="absolute -top-10 left-0 flex justify-center w-full overflow-hidden leading-none">
           <svg
