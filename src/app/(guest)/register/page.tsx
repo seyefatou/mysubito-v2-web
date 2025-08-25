@@ -245,7 +245,7 @@ export default function RegisterPage() {
           <div className="w-full h-full bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMiIvPjwvZz48L2c+PC9zdmc+')]"></div>
         </div>
 
-        <div className="relative z-10 min-h-screen flex items-center justify-center">
+        <div className="relative pt-10 z-10 min-h-screen flex items-center justify-center">
           <div className="w-full min-h-screen bg-white/10 backdrop-blur-xl border border-white/20 overflow-hidden">
             <div className="flex flex-col lg:flex-row min-h-screen">
               {/* Section de gauche - Formulaire */}

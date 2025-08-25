@@ -50,8 +50,18 @@ export default function LoginPage() {
         return;
       }
 
+      // Préparer le username avec l'indicatif si c'est un numéro de téléphone
+      let usernameToSend = formData.username;
+      if (loginMethod === "phone") {
+        const selectedCountryData = getSelectedCountry();
+        if (selectedCountryData) {
+          // Ajouter l'indicatif au numéro de téléphone
+          usernameToSend = selectedCountryData.prefix + formData.username;
+        }
+      }
+
       // Appel à l'API de connexion via le hook useAuth
-      await login(formData.username, formData.password);
+      await login(usernameToSend, formData.password);
 
       // Redirection vers la page d'accueil
       router.push("/");
@@ -93,7 +103,7 @@ export default function LoginPage() {
           <div className="w-full h-full bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMiIvPjwvZz48L2c+PC9zdmc+')]"></div>
         </div>
 
-        <div className="relative z-10 min-h-screen flex items-center justify-center ">
+        <div className="relative pt-10 z-10 min-h-screen flex items-center justify-center ">
           <div className="w-full min-h-screen bg-white/10 backdrop-blur-xl border border-white/20 overflow-hidden">
             <div className="flex flex-col lg:flex-row min-h-screen">
               {/* Section de gauche - Formulaire */}

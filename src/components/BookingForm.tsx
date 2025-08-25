@@ -806,6 +806,41 @@ function DateTimePicker({
   );
 }
 
+// ------------------- CityDisplay Component (lecture seule) -------------------
+function CityDisplay({
+  label,
+  city,
+  required = false,
+}: {
+  label: string;
+  city: string;
+  required?: boolean;
+}) {
+  return (
+    <div className="flex items-center flex-1">
+      <div className="field-container w-full relative">
+        <div className="flex items-center gap-1.5 px-3 py-2 w-full rounded-lg bg-gray-50 border border-gray-200">
+          <MapPin className="w-4 h-4 text-gray-400 flex-shrink-0" />
+          <div className="flex flex-col flex-1 min-w-0">
+            <span className="text-xs font-semibold text-gray-400 truncate">
+              {label}
+              {required && <span className="text-red-500 ml-0.5">*</span>}
+            </span>
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className="text-sm font-semibold truncate text-gray-600"
+                title={city}
+              >
+                {city}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ------------------- TripTypeToggle Component -------------------
 function TripTypeToggle({
   value,
@@ -1100,14 +1135,9 @@ export default function BookingForm({
     // Validation des champs requis
     const requiredFields = ["departureCity", "arrivalCity", "dateTime"];
 
-    // Ajouter les champs de retour si c'est un aller-retour
-    if (roundTrip === "round_trip") {
-      requiredFields.push(
-        "returnDepartureCity",
-        "returnArrivalCity",
-        "returnDateTime"
-      );
-    }
+    // Pour l'aller-retour, on ne vérifie plus les champs de retour car ils sont automatiques
+    // Les champs returnDepartureCity et returnArrivalCity sont automatiquement remplis
+    // et returnDateTime n'est plus nécessaire
 
     // Vérifier si tous les champs requis sont remplis
     const missingFields = requiredFields.filter((field) => {
@@ -1323,11 +1353,7 @@ export default function BookingForm({
 
   const fieldKeys = ["departureCity", "arrivalCity", "dateTime", "tripType"];
 
-  const returnFieldKeys = [
-    "returnDepartureCity",
-    "returnArrivalCity",
-    "returnDateTime",
-  ];
+  const returnFieldKeys = ["returnDepartureCity", "returnArrivalCity"];
 
   const renderField = useCallback(
     (
@@ -1385,6 +1411,25 @@ export default function BookingForm({
 
       // Pour les champs de ville/aéroport
       const isAirportField = Boolean(fieldKey && fieldKey.includes("City"));
+
+      // Si c'est un champ de retour, utiliser CityDisplay (lecture seule)
+      if (isReturn && isAirportField) {
+        const returnCity =
+          fieldKey === "returnDepartureCity"
+            ? (formData.arrivalCity as string)
+            : (formData.departureCity as string);
+
+        return (
+          <div className="flex-1">
+            <CityDisplay
+              label={label}
+              city={returnCity || "Sélectionnez d'abord l'aller"}
+              required={true}
+            />
+          </div>
+        );
+      }
+
       const isAirport =
         isAirportField &&
         fieldKey &&
@@ -1583,12 +1628,23 @@ export default function BookingForm({
           </div>
           {/* Deuxième ligne - Retour (si Aller-Retour sélectionné) */}
           {roundTrip === "round_trip" && (
-            <div className="flex flex-col border-t border-gray-200 pt-4 lg:flex-row gap-y-3 lg:gap-y-0 lg:gap-x-4 xl:gap-x-6">
-              {returnFieldLabels.map((label, idx) => (
-                <div key={`return-field-${idx}`} className="flex-1">
-                  {renderField(label, returnFieldKeys[idx], idx, true)}
-                </div>
-              ))}
+            <div className="border-t border-gray-200 pt-4">
+              <div className="mb-3">
+                <h3 className="text-sm font-semibold text-gray-700 mb-1">
+                  Trajet de retour
+                </h3>
+                <p className="text-xs text-gray-500">
+                  Les villes sont automatiquement inversées par rapport à
+                  l&apos;aller
+                </p>
+              </div>
+              <div className="flex flex-col lg:flex-row gap-y-3 lg:gap-y-0 lg:gap-x-4 xl:gap-x-6">
+                {returnFieldLabels.map((label, idx) => (
+                  <div key={`return-field-${idx}`} className="flex-1">
+                    {renderField(label, returnFieldKeys[idx], idx, true)}
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </form>
