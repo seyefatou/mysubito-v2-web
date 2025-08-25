@@ -25,7 +25,7 @@ export default function HeroSection() {
       <div className="relative z-10">
         <Header />
 
-        <div className="flex flex-col items-start px-4 sm:px-6 md:px-10 pt-20 sm:pt-20 md:pt-20">
+        <div className="flex flex-col items-start px-4 sm:px-6 md:px-10 pt-20 sm:pt-20 md:pt-36">
           {/* Titre principal avec animation avion */}
           <div className="relative">
             <h2 className="font-bold text-3xl sm:text-4xl md:text-6xl lg:text-7xl xl:text-8xl leading-tightflex flex-wrap items-center gap-2">
