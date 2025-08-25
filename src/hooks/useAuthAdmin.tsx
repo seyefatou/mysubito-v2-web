@@ -22,7 +22,7 @@ interface AuthContextType {
   isLoading: boolean;
   admin: Admin | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (username: string, password: string) => Promise<void>;
   logout: () => void;
   updateProfile: (data: UpdateProfileRequest) => Promise<UpdateProfileResponse>;
   resetPassword: (data: ResetPasswordRequest) => Promise<ResetPasswordResponse>;
@@ -65,10 +65,10 @@ export function AuthAdminProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const login = async (email: string, password: string) => {
+  const login = async (username: string, password: string) => {
     setIsLoading(true);
     try {
-      const response = await apiService.login({ email, password });
+      const response = await apiService.login({ username, password });
       setUser(response.data.user);
     } catch (error) {
       throw error;

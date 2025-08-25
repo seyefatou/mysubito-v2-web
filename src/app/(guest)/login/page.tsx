@@ -20,7 +20,7 @@ import AuthGuard from "@/components/AuthGuard";
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
-    email: "",
+    username: "",
     password: "",
   });
   const [loginMethod, setLoginMethod] = useState<"email" | "phone">("email");
@@ -45,13 +45,13 @@ export default function LoginPage() {
 
     try {
       // Validation des champs
-      if (!formData.email || !formData.password) {
+      if (!formData.username || !formData.password) {
         setError("Veuillez remplir tous les champs");
         return;
       }
 
       // Appel à l'API de connexion via le hook useAuth
-      await login(formData.email, formData.password);
+      await login(formData.username, formData.password);
 
       // Redirection vers la page d'accueil
       router.push("/");
@@ -264,11 +264,11 @@ export default function LoginPage() {
                         )}
 
                         <input
-                          id="email"
+                          id="username"
                           type={loginMethod === "email" ? "email" : "tel"}
-                          value={formData.email}
+                          value={formData.username}
                           onChange={(e) =>
-                            handleInputChange("email", e.target.value)
+                            handleInputChange("username", e.target.value)
                           }
                           className={`w-full py-3 sm:py-4 bg-gray-50 border border-gray-200 rounded-2xl text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#f24c74] focus:border-transparent transition-all text-sm sm:text-base ${
                             loginMethod === "phone"

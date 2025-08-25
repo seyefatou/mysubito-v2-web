@@ -40,7 +40,7 @@ apiClient.interceptors.response.use(
 
 // Types pour les réponses API
 export interface LoginRequest {
-  email: string;
+  username: string;
   password: string;
 }
 

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const loginFormSchema = z.object({
-  email: z.string().email("Adresse email invalide"),
+  username: z.string().email("Adresse email invalide"),
   password: z.string().nonempty({
     message: "Mot de passe requis",
   }),

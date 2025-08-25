@@ -31,7 +31,7 @@ export default function LoginForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      email: "",
+      username: "",
       password: "",
     },
   });
@@ -41,7 +41,7 @@ export default function LoginForm() {
       toast.info("Connexion en cours...", {
         description: "Vérification de vos identifiants",
       });
-      await login(values.email, values.password);
+      await login(values.username, values.password);
       route.push("dashboard");
     } catch (error) {
       console.error("Form submission error", error);
@@ -59,7 +59,7 @@ export default function LoginForm() {
       >
         <FormField
           control={form.control}
-          name="email"
+          name="username"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Adresse email</FormLabel>
