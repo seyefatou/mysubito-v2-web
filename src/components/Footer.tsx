@@ -1,3 +1,4 @@
+import { Icon } from "@iconify/react/dist/iconify.js";
 import Image from "next/image";
 
 export default function Footer() {
@@ -121,16 +122,16 @@ export default function Footer() {
       </div>
 
       {/*  "contact & social" */}
-      <div className=" mt-10 py-6 px-6 max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center text-gray-300">
+      <div className=" mt-10  py-6 px-6  mx-auto flex flex-col md:flex-row justify-between items-center text-gray-300">
         {/* Logo + slogan + contact */}
         <div className="flex flex-col items-start space-y-3 mb-6 md:mb-0">
           <div className="flex items-center space-x-2">
             {/* Logo rond rose */}
-            <div className=" rounded-full w-22 h-8 flex items-center justify-center">
+            <div className=" rounded-full  flex items-center justify-center">
               <Image
                 src="/assets/logo/logo_subito.png"
                 alt="Logo"
-                className="w-70 h-15 mr-10"
+                className="w-15 h-15 "
                 width={100}
                 height={100}
               />
@@ -141,38 +142,53 @@ export default function Footer() {
             Plongez dans les recommandations locales pour une expérience
             authentique.
           </p>
-          <div className="flex items-center space-x-2 text-sm text-black">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
+          <div className=" mt-10">
+            <div className="flex items-center justify-center">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                className=" text-black mr-2"
+                viewBox="0 0 56 56"
+              >
+                <path
+                  fill="currentColor"
+                  d="M28 51.906c13.055 0 23.906-10.851 23.906-23.906c0-13.078-10.875-23.906-23.93-23.906C14.899 4.094 4.095 14.922 4.095 28c0 13.055 10.828 23.906 23.906 23.906m-6.117-18.07c-5.813-5.79-9.516-13.172-5.133-17.555c.258-.258.539-.515.797-.773c1.336-1.266 2.625-1.195 3.773.422l3.047 4.336c1.031 1.5.773 2.343-.328 3.515l-.961 1.055c-.351.328-.21.773-.047 1.055c.446.843 1.711 2.343 3.07 3.703c1.407 1.406 2.836 2.601 3.727 3.093c.328.188.797.235 1.102-.046l1.007-.961c1.125-1.102 2.04-1.383 3.493-.352a319 319 0 0 0 4.43 3.094c1.476 1.078 1.827 2.414.327 3.773c-.257.258-.492.54-.75.797c-4.382 4.36-11.742.656-17.554-5.156"
+                />
+              </svg>
+              <div className="flex items-center space-x-2 text-sm text-black">
+                <span>Besoin d’aide? Contactez nous</span>
+              </div>
+            </div>
+            <a
+              href="tel:+221772598089"
+              className="text-[#F24B74] font-bold text-lg hover:underline"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3 10h1l3 6 4-8 5 10h3"
-              />
-            </svg>
-            <span>Besoin d’aide? Contactez nous</span>
+              +221 78 136 36 35
+            </a>
           </div>
-          <a
-            href="tel:+221772598089"
-            className="text-orange-400 font-bold text-lg hover:underline"
-          >
-            +221 77 259 80 89
-          </a>
         </div>
       </div>
 
       {/* Bas de page */}
-      <div className="border-t border-gray-700 mt-6 py-3 sm:py-4 px-4 sm:px-6 max-w-7xl mx-auto text-black text-xs flex flex-col sm:flex-row justify-between items-center gap-2 sm:gap-0">
+      <div className="border-t border-gray-700 mt-6 py-3 sm:py-4 px-4 sm:px-6  mx-auto text-black text-xs flex flex-col sm:flex-row justify-between items-center gap-2 sm:gap-0">
         <span>© 2025 MySubito . Tout droits réservé</span>
-        <span className="font-semibold cursor-pointer hover:underline">
+        <div className="font-semibold flex items-center  gap-2 ">
           Suivez nous
-        </span>
+          <div className="flex gap-2">
+            <a href="">
+              <Icon
+                icon="akar-icons:linkedin-v1-fill"
+                className=" "
+                width="24"
+                height="24"
+              />
+            </a>
+            <a href="">
+              <Icon icon="simple-icons:instagram" width="24" height="24" />
+            </a>
+          </div>
+        </div>
       </div>
     </footer>
   );

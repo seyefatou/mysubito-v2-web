@@ -1287,7 +1287,7 @@ export default function BookingFormIntervilles({
       isReturn: boolean = false
     ) => {
       const isDateField = fieldKey && fieldKey.includes("dateTime");
-      const isReturnField = isReturn && roundTrip === "round_trip";
+      const _isReturnField = isReturn && roundTrip === "round_trip";
 
       if (isDateField) {
         return (
@@ -1334,7 +1334,7 @@ export default function BookingFormIntervilles({
       }
 
       // Pour les champs de ville (toujours des villes pour les trajets inter-villes)
-      const isAirportField = Boolean(fieldKey && fieldKey.includes("City"));
+      const _isAirportField = Boolean(fieldKey && fieldKey.includes("City"));
       const isAirport = false; // Toujours false pour les trajets inter-villes
 
       return (

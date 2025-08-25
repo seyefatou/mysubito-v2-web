@@ -18,7 +18,7 @@ export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [showRegionDropdown, setShowRegionDropdown] = useState(false);
   const [showUserDropdown, setShowUserDropdown] = useState(false);
-  const [isLoadingLocation, setIsLoadingLocation] = useState(false);
+  const [_isLoadingLocation, setIsLoadingLocation] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserType | null>(null);
   const [isAuth, setIsAuth] = useState(false);
 
@@ -28,7 +28,7 @@ export default function Header() {
   ];
 
   // Fonction pour obtenir la région par code pays
-  const getRegionByCode = (countryCode: string) => {
+  const _getRegionByCode = (countryCode: string) => {
     const region = regions.find((reg) => reg.code === countryCode);
     return region ? region.name : "Sénégal";
   };
@@ -291,12 +291,8 @@ export default function Header() {
                     onClick={() => setShowRegionDropdown(!showRegionDropdown)}
                   >
                     <MapPin className="w-3 h-3 sm:w-4 sm:h-4" />
-                    <span className="hidden sm:inline">
-                      {isLoadingLocation ? "Détection..." : region}
-                    </span>
-                    <span className="sm:hidden">
-                      {isLoadingLocation ? "..." : region.substring(0, 3)}
-                    </span>
+                    <span className="hidden sm:inline">{region}</span>
+                    <span className="sm:hidden">{region.substring(0, 3)}</span>
                     <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4" />
                   </div>
 
@@ -513,9 +509,7 @@ export default function Header() {
             <div className="mb-4">
               <div className="flex items-center gap-2 text-sm text-gray-700">
                 <MapPin className="w-4 h-4" />
-                <span>
-                  Région: {isLoadingLocation ? "Détection..." : region}
-                </span>
+                <span>Région: {region}</span>
               </div>
             </div>
 

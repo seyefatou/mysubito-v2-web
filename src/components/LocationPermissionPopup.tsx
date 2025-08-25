@@ -84,7 +84,7 @@ export default function LocationPermissionPopup({
     onCountrySelected(country);
   };
 
-  const handleDeny = () => {
+  const _handleDeny = () => {
     onPermissionDenied();
     onClose();
   };

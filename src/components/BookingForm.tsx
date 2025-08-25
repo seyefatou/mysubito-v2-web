@@ -1318,7 +1318,7 @@ export default function BookingForm({
   const returnFieldLabels = [
     "Point de départ",
     "Point d'arrivée",
-    "Date et heure",
+    // "Date et heure",
   ];
 
   const fieldKeys = ["departureCity", "arrivalCity", "dateTime", "tripType"];
@@ -1337,7 +1337,7 @@ export default function BookingForm({
       isReturn: boolean = false
     ) => {
       const isDateField = fieldKey && fieldKey.includes("dateTime");
-      const isReturnField = isReturn && roundTrip === "round_trip";
+      const _isReturnField = isReturn && roundTrip === "round_trip";
 
       if (isDateField) {
         return (

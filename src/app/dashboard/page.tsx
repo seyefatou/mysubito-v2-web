@@ -889,7 +889,7 @@ function ClientDashboard() {
             </tr>
             ${supplements
               .map(
-                (supp, index) => `
+                (supp, _index) => `
             <tr class="supplement-row">
               <td></td>
               <td colspan="3">└─ ${supp.name}</td>

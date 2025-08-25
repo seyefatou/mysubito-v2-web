@@ -8,10 +8,12 @@ import { useRouter } from "next/navigation";
 export default function MaintenancePage() {
   const router = useRouter();
 
-  const isMaintenance = process.env.NEXT_PUBLIC_ENV;
-  if (isMaintenance === "production") {
-    router.push("/");
-  }
+  useEffect(() => {
+    const isMaintenance = process.env.NEXT_PUBLIC_ENV;
+    if (isMaintenance === "production") {
+      router.push("/");
+    }
+  }, [router]);
 
   const [progress, setProgress] = useState(0); // En %
   const [leftDays, setLeftDays] = useState(0);

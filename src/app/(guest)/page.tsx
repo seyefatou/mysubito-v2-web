@@ -11,7 +11,7 @@ import LocationPermissionPopup from "@/components/LocationPermissionPopup";
 export default function HomePage() {
   const router = useRouter();
   const [showLocationPopup, setShowLocationPopup] = useState(false);
-  const [selectedCountry, setSelectedCountry] = useState<{
+  const [_selectedCountry, setSelectedCountry] = useState<{
     id: number;
     name: string;
     code: string;

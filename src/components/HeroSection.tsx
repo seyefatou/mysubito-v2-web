@@ -25,10 +25,10 @@ export default function HeroSection() {
       <div className="relative z-10">
         <Header />
 
-        <div className="flex flex-col items-start px-4 sm:px-6 md:px-10 pt-24 sm:pt-32 md:pt-36">
+        <div className="flex flex-col items-start px-4 sm:px-6 md:px-10 pt-20 sm:pt-20 md:pt-20">
           {/* Titre principal avec animation avion */}
           <div className="relative">
-            <h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-5xl font-bold leading-tight flex flex-wrap items-center gap-2">
+            <h2 className="font-bold text-3xl sm:text-4xl md:text-6xl lg:text-7xl xl:text-8xl leading-tightflex flex-wrap items-center gap-2">
               <span className="text-black">Découvrez votre</span>
               <Image
                 src="/assets/images/avion.png"
@@ -38,19 +38,6 @@ export default function HeroSection() {
                 height={100}
               />
             </h2>
-
-            {/* Slogan */}
-            <span className="text-[#f24c74] text-xl sm:text-2xl md:text-4xl lg:text-5xl font-bold block mt-2">
-              destination <span className="text-black">de confort</span>
-            </span>
-            <Image
-              src="/assets/images/avion.png"
-              alt="avion"
-              width={200}
-              height={200}
-              quality={100}
-              className="inline-block w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 lg:w-24 lg:h-24 xl:w-28 xl:h-28"
-            />
           </div>
 
           {/* Slogan en-dessous */}

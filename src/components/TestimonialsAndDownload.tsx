@@ -46,7 +46,7 @@ export default function TestimonialsAndDownload() {
                 <Image
                   src="/assets/logo/logo_subito.png"
                   alt="Logo"
-                  className="w-16 h-8 sm:w-20 sm:h-10 md:w-24 md:h-12 flex-shrink-0"
+                  className="w-12 h-12  flex-shrink-0"
                   width={100}
                   height={100}
                 />
@@ -67,7 +67,7 @@ export default function TestimonialsAndDownload() {
                 <Image
                   src="/assets/logo/logo_subito.png"
                   alt="Logo"
-                  className="w-16 h-8 sm:w-20 sm:h-10 md:w-24 md:h-12 flex-shrink-0"
+                  className="w-12 h-12 flex-shrink-0"
                   width={100}
                   height={100}
                 />

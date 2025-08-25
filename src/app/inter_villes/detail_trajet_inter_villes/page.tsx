@@ -518,7 +518,7 @@ function InterVilleDetailContent() {
       const selectedCategory = vehicleCategories.find(
         (cat) => cat.id === vehicleCategory
       );
-      const categoryName = selectedCategory ? selectedCategory.name : "";
+      const _categoryName = selectedCategory ? selectedCategory.name : "";
 
       // Mapper le type de véhicule avec la catégorie API (même mapping que InterCitySearchComponent)
       const categoryMap: { [key: string]: string } = {
@@ -617,7 +617,7 @@ Trajet ${index + 1}:
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Header showReturnButton={true} />
+      <Header />
 
       {/* Hero Section avec image */}
       <div

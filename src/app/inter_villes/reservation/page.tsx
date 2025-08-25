@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Header from "@/components/Header";
 import {
@@ -55,7 +55,7 @@ interface ExtrasState {
   nombreSiegesBebe: number;
 }
 
-export default function BookingFinalization() {
+function BookingFinalizationContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
@@ -461,11 +461,7 @@ export default function BookingFinalization() {
 
   return (
     <>
-      <Header
-        showReturnButton={true}
-        returnLink="/transfert-ville"
-        isAuth={false}
-      />
+      <Header />
 
       <div className="min-h-screen bg-gray-50 pt-44">
         <div className="container mx-auto px-4 py-8">
@@ -1177,5 +1173,13 @@ export default function BookingFinalization() {
         </div>
       )}
     </>
+  );
+}
+
+export default function BookingFinalization() {
+  return (
+    <Suspense fallback={<div>Chargement...</div>}>
+      <BookingFinalizationContent />
+    </Suspense>
   );
 }
