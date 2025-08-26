@@ -385,7 +385,7 @@ function DatePicker({
 // Composant CategorySelect
 const vehicleCategories = [
   { id: "berline", name: "Berline" },
-  { id: "suv", name: "SUV" },
+  { id: "monospace", name: "Monospace" },
   { id: "minibus", name: "Minivan" },
   { id: "bus", name: "Van" },
   { id: "utilitaire", name: "Utilitaire" },
@@ -523,7 +523,7 @@ function InterVilleDetailContent() {
       // Mapper le type de véhicule avec la catégorie API (même mapping que InterCitySearchComponent)
       const categoryMap: { [key: string]: string } = {
         berline: "Berline",
-        suv: "SUV",
+        monospace: "Monospace",
         minibus: "Minivan",
         bus: "Van",
         utilitaire: "Utilitaire",

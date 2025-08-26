@@ -99,10 +99,10 @@ const vehicles: Vehicle[] = [
     statut: "ACTIVE",
     ordre: 3,
     image: ["/assets/images/audi-q7.jpg"],
-    categorie: "SUV",
+    categorie: "Monospace",
     climatisation: true,
     name: "Audi Q7",
-    categoryId: "suv",
+    categoryId: "monospace",
     capacity: 7,
     luggage: 5,
     features: [
@@ -126,10 +126,10 @@ const vehicles: Vehicle[] = [
     statut: "ACTIVE",
     ordre: 4,
     image: ["/assets/images/mercedes-gle.jpg"],
-    categorie: "SUV",
+    categorie: "Monospace",
     climatisation: true,
     name: "Mercedes GLE",
-    categoryId: "suv",
+    categoryId: "monospace",
     capacity: 5,
     luggage: 4,
     features: ["Climatisation", "GPS", "Sièges chauffants", "Caméra 360°"],
@@ -252,10 +252,9 @@ export default function VehicleList({
   const getPluralCategory = (category: string) => {
     const pluralMap: { [key: string]: string } = {
       Standard: "Standards",
-      SUV: "SUV",
-      Minivan: "Minivans",
+      Monospace: "Monospace",
       Van: "Vans",
-      Utilitaire: "Utilitaires",
+      Minibus: "Minibus",
     };
 
     return pluralMap[category] || `${category}s`;

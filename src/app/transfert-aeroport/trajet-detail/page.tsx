@@ -385,7 +385,7 @@ function DatePicker({
 // Composant CategorySelect
 const vehicleCategories = [
   { id: "sedan", name: "Standard" },
-  { id: "suv", name: "SUV" },
+  { id: "monospace", name: "Monospace" },
   { id: "minivan", name: "Minivan" },
   { id: "van", name: "Van" },
 ];

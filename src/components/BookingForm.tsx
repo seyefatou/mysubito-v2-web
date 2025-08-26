@@ -1249,7 +1249,7 @@ export default function BookingForm({
         // Convertir l'ID de catégorie en nom
         const vehicleCategories = [
           { id: "sedan", name: "Berline" },
-          { id: "suv", name: "SUV" },
+          { id: "monospace", name: "Monospace" },
           { id: "minivan", name: "Minivan" },
           { id: "van", name: "Van" },
         ];

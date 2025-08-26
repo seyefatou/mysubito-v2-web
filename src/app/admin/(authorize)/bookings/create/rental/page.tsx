@@ -314,8 +314,8 @@ export default function CreateRentalPage() {
                   <SelectContent>
                     <SelectItem value="economy">Économique</SelectItem>
                     <SelectItem value="standard">Standard</SelectItem>
+                    <SelectItem value="monospace">Monospace</SelectItem>
                     <SelectItem value="luxury">Luxe</SelectItem>
-                    <SelectItem value="suv">SUV</SelectItem>
                     <SelectItem value="van">Van</SelectItem>
                   </SelectContent>
                 </Select>

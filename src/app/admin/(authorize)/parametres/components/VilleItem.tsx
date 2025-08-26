@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { CheckCircle, Edit, Trash, X } from "lucide-react";
 import type { Ville } from "@/lib/catographieService";
 import Image from "next/image";
-import { toast } from "sonner";
 
 interface VilleItemProps {
   ville: Ville;
@@ -27,33 +26,20 @@ export function VilleItem({
 }: VilleItemProps) {
   const handleEdit = () => {
     onEdit(ville);
-    toast.info("Édition de la ville", {
-      description: `Modification de ${ville.name}`,
-    });
   };
 
   const handleDeleteImage = (villeId: number, imageUrl: string) => {
     onDeleteImage(villeId, imageUrl);
-    toast.info("Suppression d'image", {
-      description: `Image supprimée de ${ville.name}`,
-    });
   };
 
   const handleDelete = () => {
     onDelete(ville);
-    toast.info("Suppression de la ville", {
-      description: `Ville supprimée: ${ville.name}`,
-    });
   };
 
   const handleToggleStatus = () => {
     const newStatus = ville.statut === "ACTIVE" ? "DEACTIVATED" : "ACTIVE";
-    const statusLabel = newStatus === "ACTIVE" ? "activée" : "désactivée";
 
     onToggleStatus(ville, newStatus);
-    toast.info(`Statut modifié`, {
-      description: `${ville.name} a été ${statusLabel}`,
-    });
   };
   return (
     <div className="flex items-center justify-between p-4 border rounded-lg">

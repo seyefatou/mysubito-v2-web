@@ -11,7 +11,8 @@ import "swiper/css/pagination";
 const vehicleTypes = [
   { name: "Standard", image: "/assets/images/berline.png" },
   { name: "Van / Minivan", image: "/assets/images/van.png" },
-  { name: "SUV", image: "/assets/images/suv.png" },
+  { name: "Monospace", image: "/assets/images/suv.png" },
+  { name: "Monospace +", image: "/assets/images/suv.png" },
   { name: "Minibus", image: "/assets/images/mini_bus.png" },
   { name: "Taxi standard", image: "/assets/images/taxi.png" },
 ];
@@ -29,7 +30,7 @@ export default function VehiculeSection() {
             <p className="text-sm sm:text-base md:text-lg text-gray-600 leading-relaxed">
               Vous pouvez facilement parcourir et filtrer votre recherche par
               type de véhicule. Cette fonctionnalité vous permet de choisir
-              entre standards, vans, SUV ou autres options, selon vos
+              entre standards, vans, Monospace ou autres options, selon vos
               préférences, le nombre de passagers et vos besoins spécifiques
               pour chaque trajet.
             </p>

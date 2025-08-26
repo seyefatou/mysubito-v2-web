@@ -337,7 +337,7 @@ export default function TrajetInterVilleTab() {
                     <SelectItem value="all">Tous</SelectItem>
                     {vehicules.map((ve) => (
                       <SelectItem key={ve.id} value={String(ve.id)}>
-                        {ve.marque} {ve.model}
+                        {ve.categorie}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -376,8 +376,10 @@ export default function TrajetInterVilleTab() {
                     <div className="text-sm text-gray-500 space-y-1">
                       <p>
                         Véhicule:{" "}
-                        {vehicules.find((v) => v.id === t.vehiculeId)?.marque}{" "}
-                        {vehicules.find((v) => v.id === t.vehiculeId)?.model}
+                        {
+                          vehicules.find((v) => v.id === t.vehiculeId)
+                            ?.categorie
+                        }
                       </p>
                       <p>
                         Aller simple: {t.prixAllerSimple.toLocaleString()} XOF •
@@ -544,7 +546,7 @@ export default function TrajetInterVilleTab() {
                       <SelectItem value="all">Choisir</SelectItem>
                       {vehicules.map((ve) => (
                         <SelectItem key={ve.id} value={String(ve.id)}>
-                          {ve.marque} {ve.model}
+                          {ve.categorie}
                         </SelectItem>
                       ))}
                     </SelectContent>

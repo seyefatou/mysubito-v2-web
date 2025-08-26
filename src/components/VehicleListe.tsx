@@ -87,19 +87,19 @@ export default function VehicleListe({
 
   // Fonction pour gérer le pluriel des catégories
   const getPluralCategory = (category: string) => {
-  const pluralMap: { [key: string]: string } = {
-    Berline: "Berlines",
-    SUV: "SUV",
-    Minivan: "Minivans",
-    Van: "Vans",
+    const pluralMap: { [key: string]: string } = {
+      Berline: "Berlines",
+      Monospace: "Monospace",
+      Van: "Vans",
+      Minibus: "Minibus",
+    };
+
+    return pluralMap[category] || `${category}s`; // ✅ interpolation corrigée
   };
 
-  return pluralMap[category] || `${category}s`; // ✅ interpolation corrigée
-};
-
-const title = categoryName
-  ? `Nos ${getPluralCategory(categoryName)} disponibles` // ✅ backticks ici aussi
-  : "Nos Véhicules disponibles";
+  const title = categoryName
+    ? `Nos ${getPluralCategory(categoryName)} disponibles` // ✅ backticks ici aussi
+    : "Nos Véhicules disponibles";
 
   // Fonction pour gérer la réservation
   const handleReservation = (trajet: TrajetInterVille) => {
@@ -152,24 +152,23 @@ const title = categoryName
     });
 
     // Naviguer vers la page de finalisation
-   router.push(`/inter_villes/reservation?${queryParams.toString()}`);
-
+    router.push(`/inter_villes/reservation?${queryParams.toString()}`);
   };
 
   // Fonction pour obtenir le label des bagages
   const getBaggageLabel = (petitBagage: number, grandBagage: number) => {
-  const total = petitBagage + grandBagage;
+    const total = petitBagage + grandBagage;
 
-  if (petitBagage > 0 && grandBagage > 0) {
-    return `${petitBagage} petit${petitBagage > 1 ? "s" : ""}, ${grandBagage} grand${grandBagage > 1 ? "s" : ""}`;
-  } else if (petitBagage > 0) {
-    return `${petitBagage} petit${petitBagage > 1 ? "s" : ""}`;
-  } else if (grandBagage > 0) {
-    return `${grandBagage} grand${grandBagage > 1 ? "s" : ""}`;
-  }
+    if (petitBagage > 0 && grandBagage > 0) {
+      return `${petitBagage} petit${petitBagage > 1 ? "s" : ""}, ${grandBagage} grand${grandBagage > 1 ? "s" : ""}`;
+    } else if (petitBagage > 0) {
+      return `${petitBagage} petit${petitBagage > 1 ? "s" : ""}`;
+    } else if (grandBagage > 0) {
+      return `${grandBagage} grand${grandBagage > 1 ? "s" : ""}`;
+    }
 
-  return `${total} bagage${total > 1 ? "s" : ""}`;
-};
+    return `${total} bagage${total > 1 ? "s" : ""}`;
+  };
 
   // Vérifier si nous avons des véhicules
   if (!vehiclesList || vehiclesList.length === 0) {
