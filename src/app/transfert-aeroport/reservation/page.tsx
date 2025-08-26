@@ -755,21 +755,17 @@ function BookingFinalizationContent() {
                         <span>Climatisation</span>
                       </div>
                     )}
-                    {/* <div className="flex items-center gap-2">
-                      <Car size={16} />
-                      <span>{vehicle.transmission}</span>
-                    </div> */}
                     <div className="flex items-center gap-2">
                       <Users size={16} />
                       <span>{vehicle.nombrePlace} places</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Briefcase size={16} />
-                      <span>{vehicle.petitBagage} petits bagages</span>
+                      <span>{vehicle.petitBagage > 0 ? `${vehicle.petitBagage} petit(s) (10kg)` : "0"}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Luggage size={16} />
-                      <span>{vehicle.grandBagage} grands bagages</span>
+                      <span>{vehicle.grandBagage > 0 ? `${vehicle.grandBagage} grand(s) (23kg)` : "0"}</span>
                     </div>
                   </div>
                 </div>

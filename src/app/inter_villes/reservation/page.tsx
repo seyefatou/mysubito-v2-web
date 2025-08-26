@@ -523,11 +523,11 @@ function BookingFinalizationContent() {
                     </div>
                     <div className="flex items-center gap-2">
                       <Briefcase size={16} />
-                      <span>{vehicle.petitBagage} petits bagages</span>
+                      <span>{vehicle.petitBagage > 0 ? `${vehicle.petitBagage} petit(s) (10kg)` : "0"}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Luggage size={16} />
-                      <span>{vehicle.grandBagage} grands bagages</span>
+                      <span>{vehicle.grandBagage > 0 ? `${vehicle.grandBagage} grand(s) (23kg)` : "0"}</span>
                     </div>
                   </div>
                 </div>

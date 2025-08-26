@@ -158,18 +158,22 @@ const title = categoryName
 
   // Fonction pour obtenir le label des bagages
   const getBaggageLabel = (petitBagage: number, grandBagage: number) => {
-  const total = petitBagage + grandBagage;
-
-  if (petitBagage > 0 && grandBagage > 0) {
-    return `${petitBagage} petit${petitBagage > 1 ? "s" : ""}, ${grandBagage} grand${grandBagage > 1 ? "s" : ""}`;
-  } else if (petitBagage > 0) {
-    return `${petitBagage} petit${petitBagage > 1 ? "s" : ""}`;
-  } else if (grandBagage > 0) {
-    return `${grandBagage} grand${grandBagage > 1 ? "s" : ""}`;
-  }
-
-  return `${total} bagage${total > 1 ? "s" : ""}`;
-};
+    const parts = [];
+    
+    if (petitBagage > 0) {
+      parts.push(`${petitBagage} petit${petitBagage > 1 ? "s" : ""} (10kg)`);
+    }
+    
+    if (grandBagage > 0) {
+      parts.push(`${grandBagage} grand${grandBagage > 1 ? "s" : ""} (23kg)`);
+    }
+    
+    if (parts.length === 0) {
+      return "Aucun bagage";
+    }
+    
+    return parts.join(", ");
+  };
 
   // Vérifier si nous avons des véhicules
   if (!vehiclesList || vehiclesList.length === 0) {

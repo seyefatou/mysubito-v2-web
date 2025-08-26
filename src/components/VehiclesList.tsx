@@ -54,7 +54,7 @@ interface TrajetAeroport {
 
 interface VehicleListProps {
   categoryName?: string;
-  vehiclesList?: TrajetAeroport[]; // LISTE DES VÉHICULES DEPUIS LA RECHERCHE
+  vehiclesList?: TrajetAeroport[];
   searchData?: {
     departure: string;
     arrival: string;
@@ -63,7 +63,7 @@ interface VehicleListProps {
     tripType: "one_way" | "round_trip";
     tripDirection: "aeroport" | "inter_city";
     fromAirport: boolean;
-    trajetId?: number; // ⚠️ AJOUT: ID du trajet depuis TrajetDetail
+    trajetId?: number;
   };
 }
 
@@ -92,33 +92,26 @@ export default function VehicleList({
 
   // Fonction pour gérer la réservation
   const handleReservation = (trajet: TrajetAeroport) => {
-    // ⚠️ MODIFICATION: Utiliser l'ID du trajet original si disponible
     const trajetIdToUse = searchData?.trajetId || trajet.id;
 
-    console.log("Réservation avec trajetId:", trajetIdToUse); // Debug
-
-    // Préparer les données du trajet
     const tripInfo = {
-      id: trajetIdToUse, // ⚠️ IMPORTANT: Inclure l'ID du trajet
+      id: trajetIdToUse,
       type: searchData?.tripType || "one_way",
       departure: searchData?.departure || "",
       arrival: searchData?.arrival || "",
       departureDate: searchData?.departureDate?.toISOString() || "",
       returnDate: searchData?.returnDate?.toISOString() || "",
-      basePrice: trajet.prixAllerSimple, // TOUJOURS le prix aller simple
-      roundTripPrice: trajet.prixAllerRetour, // Prix aller-retour spécifique
+      basePrice: trajet.prixAllerSimple,
+      roundTripPrice: trajet.prixAllerRetour,
       fromAirport: searchData?.fromAirport || false,
-      // Ajouter les informations de prix supplémentaires
       prixAdresseSupplementaire: trajet.prixAdresseSupplementaire,
       prixSiegeBebe: trajet.prixSiegeBebe,
       prixAnimalCompagnie: trajet.prixAnimalCompagnie,
-      trajetId: trajetIdToUse, // ⚠️ REDONDANCE: pour compatibilité
-      // Ajouter les infos des villes
+      trajetId: trajetIdToUse,
       villeDepart: trajet.villeDepart,
       villeArrivee: trajet.villeArrivee,
     };
 
-    // Préparer les données du véhicule
     const vehicleData = {
       id: trajet.vehicule.id,
       marque: trajet.vehicule.marque,
@@ -134,30 +127,26 @@ export default function VehicleList({
       climatisation: trajet.vehicule.climatisation,
     };
 
-    // Encoder les données pour l'URL
     const queryParams = new URLSearchParams({
       vehicle: JSON.stringify(vehicleData),
       trip: JSON.stringify(tripInfo),
     });
 
-    // Naviguer vers la page de finalisation
     router.push(`/transfert-aeroport/reservation?${queryParams.toString()}`);
   };
 
-  // Fonction pour obtenir le label des bagages
+  // ✅ Fonction corrigée pour afficher les bagages avec poids
   const getBaggageLabel = (petitBagage: number, grandBagage: number) => {
-    const total = petitBagage + grandBagage;
     if (petitBagage > 0 && grandBagage > 0) {
-      return `${petitBagage} petits, ${grandBagage} grands`;
+      return `${petitBagage} petit${petitBagage > 1 ? "s" : ""} (10kg), ${grandBagage} grand${grandBagage > 1 ? "s" : ""} (23kg)`;
     } else if (petitBagage > 0) {
-      return `${petitBagage} petit${petitBagage > 1 ? "s" : ""}`;
+      return `${petitBagage} petit${petitBagage > 1 ? "s" : ""} (10kg)`;
     } else if (grandBagage > 0) {
-      return `${grandBagage} grand${grandBagage > 1 ? "s" : ""}`;
+      return `${grandBagage} grand${grandBagage > 1 ? "s" : ""} (23kg)`;
     }
-    return `${total} bagage${total > 1 ? "s" : ""}`;
+    return "0 bagage";
   };
 
-  // Vérifier si nous avons des véhicules
   if (!vehiclesList || vehiclesList.length === 0) {
     return (
       <section className="py-12 px-4 sm:px-6 lg:px-8 bg-gray-50">
@@ -190,8 +179,9 @@ export default function VehicleList({
           {searchData && (
             <p className="text-sm text-gray-500 mt-2">
               {searchData.departure} → {searchData.arrival} •{" "}
-              {vehiclesList.length} véhicule{vehiclesList.length > 1 ? "s" : ""}{" "}
-              disponible{vehiclesList.length > 1 ? "s" : ""}
+              {vehiclesList.length} véhicule
+              {vehiclesList.length > 1 ? "s" : ""} disponible
+              {vehiclesList.length > 1 ? "s" : ""}
             </p>
           )}
         </div>
@@ -217,7 +207,6 @@ export default function VehicleList({
                   className="w-full h-full object-cover"
                   onError={(e) => {
                     const img = e.target as HTMLImageElement;
-                    // Éviter une boucle infinie
                     if (
                       img.src !==
                       "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&h=600&fit=crop"
@@ -233,14 +222,12 @@ export default function VehicleList({
                   <Star className="w-4 h-4 text-yellow-500 fill-current" />
                   <span className="text-sm font-semibold">4.8</span>
                 </div>
-                {/* Badge de catégorie */}
-            
               </div>
 
               {/* Contenu */}
               <div className="p-6">
                 <h3 className="text-xl font-bold text-gray-900 mb-2">
-                  {trajet.vehicule.categorie} 
+                  {trajet.vehicule.categorie}
                 </h3>
 
                 {/* Caractéristiques principales */}
@@ -269,9 +256,6 @@ export default function VehicleList({
                       Climatisation
                     </span>
                   )}
-                  {/* <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">
-                    {trajet.vehicule.transmission}
-                  </span> */}
                   <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">
                     GPS
                   </span>
@@ -345,7 +329,6 @@ export default function VehicleList({
           ))}
         </div>
 
-        {/* Message informatif si peu de résultats */}
         {vehiclesList.length === 1 && (
           <div className="mt-8 text-center">
             <p className="text-gray-600">
