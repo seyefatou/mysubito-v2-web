@@ -3,7 +3,7 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, Edit, X } from "lucide-react";
+import { CheckCircle, Edit, Trash, X } from "lucide-react";
 import type { Ville } from "@/lib/catographieService";
 import Image from "next/image";
 import { toast } from "sonner";
@@ -14,6 +14,7 @@ interface VilleItemProps {
   onEdit: (ville: Ville) => void;
   onDeleteImage: (villeId: number, imageUrl: string) => void;
   onToggleStatus: (ville: Ville, newStatus: string) => void;
+  onDelete: (ville: Ville) => void;
 }
 
 export function VilleItem({
@@ -22,6 +23,7 @@ export function VilleItem({
   onEdit,
   onDeleteImage,
   onToggleStatus,
+  onDelete,
 }: VilleItemProps) {
   const handleEdit = () => {
     onEdit(ville);
@@ -34,6 +36,13 @@ export function VilleItem({
     onDeleteImage(villeId, imageUrl);
     toast.info("Suppression d'image", {
       description: `Image supprimée de ${ville.name}`,
+    });
+  };
+
+  const handleDelete = () => {
+    onDelete(ville);
+    toast.info("Suppression de la ville", {
+      description: `Ville supprimée: ${ville.name}`,
     });
   };
 
@@ -50,7 +59,9 @@ export function VilleItem({
     <div className="flex items-center justify-between p-4 border rounded-lg">
       <div className="flex-1">
         <div className="flex items-center gap-2 mb-2">
-          <h3 className="font-medium">{ville.name}</h3>
+          <h3 className="font-medium">
+            {ville.name} {ville.pays === "Sénégal" ? `🇸🇳` : `🇨🇮`}
+          </h3>
           <Badge variant={ville.statut === "ACTIVE" ? "default" : "secondary"}>
             {ville.statut === "ACTIVE" ? "Actif" : "Inactif"}
           </Badge>
@@ -127,6 +138,9 @@ export function VilleItem({
           ) : (
             <CheckCircle className="w-4 h-4" />
           )}
+        </Button>
+        <Button variant="outline" size="sm" onClick={handleDelete}>
+          <Trash className="w-4 h-4" />
         </Button>
       </div>
     </div>

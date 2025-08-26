@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -63,6 +63,7 @@ export default function CartographieTab() {
   const [villes, setVilles] = useState<Ville[]>([]);
   const [totalVilles, setTotalVilles] = useState(0);
   const [totalActiveVilles, setTotalActiveVilles] = useState(0);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const fetchVilles = useCallback(async () => {
     try {
@@ -279,7 +280,7 @@ export default function CartographieTab() {
           // Si on a des images temporaires, les uploader maintenant
           if (uploadedImages.length > 0) {
             try {
-              const villeId = response.data.id;
+              const villeId = response.data?.id;
               // Convertir les URLs temporaires en fichiers
               const imageFiles = await Promise.all(
                 uploadedImages.map(async (imageUrl) => {
@@ -292,7 +293,7 @@ export default function CartographieTab() {
               );
 
               const uploadResponse = await cartographieService.uploadImages(
-                villeId,
+                villeId as number,
                 imageFiles
               );
               if (
@@ -380,36 +381,8 @@ export default function CartographieTab() {
     setUploadedImages([]);
   };
 
-  // Filtrage côté client pour garantir un comportement immédiat
-  const filteredVilles = useMemo(() => {
-    const lowerSearch = search.trim().toLowerCase();
-    let result = villes;
-    if (lowerSearch) {
-      result = result.filter(
-        (v) =>
-          v.name.toLowerCase().includes(lowerSearch) ||
-          (v.description || "").toLowerCase().includes(lowerSearch)
-      );
-    }
-    if (filterPays) {
-      result = result.filter((v) => v.pays === filterPays);
-    }
-    if (filterStatut) {
-      result = result.filter((v) => v.statut === filterStatut);
-    }
-    if (filterIsAeroport !== null) {
-      result = result.filter((v) => v.isAeroport === filterIsAeroport);
-    }
-    return result;
-  }, [villes, search, filterPays, filterStatut, filterIsAeroport]);
-
-  // Pagination basée sur la liste filtrée
-  const totalPages = Math.ceil(filteredVilles.length / itemsPerPage) || 1;
-  const paginatedVilles = useMemo(() => {
-    const start = (currentPage - 1) * itemsPerPage;
-    const end = start + itemsPerPage;
-    return filteredVilles.slice(start, end);
-  }, [filteredVilles, currentPage, itemsPerPage]);
+  // Pagination côté serveur basée sur le total retourné par l'API
+  const totalPages = Math.ceil(totalVilles / itemsPerPage) || 1;
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -486,6 +459,39 @@ export default function CartographieTab() {
     setStatusToUpdate(null);
   };
 
+  const cancelDelete = () => {
+    setShowDeleteModal(false);
+    setSelectedVille(null);
+  };
+
+  // Ouvrir le modal de confirmation avant suppression
+  const handleDeleteRequest = (ville: Ville) => {
+    setSelectedVille(ville);
+    setShowDeleteModal(true);
+  };
+
+  const handleDelete = async (ville: Ville) => {
+    try {
+      setLoading(true);
+      const response = await cartographieService.deleteVille(ville.id);
+
+      if (response.status === 200) {
+        toast.success("Ville supprimée avec succès");
+        await fetchVilles(); // Recharger la liste
+        cancelDelete(); // Fermer le modal et réinitialiser la sélection
+      } else {
+        toast.error(
+          response.message || "Erreur lors de la suppression de la ville"
+        );
+      }
+    } catch (error) {
+      console.error("Erreur lors de la suppression:", error);
+      toast.error("Erreur lors de la suppression de la ville");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
       {/* Tableau des villes - 3/4 de la largeur */}
@@ -523,7 +529,7 @@ export default function CartographieTab() {
               onResetFilters={handleResetFilters}
             />
             <div className="space-y-4">
-              {paginatedVilles.map((ville) => (
+              {villes.map((ville) => (
                 <VilleItem
                   key={ville.id}
                   ville={ville}
@@ -531,6 +537,7 @@ export default function CartographieTab() {
                   onEdit={handleEdit}
                   onDeleteImage={handleDeleteImage}
                   onToggleStatus={handleStatusChange}
+                  onDelete={handleDeleteRequest}
                 />
               ))}
             </div>
@@ -836,6 +843,35 @@ export default function CartographieTab() {
                 </>
               ) : (
                 "Confirmer"
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* AlertDialog de confirmation pour la suppression */}
+      <AlertDialog open={showDeleteModal} onOpenChange={setShowDeleteModal}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmer la suppression</AlertDialogTitle>
+          </AlertDialogHeader>
+          <AlertDialogDescription>
+            Êtes-vous sûr de vouloir supprimer cette ville ?
+          </AlertDialogDescription>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={cancelDelete} disabled={loading}>
+              Annuler
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => selectedVille && handleDelete(selectedVille)}
+            >
+              {loading ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                  Suppression...
+                </>
+              ) : (
+                "Supprimer"
               )}
             </AlertDialogAction>
           </AlertDialogFooter>
