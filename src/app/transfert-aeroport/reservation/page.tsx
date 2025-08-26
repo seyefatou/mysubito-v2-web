@@ -104,7 +104,9 @@ function BookingFinalizationContent() {
     phone: "",
     countryCode: " ",
     flightNumber: "",
+    flightNumberRetour: "",
     address: "",
+    addressRetour: "",
     specialRequests: "",
   });
 
@@ -418,13 +420,15 @@ function BookingFinalizationContent() {
     e.preventDefault();
 
     const isDepartureFromAirport = tripInfo && tripInfo.fromAirport === true;
+    const isReturnFromAirport = tripInfo && tripInfo.type === "round_trip" ? !tripInfo.fromAirport : false;
 
     if (
       !passengerDetails.firstName ||
       !passengerDetails.lastName ||
       !passengerDetails.email ||
       !passengerDetails.phone ||
-      !passengerDetails.address
+      !passengerDetails.address ||
+      (tripInfo?.type === "round_trip" && !passengerDetails.addressRetour)
     ) {
       alert("Veuillez remplir tous les champs obligatoires.");
       return;
@@ -432,6 +436,11 @@ function BookingFinalizationContent() {
 
     if (isDepartureFromAirport && !passengerDetails.flightNumber) {
       alert("Veuillez renseigner votre numéro de vol.");
+      return;
+    }
+
+    if (isReturnFromAirport && !passengerDetails.flightNumberRetour) {
+      alert("Veuillez renseigner votre numéro de vol (retour).");
       return;
     }
 
@@ -450,6 +459,8 @@ function BookingFinalizationContent() {
         clientEmail: passengerDetails.email,
         clientPhone: passengerDetails.phone,
         clientAddress: passengerDetails.address,
+        clientAddressRetour:
+          tripInfo?.type === "round_trip" ? passengerDetails.addressRetour : null,
 
         // Informations de base du trajet
         serviceType: "airport_shuttle",
@@ -469,6 +480,8 @@ function BookingFinalizationContent() {
 
         // Informations spécifiques aéroport
         flightNumber: passengerDetails.flightNumber || null,
+        flightNumberRetour:
+          tripInfo?.type === "round_trip" ? passengerDetails.flightNumberRetour || null : null,
 
         // Options supplémentaires - ALLER
         adresseSupplement: escalesAller
@@ -987,6 +1000,56 @@ function BookingFinalizationContent() {
                       />
                     </div>
 
+                    {tripInfo.type === "round_trip" && (
+                      <>
+                        <div className="pt-2">
+                          <h4 className="text-md font-semibold mb-3">Informations retour</h4>
+                          <div className="space-y-4">
+                            <div>
+                              <label className="text-sm text-gray-600 mb-1 block">
+                                Adresse retour *
+                              </label>
+                              <textarea
+                                placeholder="Adresse de prise en charge pour le retour"
+                                value={passengerDetails.addressRetour}
+                                onChange={(e) =>
+                                  setPassengerDetails((prev) => ({
+                                    ...prev,
+                                    addressRetour: e.target.value,
+                                  }))
+                                }
+                                className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f24c74] resize-none"
+                                rows={3}
+                                required
+                              />
+                            </div>
+
+                            {/* Numéro de vol retour si retour depuis l'aéroport */}
+                            {!tripInfo.fromAirport && (
+                              <div>
+                                <label className="text-sm text-gray-600 mb-1 block">
+                                  Numéro de vol (retour) *
+                                </label>
+                                <input
+                                  type="text"
+                                  placeholder="Ex: AF124, SN204..."
+                                  value={passengerDetails.flightNumberRetour}
+                                  onChange={(e) =>
+                                    setPassengerDetails((prev) => ({
+                                      ...prev,
+                                      flightNumberRetour: e.target.value,
+                                    }))
+                                  }
+                                  className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f24c74]"
+                                  required
+                                />
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </>
+                    )}
+
                     <div>
                       <label className="text-sm text-gray-600 mb-1 flex items-center gap-2">
                         <MessageSquare size={16} />
@@ -1040,6 +1103,12 @@ function BookingFinalizationContent() {
                         XOF
                       </span>
                     </div>
+
+                    {tripInfo.type === "round_trip" && (
+                      <div className="text-xs text-gray-500">
+                        Retour: {tripInfo.arrival} → {tripInfo.departure} le {formatDate(tripInfo.returnDate || "")} à {formatTime(tripInfo.returnDate || "")}
+                      </div>
+                    )}
 
                     {/* Extras Aller */}
                     {(extrasAller.adresseSupplementaire ||

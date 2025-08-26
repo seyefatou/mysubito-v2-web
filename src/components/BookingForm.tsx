@@ -901,7 +901,7 @@ export default function BookingForm({
       departure: string;
       arrival: string;
       departureDate: Date | null;
-      tripType: "one_way";
+      tripType: "one_way" | "round_trip";
       tripDirection: "aeroport";
       fromAirport: boolean;
     };
@@ -1274,7 +1274,7 @@ export default function BookingForm({
               arrival: formData.arrivalCity as string,
               departureDate:
                 formData.dateTime instanceof Date ? formData.dateTime : null,
-              tripType: "one_way" as const,
+              tripType: roundTrip,
               tripDirection: "aeroport" as const,
               fromAirport: airportDirection === "from_airport",
             },
@@ -1288,7 +1288,7 @@ export default function BookingForm({
             JSON.stringify({
               departureCity: formData.departureCity,
               arrivalCity: formData.arrivalCity,
-              tripType,
+              tripType: roundTrip,
               roundTrip,
               airportDirection,
               vehicleCategory: "sedan",
@@ -1348,12 +1348,27 @@ export default function BookingForm({
   const returnFieldLabels = [
     "Point de départ",
     "Point d'arrivée",
-    // "Date et heure",
+    "Date et heure (retour)",
   ];
 
   const fieldKeys = ["departureCity", "arrivalCity", "dateTime", "tripType"];
 
-  const returnFieldKeys = ["returnDepartureCity", "returnArrivalCity"];
+  const returnFieldKeys = [
+    "returnDepartureCity",
+    "returnArrivalCity",
+    "returnDateTime",
+  ];
+
+  // Mettre à jour automatiquement les champs de retour quand l'aller-retour est activé
+  useEffect(() => {
+    if (roundTrip === "round_trip") {
+      setFormData((prev) => ({
+        ...prev,
+        returnDepartureCity: (prev.arrivalCity as string) || "",
+        returnArrivalCity: (prev.departureCity as string) || "",
+      }));
+    }
+  }, [roundTrip, formData.departureCity, formData.arrivalCity]);
 
   const renderField = useCallback(
     (
@@ -1362,7 +1377,8 @@ export default function BookingForm({
       fieldIndex: number,
       isReturn: boolean = false
     ) => {
-      const isDateField = fieldKey && fieldKey.includes("dateTime");
+      const isDateField =
+        fieldKey && fieldKey.toLowerCase().includes("datetime");
       const _isReturnField = isReturn && roundTrip === "round_trip";
 
       if (isDateField) {

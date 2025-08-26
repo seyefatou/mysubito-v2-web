@@ -18,7 +18,7 @@ export default function HeroSectionTransfertAeroport({
       departure: string;
       arrival: string;
       departureDate: Date | null;
-      tripType: "one_way";
+      tripType: "one_way" | "round_trip";
       tripDirection: "aeroport";
       fromAirport: boolean;
     };

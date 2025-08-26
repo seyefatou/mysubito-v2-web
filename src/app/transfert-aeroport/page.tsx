@@ -76,7 +76,7 @@ export default function TransfertAeroport() {
           departure: string;
           arrival: string;
           departureDate: Date | null;
-          tripType: "one_way";
+          tripType: "one_way" | "round_trip";
           tripDirection: "aeroport";
           fromAirport: boolean;
         }
@@ -93,8 +93,8 @@ export default function TransfertAeroport() {
         const results = JSON.parse(storedResults);
         const params = JSON.parse(storedParams);
 
-        // Vérifier que c'est bien pour un trajet aéroport
-        if (params.tripType === "aeroport_shuttle") {
+        // Vérifier que c'est bien pour un trajet aéroport (nouvelle logique: présence de airportDirection)
+        if (params.airportDirection) {
           // Convertir l'ID de catégorie en nom
           const vehicleCategories = [
             { id: "sedan", name: "Standard" },
@@ -121,7 +121,7 @@ export default function TransfertAeroport() {
               departureDate: params.departureDate
                 ? new Date(params.departureDate)
                 : null,
-              tripType: "one_way" as const,
+              tripType: (params.tripType as "one_way" | "round_trip") || "one_way",
               tripDirection: "aeroport" as const,
               fromAirport: params.airportDirection === "from_airport",
             },
@@ -152,7 +152,7 @@ export default function TransfertAeroport() {
       departure: string;
       arrival: string;
       departureDate: Date | null;
-      tripType: "one_way";
+      tripType: "one_way" | "round_trip";
       tripDirection: "aeroport";
       fromAirport: boolean;
     };
@@ -167,7 +167,7 @@ export default function TransfertAeroport() {
         departure: data.searchDetails.departure,
         arrival: data.searchDetails.arrival,
         departureDate: data.searchDetails.departureDate,
-        tripType: "one_way" as const,
+        tripType: data.searchDetails.tripType,
         tripDirection: "aeroport" as const,
         fromAirport: data.searchDetails.fromAirport,
       },
