@@ -1380,7 +1380,7 @@ export default function BookingFormIntervilles({
   );
 
   return (
-    <div className="w-full px-3 rounded-lg mx ml-0 mt-0 sm:mt-10">
+    <div className="w-full px-3 rounded-lg mx ml-0 mt-0 sm:mt-10 z-19">
       {/* Blocs 1 et 2 (Haut) */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center ">
         {/* Bloc 1 : Inter-Villes */}
