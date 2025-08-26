@@ -93,19 +93,7 @@ export default function HeroSection() {
           <TestimonialsAndDownload />
         </div>
       </div>
-      <svg
-        width="1057"
-        className="absolute bottom-0 left-0 w-full  self-center"
-        height="49"
-        viewBox="0 0 1057 49"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M0 49C109.445 48.9999 81.8591 8.77383e-05 167.017 2.65388e-10L889.983 0C975.141 3.43323e-05 947.555 48.9999 1057 49L0 49Z"
-          fill="#F0EFEF"
-        />
-      </svg>
+      
     </section>
   );
 }

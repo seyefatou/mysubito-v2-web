@@ -513,10 +513,10 @@ function BookingFinalizationContent() {
                         <span>Climatisation</span>
                       </div>
                     )}
-                    <div className="flex items-center gap-2">
+                    {/* <div className="flex items-center gap-2">
                       <Car size={16} />
                       <span>{vehicle.transmission}</span>
-                    </div>
+                    </div> */}
                     <div className="flex items-center gap-2">
                       <Users size={16} />
                       <span>{vehicle.nombrePlace} places</span>

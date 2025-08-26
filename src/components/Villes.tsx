@@ -405,7 +405,20 @@ export default function Villes() {
   };
 
   return (
-    <section className="bg-[#F0EFEF] ">
+    <section className="bg-[#F0EFEF] mt-30">
+      <svg
+        width="1057"
+        className="absolute lg:mb-14  left-0 w-full  self-center "
+        height="59"
+        viewBox="0 0 1057 49"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M0 49C109.445 48.9999 81.8591 8.77383e-05 167.017 2.65388e-10L889.983 0C975.141 3.43323e-05 947.555 48.9999 1057 49L0 49Z"
+          fill="#F0EFEF"
+        />
+      </svg>
       {/* Titre & description */}
       <div className="text-center max-w-3xl mx-auto px-4 sm:px-6 mb-8 sm:mb-12">
         <div className="flex justify-center items-center gap-2 mb-4">
@@ -417,7 +430,7 @@ export default function Villes() {
           </div>
         </div>
         <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3 sm:mb-4">
-          Trajets inter-villes disponibles
+          Trajets inter-villes disponibles 
         </h2>
         <p className="text-sm sm:text-base text-gray-600 leading-relaxed px-2 sm:px-0">
           Nous vous proposons des transferts confortables et sécurisés vers

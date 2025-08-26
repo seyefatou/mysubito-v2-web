@@ -310,7 +310,7 @@ export default function VillesDispo() {
   );
 
   return (
-    <div className="relative w-full z-10 bg-gradient-to-br from-[#f24c74] via-[#f67773] to-[#f24c74] min-h-">
+    <div className="relative mt-30 w-full z-10 bg-gradient-to-br from-[#f24c74] via-[#f67773] to-[#f24c74] min-h-">
       {/* Contenu principal */}
       <div className="relative z-10 px-4 sm:px-6 py-12 sm:py-16 md:py-20 text-center text-white">
         <div className=" mx-auto">
