@@ -68,8 +68,8 @@ function BookingFinalizationContent() {
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // indicatif global
-  const [phone, setPhone] = useState('');
+  // Téléphone avec indicatif (par défaut Sénégal +221)
+  const [phone, setPhone] = useState('+221 ');
 
   // Prix des suppléments
   const prices = {
@@ -261,6 +261,14 @@ function BookingFinalizationContent() {
     }).format(date);
   };
 
+  // Vérifie si une date est au moins 4h à partir de maintenant
+  const isAtLeastFourHoursFromNow = (dateString?: string) => {
+    if (!dateString) return false;
+    const target = new Date(dateString).getTime();
+    const threshold = Date.now() + 4 * 60 * 60 * 1000;
+    return target >= threshold;
+  };
+
   // Fonction pour calculer l'heure d'arrivée estimée
   const calculateEstimatedArrival = (
     departureTime: string,
@@ -422,13 +430,22 @@ function BookingFinalizationContent() {
     const isDepartureFromAirport = tripInfo && tripInfo.fromAirport === true;
     const isReturnFromAirport = tripInfo && tripInfo.type === "round_trip" ? !tripInfo.fromAirport : false;
 
+    // Règle: l'heure de prise en charge doit être >= maintenant + 4h
+    if (!isAtLeastFourHoursFromNow(tripInfo?.departureDate)) {
+      alert("L'heure de prise en charge (aller) doit être au moins 4 heures après l'heure actuelle.");
+      return;
+    }
+    if (tripInfo?.type === "round_trip" && tripInfo.returnDate && !isAtLeastFourHoursFromNow(tripInfo.returnDate)) {
+      alert("L'heure de prise en charge (retour) doit être au moins 4 heures après l'heure actuelle.");
+      return;
+    }
+
     if (
       !passengerDetails.firstName ||
       !passengerDetails.lastName ||
       !passengerDetails.email ||
-      !passengerDetails.phone ||
-      !passengerDetails.address ||
-      (tripInfo?.type === "round_trip" && !passengerDetails.addressRetour)
+      !phone ||
+      !passengerDetails.address
     ) {
       alert("Veuillez remplir tous les champs obligatoires.");
       return;
@@ -457,7 +474,7 @@ function BookingFinalizationContent() {
         // Informations du client
         clientName: `${passengerDetails.firstName} ${passengerDetails.lastName}`,
         clientEmail: passengerDetails.email,
-        clientPhone: passengerDetails.phone,
+        clientPhone: phone,
         clientAddress: passengerDetails.address,
         clientAddressRetour:
           tripInfo?.type === "round_trip" ? passengerDetails.addressRetour : null,
@@ -618,7 +635,7 @@ function BookingFinalizationContent() {
             </div>
             <h2 class="text-2xl font-bold text-gray-800 mb-2">Réservation confirmée !</h2>
             <p class="text-gray-600 mb-6">Votre réservation a été prise en compte avec succès.</p>
-            <p class="text-sm text-gray-500 mb-6">Vous recevrez un SMS de confirmation à ${passengerDetails.phone}</p>
+            <p class="text-sm text-gray-500 mb-6">Vous recevrez un SMS de confirmation à ${phone}</p>
             <div class="flex flex-col gap-3">
               <button 
                 onclick="window.location.href='/transfert-aeroport'" 
@@ -1007,7 +1024,7 @@ function BookingFinalizationContent() {
                           <div className="space-y-4">
                             <div>
                               <label className="text-sm text-gray-600 mb-1 block">
-                                Adresse retour *
+                                Adresse retour
                               </label>
                               <textarea
                                 placeholder="Adresse de prise en charge pour le retour"
@@ -1020,7 +1037,6 @@ function BookingFinalizationContent() {
                                 }
                                 className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f24c74] resize-none"
                                 rows={3}
-                                required
                               />
                             </div>
 
@@ -1257,9 +1273,11 @@ function BookingFinalizationContent() {
                     disabled={
                       !passengerDetails.firstName ||
                       !passengerDetails.lastName ||
-                      !passengerDetails.phone ||
+                      !phone ||
                       !passengerDetails.email ||
                       !passengerDetails.address ||
+                      !isAtLeastFourHoursFromNow(tripInfo?.departureDate) ||
+                      (tripInfo?.type === 'round_trip' && tripInfo.returnDate && !isAtLeastFourHoursFromNow(tripInfo.returnDate)) ||
                       (tripInfo &&
                         tripInfo.fromAirport === true &&
                         !passengerDetails.flightNumber)
@@ -1340,9 +1358,15 @@ function BookingFinalizationContent() {
                 <p className="text-sm text-gray-600">
                   {passengerDetails.email}
                 </p>
-                <p className="text-sm text-gray-600">
-                  {passengerDetails.phone}
+                <p className="text-sm text-gray-600">{phone}</p>
+                <p className="text-sm text-gray-600 mt-2">
+                  Adresse: {passengerDetails.address}
                 </p>
+                {tripInfo?.type === "round_trip" && passengerDetails.addressRetour && (
+                  <p className="text-sm text-gray-600 mt-1">
+                    Adresse retour: {passengerDetails.addressRetour}
+                  </p>
+                )}
                 {passengerDetails.flightNumber && (
                   <p className="text-sm text-gray-600">
                     Vol: {passengerDetails.flightNumber}

@@ -65,8 +65,9 @@ function BookingFinalizationContent() {
   const [loading, setLoading] = useState(true);
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
-// les indicatifs globale
-  const [phone, setPhone] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+// les indicatifs globale (par défaut Sénégal +221)
+  const [phone, setPhone] = useState('+221 ');
   // Prix des suppléments
   const prices = {
     prixAdresseSupplementaire: 10000,
@@ -254,6 +255,14 @@ function BookingFinalizationContent() {
     }).format(date);
   };
 
+  // Vérifie si une date est au moins 4h à partir de maintenant
+  const isAtLeastFourHoursFromNow = (dateString?: string) => {
+    if (!dateString) return false;
+    const target = new Date(dateString).getTime();
+    const threshold = Date.now() + 4 * 60 * 60 * 1000;
+    return target >= threshold;
+  };
+
   const renderExtrasSection = (isAller: boolean) => {
     const extras = isAller ? extrasAller : extrasRetour;
     const escales = isAller ? escalesAller : escalesRetour;
@@ -408,10 +417,20 @@ function BookingFinalizationContent() {
       !passengerDetails.firstName ||
       !passengerDetails.lastName ||
       !passengerDetails.email ||
-      !passengerDetails.phone ||
+      !phone ||
       !passengerDetails.address
     ) {
       alert("Veuillez remplir tous les champs obligatoires.");
+      return;
+    }
+
+    // Règle: l'heure de prise en charge doit être >= maintenant + 4h
+    if (!isAtLeastFourHoursFromNow(tripInfo?.departureDate)) {
+      alert("L'heure de prise en charge doit être au moins 4 heures après l'heure actuelle.");
+      return;
+    }
+    if (tripInfo?.type === "round_trip" && tripInfo.returnDate && !isAtLeastFourHoursFromNow(tripInfo.returnDate)) {
+      alert("L'heure de prise en charge (retour) doit être au moins 4 heures après l'heure actuelle.");
       return;
     }
 
@@ -420,9 +439,73 @@ function BookingFinalizationContent() {
   };
 
   const handleConfirmBooking = () => {
-    // Simulation de la confirmation sans appel API
-    setShowConfirmationModal(false);
-    setShowSuccessModal(true);
+    // Appel API pour créer une réservation inter-villes
+    const submit = async () => {
+      try {
+        setIsSubmitting(true);
+
+        if (!tripInfo) throw new Error("Informations du trajet manquantes");
+
+        const payload = {
+          clientName: `${passengerDetails.firstName} ${passengerDetails.lastName}`.trim(),
+          clientEmail: passengerDetails.email,
+          clientPhone: phone,
+          clientAddress: passengerDetails.address,
+
+          pickupDate: (tripInfo.departureDate || "").split("T")[0],
+          pickupTime: formatTime(tripInfo.departureDate || ""),
+          pickupLocation: `${tripInfo.departure}`,
+          passengers: 1,
+          paymentMethod: "cash",
+
+          serviceType: tripInfo.type,
+          adresseSupplement: extrasAller.adresseSupplementaire && escalesAller.filter((e) => e.trim() !== "").length > 0,
+          siegeBebes: extrasAller.siegeBebe ? extrasAller.nombreSiegesBebe : 0,
+          animalDeCompagnie: extrasAller.animalCompagnie,
+          smallBags: vehicle?.petitBagage ?? 0,
+          largeBags: vehicle?.grandBagage ?? 0,
+          specialRequests: passengerDetails.specialRequests || "",
+
+          trajetInterVilleId: tripInfo.id as number,
+        };
+
+        const response = await fetch(`https://api.mysubito.net/v1/bookings/inter-city`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !(result.status === 201 || result.status === 200)) {
+          throw new Error(result.message || result.error || "Erreur lors de la réservation inter-villes");
+        }
+
+        setShowConfirmationModal(false);
+        setShowSuccessModal(true);
+      } catch (error) {
+        console.error("Erreur réservation inter-villes:", error);
+        const msg = error instanceof Error ? error.message : "Erreur inconnue";
+        const errorModal = document.createElement("div");
+        errorModal.className = "fixed inset-0 z-50 flex items-center justify-center bg-[#0000006B] bg-opacity-50";
+        errorModal.innerHTML = `
+          <div class="bg-white rounded-lg p-8 max-w-md mx-4 text-center">
+            <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">Erreur de réservation</h2>
+            <p class="text-gray-600 mb-6">${msg}</p>
+            <button onclick="this.parentElement.parentElement.remove()" class="bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white px-6 py-3 rounded-full hover:opacity-90">Fermer</button>
+          </div>`;
+        document.body.appendChild(errorModal);
+      } finally {
+        setIsSubmitting(false);
+      }
+    };
+
+    submit();
   };
 
   if (loading) {
@@ -929,12 +1012,14 @@ function BookingFinalizationContent() {
                     disabled={
                       !passengerDetails.firstName ||
                       !passengerDetails.lastName ||
-                      !passengerDetails.phone ||
+                      !phone ||
                       !passengerDetails.email ||
-                      !passengerDetails.address
+                      !passengerDetails.address || isSubmitting ||
+                      !isAtLeastFourHoursFromNow(tripInfo?.departureDate) ||
+                      (tripInfo?.type === 'round_trip' && !!tripInfo.returnDate && !isAtLeastFourHoursFromNow(tripInfo.returnDate))
                     }
                   >
-                    CONFIRMER LA RÉSERVATION
+                    {isSubmitting ? "Confirmation en cours..." : "CONFIRMER LA RÉSERVATION"}
                   </button>
 
                   <p className="text-xs text-gray-500 text-center mt-3">
@@ -1009,9 +1094,7 @@ function BookingFinalizationContent() {
                 <p className="text-sm text-gray-600">
                   {passengerDetails.email}
                 </p>
-                <p className="text-sm text-gray-600">
-                  {passengerDetails.phone}
-                </p>
+                <p className="text-sm text-gray-600">{phone}</p>
                 <p className="text-sm text-gray-600 mt-2">
                   Adresse: {passengerDetails.address}
                 </p>
@@ -1158,7 +1241,7 @@ function BookingFinalizationContent() {
               Votre réservation a été prise en compte avec succès.
             </p>
             <p className="text-sm text-gray-500 mb-6">
-              Vous recevrez un SMS de confirmation à {passengerDetails.phone}
+              Vous recevrez un SMS de confirmation à {phone}
             </p>
             <div className="flex flex-col gap-3">
               <button

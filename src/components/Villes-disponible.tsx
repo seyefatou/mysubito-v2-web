@@ -109,7 +109,7 @@ export default function VillesDispo() {
       console.log("🚀 Appel API via proxy Next.js...");
 
       const response = await fetch(
-        "https://api.mysubito.net/v1/trajet-aeroport",
+        "https://api.mysubito.net/v1/trajet-inter-ville",
         {
           method: "GET",
           headers: {
@@ -189,8 +189,8 @@ export default function VillesDispo() {
       trajet: JSON.stringify(trajetData),
     });
 
-    // Navigation directe
-    window.location.href = `/transfert-aeroport/trajet-detail?${queryParams.toString()}`;
+    // Navigation directe vers la page inter-villes
+    window.location.href = `/inter_villes/detail_trajet_inter_villes?${queryParams.toString()}`;
   };
 
   // Déterminer le nombre maximum de cartes à afficher selon la largeur de l'écran

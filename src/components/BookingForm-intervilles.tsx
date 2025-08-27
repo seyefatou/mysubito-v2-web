@@ -925,6 +925,19 @@ export default function BookingFormIntervilles({
   }>({});
   const [showValidationPopup, setShowValidationPopup] = useState(false);
 
+  // Synchroniser automatiquement les villes de retour quand aller-retour est sélectionné
+  useEffect(() => {
+    if (roundTrip === "round_trip") {
+      const dep = (formData.departureCity as string) || "";
+      const arr = (formData.arrivalCity as string) || "";
+      setFormData((prev) => ({
+        ...prev,
+        returnDepartureCity: arr,
+        returnArrivalCity: dep,
+      }));
+    }
+  }, [roundTrip, formData.departureCity, formData.arrivalCity]);
+
   // Fonction pour charger les villes et aéroports depuis l'API
   const fetchCities = useCallback(async () => {
     try {
@@ -1268,7 +1281,7 @@ export default function BookingFormIntervilles({
   const returnFieldLabels = [
     "Point de départ",
     "Point d'arrivée",
-    "Date et heure",
+    "Date & Heure retour",
   ];
 
   const fieldKeys = ["departureCity", "arrivalCity", "dateTime", "tripType"];
@@ -1286,7 +1299,7 @@ export default function BookingFormIntervilles({
       fieldIndex: number,
       isReturn: boolean = false
     ) => {
-      const isDateField = fieldKey && fieldKey.includes("dateTime");
+      const isDateField = typeof fieldKey === "string" && fieldKey.toLowerCase().includes("datetime");
       const _isReturnField = isReturn && roundTrip === "round_trip";
 
       if (isDateField) {
@@ -1296,7 +1309,7 @@ export default function BookingFormIntervilles({
               className={fieldKey && validationErrors[fieldKey] ? "error" : ""}
             >
               <DateTimePicker
-                label={label}
+                label={_isReturnField ? "Date & Heure retour" : label}
                 dropdownId={`${fieldKey || "unknown"}-${fieldIndex}`}
                 activeDropdown={activeDropdown}
                 setActiveDropdown={setActiveDropdown}
@@ -1336,6 +1349,7 @@ export default function BookingFormIntervilles({
       // Pour les champs de ville (toujours des villes pour les trajets inter-villes)
       const _isAirportField = Boolean(fieldKey && fieldKey.includes("City"));
       const isAirport = false; // Toujours false pour les trajets inter-villes
+      const shouldDisable = _isReturnField && _isAirportField; // Ville retour auto (non éditable)
 
       return (
         <div className="flex-1">
@@ -1361,7 +1375,7 @@ export default function BookingFormIntervilles({
               showDivider={fieldIndex !== 0}
               locations={citiesData}
               isLoading={isLoadingCities}
-              disabled={false} // Ne jamais désactiver les champs, laisser l'utilisateur choisir
+              disabled={shouldDisable}
             />
           </div>
         </div>
