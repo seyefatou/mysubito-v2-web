@@ -189,7 +189,7 @@ export default function Villes() {
       trajet: JSON.stringify(trajetData),
     });
 
-    // Navigation directe vers la page inter-villes
+    // Navigation directe vers la page aeroport
     window.location.href = `/trajet-aeroport/trajet-detail${queryParams.toString()}`;
   };
 

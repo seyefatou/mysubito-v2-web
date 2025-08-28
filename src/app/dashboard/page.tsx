@@ -1,18 +1,5 @@
 "use client";
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { authService, type User } from "@/lib/auth-service";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   SidebarProvider,
@@ -44,9 +31,18 @@ import {
   CheckCircle,
   AlertCircle,
   Car,
+  Badge,
 } from "lucide-react";
-import Image from "next/image";
+// import { ImageWithFallback } from '@/components/figma/ImageWithFallback';
+
+
+import { authService } from "@/lib/auth-service";
+import { User } from "@/lib/api";
 import { Booking } from "@/lib/bookingsService";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@radix-ui/react-avatar";
+import { Separator } from "@radix-ui/react-separator";
 
 function ClientDashboard() {
   const [activeTab, setActiveTab] = useState("dashboard");
@@ -64,12 +60,10 @@ function ClientDashboard() {
   const [passwordSuccess, setPasswordSuccess] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
 
-  const router = useRouter();
-
   useEffect(() => {
     // Vérifier si l'utilisateur est connecté
     if (!authService.isAuthenticated()) {
-      router.push("/login");
+      console.log("Utilisateur non connecté");
       return;
     }
 
@@ -78,12 +72,12 @@ function ClientDashboard() {
     if (currentUser) {
       setUser(currentUser);
     } else {
-      router.push("/login");
+      console.log("Aucun utilisateur trouvé");
     }
 
     // Écouter l'événement de déconnexion
     const handleAuthLogout = () => {
-      router.push("/login");
+      console.log("Déconnexion détectée");
     };
 
     window.addEventListener("auth:logout", handleAuthLogout);
@@ -91,7 +85,7 @@ function ClientDashboard() {
     return () => {
       window.removeEventListener("auth:logout", handleAuthLogout);
     };
-  }, [router]);
+  }, []);
 
   // Données mockées pour les réservations avec la vraie structure
   const reservations = [
@@ -126,6 +120,12 @@ function ClientDashboard() {
           prixAdresseSupplementaire: 5,
           prixSiegeBebe: 5000,
           prixAnimalCompagnie: 5,
+          villeDepart: {
+            name: "Dakar"
+          },
+          villeArrivee: {
+            name: "AIBD"
+          },
           vehicule: {
             marque: "Renault",
             model: "Googo",
@@ -169,6 +169,12 @@ function ClientDashboard() {
           prixAdresseSupplementaire: 100,
           prixSiegeBebe: 150,
           prixAnimalCompagnie: 200,
+          villeDepart: {
+            name: "Paris CDG"
+          },
+          villeArrivee: {
+            name: "Paris Centre"
+          },
           vehicule: {
             marque: "Mercedes",
             model: "Vito",
@@ -190,7 +196,7 @@ function ClientDashboard() {
       to: "Marseille",
       pickupDate: "2024-12-30",
       pickupTime: "10:00",
-      status: "confirmed",
+      status: "completed",
       totalPrice: "8500 FCFA",
       duration: "3 heures",
       icon: <Navigation className="h-5 w-5" />,
@@ -201,6 +207,15 @@ function ClientDashboard() {
         villeDepart: "Lyon",
         villeArrivee: "Marseille",
         prix: 8500,
+        trajetInterVille: {
+          prixAllerSimple: 8500,
+          vehicule: {
+            marque: "Peugeot",
+            model: "5008",
+            nombrePlace: 5,
+            categorie: "Confort",
+          },
+        },
         vehicule: {
           marque: "Peugeot",
           model: "5008",
@@ -209,7 +224,126 @@ function ClientDashboard() {
         },
       },
     },
+    {
+      id: 4,
+      bookingCode: "BKG-DDD18628",
+      serviceType: "airport_shuttle",
+      type: "Navette Aéroport",
+      clientName: `${user?.prenom} ${user?.nom}`,
+      clientEmail: user?.email,
+      clientPhone: user?.telephone,
+      from: "Nice",
+      to: "Aéroport Nice",
+      pickupDate: "2024-11-15",
+      pickupTime: "08:00",
+      status: "completed",
+      totalPrice: "15000 FCFA",
+      isOneWay: true,
+      passengers: 1,
+      paymentMethod: "card",
+      icon: <Plane className="h-5 w-5" />,
+      airportShuttle: {
+        siegeBebes: 0,
+        animalDeCompagnie: false,
+        adresseSupplement: "0",
+        isOneWay: true,
+        trajetAeroport: {
+          prixAllerSimple: 15000,
+          prixAllerRetour: 25000,
+          prixAdresseSupplementaire: 100,
+          prixSiegeBebe: 150,
+          prixAnimalCompagnie: 200,
+          villeDepart: {
+            name: "Nice"
+          },
+          villeArrivee: {
+            name: "Aéroport Nice"
+          },
+          vehicule: {
+            marque: "Renault",
+            model: "Scenic",
+            nombrePlace: 5,
+            categorie: "Standard",
+          },
+        },
+      },
+    },
+    {
+      id: 5,
+      bookingCode: "BKG-EEE18629",
+      serviceType: "inter_city",
+      type: "Transfert Inter-ville",
+      clientName: `${user?.prenom} ${user?.nom}`,
+      clientEmail: user?.email,
+      clientPhone: user?.telephone,
+      from: "Toulouse",
+      to: "Bordeaux",
+      pickupDate: "2024-10-22",
+      pickupTime: "14:00",
+      status: "completed",
+      totalPrice: "9500 FCFA",
+      duration: "2.5 heures",
+      icon: <Navigation className="h-5 w-5" />,
+      passengers: 2,
+      paymentMethod: "cash",
+      isOneWay: true,
+      interCityBooking: {
+        villeDepart: "Toulouse",
+        villeArrivee: "Bordeaux",
+        prix: 9500,
+        trajetInterVille: {
+          prixAllerSimple: 9500,
+          vehicule: {
+            marque: "Citroën",
+            model: "C4 Picasso",
+            nombrePlace: 7,
+            categorie: "Confort",
+          },
+        },
+        vehicule: {
+          marque: "Citroën",
+          model: "C4 Picasso",
+          nombrePlace: 7,
+          categorie: "Confort",
+        },
+      },
+    }
   ];
+
+  // Calculer les statistiques réelles à partir des données des réservations
+  const calculateStats = () => {
+    // Réservations actives (confirmées et en attente)
+    const activeReservations = reservations.filter(
+      (r) => r.status === "confirmed" || r.status === "pending"
+    ).length;
+
+    // Voyages complétés
+    const completedTrips = reservations.filter(
+      (r) => r.status === "completed"
+    ).length;
+
+    // Total des dépenses (extraire les nombres des prix)
+    // Total des dépenses (extraire les nombres des prix des réservations confirmées/complétées)
+    const totalExpenses = reservations
+      .filter((r) => r.status === "confirmed" || r.status === "completed")
+      .reduce((total, reservation) => {
+        const priceNumber = parseInt(reservation.totalPrice.replace(/[^0-9]/g, ""));
+        return total + (isNaN(priceNumber) ? 0 : priceNumber);
+      }, 0);
+
+
+    // Calculer la note moyenne (simulation basée sur les réservations complétées)
+    const averageRating = completedTrips > 0 ? (4.5 + (completedTrips * 0.1)).toFixed(1) : "4.8";
+
+    return {
+      activeReservations,
+      completedTrips,
+      totalExpenses,
+      averageRating: parseFloat(averageRating) > 5 ? "5.0" : averageRating
+    };
+  };
+
+  const stats = calculateStats();
 
   const notifications = [
     {
@@ -292,7 +426,7 @@ function ClientDashboard() {
 
   const handleLogout = () => {
     authService.logout();
-    router.push("/login");
+    console.log("Utilisateur déconnecté");
   };
 
   const handleEditProfile = () => {
@@ -992,7 +1126,7 @@ function ClientDashboard() {
                 {user ? `${user.prenom} ${user.nom}` : "Chargement..."}
               </h1>
               <p className="text-muted-foreground">
-                Voici un aperçu de votre compte My Subito
+                Voici un aperçu de votre compte MySubito
               </p>
             </div>
 
@@ -1006,12 +1140,11 @@ function ClientDashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">
-                    {
-                      reservations.filter((r) => r.status === "confirmed")
-                        .length
-                    }
+                    {stats.activeReservations}
                   </div>
-                  <p className="text-xs text-muted-foreground">+2 ce mois-ci</p>
+                  <p className="text-xs text-muted-foreground">
+                    Confirmées et en attente
+                  </p>
                 </CardContent>
               </Card>
 
@@ -1023,8 +1156,10 @@ function ClientDashboard() {
                   <CreditCard className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">250€</div>
-                  <p className="text-xs text-muted-foreground">Ce mois-ci</p>
+                  <div className="text-2xl font-bold">
+                    {stats.totalExpenses.toLocaleString()} FCFA
+                  </div>
+                  <p className="text-xs text-muted-foreground">Toutes réservations</p>
                 </CardContent>
               </Card>
 
@@ -1036,8 +1171,8 @@ function ClientDashboard() {
                   <MapPin className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">12</div>
-                  <p className="text-xs text-muted-foreground">Cette année</p>
+                  <div className="text-2xl font-bold">{stats.completedTrips}</div>
+                  <p className="text-xs text-muted-foreground">Voyages terminés</p>
                 </CardContent>
               </Card>
 
@@ -1049,7 +1184,7 @@ function ClientDashboard() {
                   <Star className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">4.8</div>
+                  <div className="text-2xl font-bold">{stats.averageRating}</div>
                   <p className="text-xs text-muted-foreground">
                     Excellent service
                   </p>
@@ -1061,7 +1196,7 @@ function ClientDashboard() {
               <CardHeader className="flex flex-row items-center justify-between">
                 <div>
                   <CardTitle>Mes Réservations</CardTitle>
-                  <CardDescription>Vos voyages avec My Subito</CardDescription>
+                  <CardDescription>Vos voyages avec MySubito</CardDescription>
                 </div>
                 <Button
                   variant="outline"
@@ -1126,7 +1261,7 @@ function ClientDashboard() {
                 Mes Réservations
               </h1>
               <p className="text-muted-foreground">
-                Gérez toutes vos réservations My Subito
+                Gérez toutes vos réservations MySubito
               </p>
             </div>
 
@@ -1676,10 +1811,7 @@ function ClientDashboard() {
                     <div className="flex items-center space-x-2 mt-1">
                       <MapPin className="h-4 w-4 text-muted-foreground" />
                       <p className="font-medium">
-                        {
-                          selectedReservation.airportShuttle?.trajetAeroport
-                            ?.villeDepart?.name
-                        }
+                        {selectedReservation.airportShuttle?.trajetAeroport?.villeDepart?.name || selectedReservation.totalPrice}
                       </p>
                     </div>
                   </div>
@@ -1691,10 +1823,7 @@ function ClientDashboard() {
                     <div className="flex items-center space-x-2 mt-1">
                       <MapPin className="h-4 w-4 text-muted-foreground" />
                       <p className="font-medium">
-                        {
-                          selectedReservation.airportShuttle?.trajetAeroport
-                            ?.villeArrivee?.name
-                        }
+                        {selectedReservation.airportShuttle?.trajetAeroport?.villeArrivee?.name || selectedReservation.totalPrice}
                       </p>
                     </div>
                   </div>
@@ -1922,16 +2051,16 @@ function ClientDashboard() {
         <Sidebar>
           <SidebarHeader className="border-b">
             <div className="flex items-center space-x-2 px-2 py-2">
-              <Image
+              <img
                 src="/assets/logo/logo_subito.png"
-                alt="My Subito Logo"
+                alt="MySubito Logo"
                 className="w-20 h-14 object-contain"
                 width={100}
                 height={100}
               />
 
               <div>
-                <h2 className="text-lg font-bold text-pink-600">My Subito</h2>
+                <h2 className="text-lg font-bold text-pink-600">MySubito</h2>
                 <p className="text-xs text-muted-foreground">Espace Client</p>
               </div>
             </div>
@@ -2016,7 +2145,7 @@ function ClientDashboard() {
                 variant="ghost"
                 size="sm"
                 className="text-pink-600 hover:text-pink-800 hover:bg-pink-50"
-                onClick={() => window.open("/", "_blank")}
+                onClick={() => window.location.href = "/"}
               >
                 <Home className="h-4 w-4 mr-2" />
                 Retour au site
