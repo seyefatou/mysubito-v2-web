@@ -325,7 +325,7 @@ function ClientDashboard() {
     // Total des dépenses (extraire les nombres des prix)
     // Total des dépenses (extraire les nombres des prix des réservations confirmées/complétées)
     const totalExpenses = reservations
-      .filter((r) => r.status === "confirmed" || r.status === "completed")
+      .filter((r) => r.status  === "completed")
       .reduce((total, reservation) => {
         const priceNumber = parseInt(reservation.totalPrice.replace(/[^0-9]/g, ""));
         return total + (isNaN(priceNumber) ? 0 : priceNumber);
@@ -344,6 +344,26 @@ function ClientDashboard() {
   };
 
   const stats = calculateStats();
+
+  const [filterType, setFilterType] = useState("");
+  const [filterStatus, setFilterStatus] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 5;
+
+  // Filtrage
+  const filteredReservations = reservations.filter((r) => {
+    return (
+      (!filterType || r.type === filterType) &&
+      (!filterStatus || r.status === filterStatus)
+    );
+  });
+
+  // Pagination
+  const totalPages = Math.ceil(filteredReservations.length / pageSize);
+  const paginatedReservations = filteredReservations.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
 
   const notifications = [
     {
@@ -1159,7 +1179,7 @@ function ClientDashboard() {
                   <div className="text-2xl font-bold">
                     {stats.totalExpenses.toLocaleString()} FCFA
                   </div>
-                  <p className="text-xs text-muted-foreground">Toutes réservations</p>
+                  <p className="text-xs text-muted-foreground">Toutes réservations complétes</p>
                 </CardContent>
               </Card>
 
@@ -1238,9 +1258,9 @@ function ClientDashboard() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <Badge className={getStatusColor(reservation.status)}>
+                        <span className={getStatusColor(reservation.status)}>
                           {getStatusLabel(reservation.status)}
-                        </Badge>
+                        </span>
                         <p className="text-sm font-medium mt-1">
                           {reservation.totalPrice}
                         </p>
@@ -1256,14 +1276,42 @@ function ClientDashboard() {
       case "reservations":
         return (
           <div className="space-y-6">
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight">
-                Mes Réservations
-              </h1>
-              <p className="text-muted-foreground">
-                Gérez toutes vos réservations MySubito
-              </p>
+            <div className="flex gap-10 justify-between">
+              <div>
+                <h1 className="text-3xl font-bold tracking-tight">
+                  Mes Réservations
+                </h1>
+                <p className="text-muted-foreground">
+                  Gérez toutes vos réservations MySubito
+                </p>
+              </div>
+            
+              {/* Filtres */}
+              <div className="flex space-x-4 mb-4">
+                <select
+                  className="border rounded p-2 font-bold"
+                  value={filterType}
+                  onChange={(e) => setFilterType(e.target.value)}
+                >
+                  <option value="">Tous types</option>
+                  {[...new Set(reservations.map((r) => r.type))].map((type) => (
+                    <option key={type} value={type}>{type}</option>
+                  ))}
+                </select>
+
+                <select
+                  className="border rounded p-2 font-bold"
+                  value={filterStatus}
+                  onChange={(e) => setFilterStatus(e.target.value)}
+                >
+                  <option value="">Tous statuts</option>
+                  {[...new Set(reservations.map((r) => r.status))].map((status) => (
+                    <option key={status} value={status}>{status}</option>
+                  ))}
+                </select>
+              </div>
             </div>
+
 
             <Card>
               <CardHeader>
@@ -1321,9 +1369,9 @@ function ClientDashboard() {
                           </div>
                         </div>
                         <div className="text-right space-y-2">
-                          <Badge className={getStatusColor(reservation.status)}>
+                          <span className={getStatusColor(reservation.status)}>
                             {getStatusLabel(reservation.status)}
-                          </Badge>
+                          </span>
                           <p className="text-lg font-bold">
                             {reservation.totalPrice}
                           </p>
@@ -1385,9 +1433,9 @@ function ClientDashboard() {
                         </div>
                       </div>
                       <div className="text-right space-y-2">
-                        <Badge className={getStatusColor(reservation.status)}>
+                        <span className={getStatusColor(reservation.status)}>
                           {getStatusLabel(reservation.status)}
-                        </Badge>
+                        </span>
                         <p className="text-lg font-bold">
                           {reservation.totalPrice}
                         </p>
@@ -1752,11 +1800,11 @@ function ClientDashboard() {
                       {selectedReservation.status === "confirmed" && (
                         <CheckCircle className="h-4 w-4 text-green-600" />
                       )}
-                      <Badge
+                      <span
                         className={getStatusColor(selectedReservation.status)}
                       >
                         {getStatusLabel(selectedReservation.status)}
-                      </Badge>
+                      </span>
                     </div>
                   </div>
                   <Separator />
@@ -2077,11 +2125,11 @@ function ClientDashboard() {
                   >
                     {item.icon}
                     <span>{item.title}</span>
-                    {/* {item.badge && (
+                    {/* {<item className="badge"></item> && (
                       <Badge variant="secondary" className="ml-auto bg-pink-600 text-white hover:bg-pink-800">
                         {item.badge}
                       </Badge>
-                    )}*/}
+                    )} */}
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
