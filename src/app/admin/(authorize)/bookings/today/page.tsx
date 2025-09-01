@@ -11,6 +11,7 @@ import {
 import ServiceTypeDropdown from "../components/ServiceTypeDropdown";
 import StatusChangeDropdown from "../components/StatusChangeDropdown";
 import { BookingRowActions } from "@/components/BookingRowActions";
+import { DriverAssignmentButton } from "@/components/DriverAssignmentButton";
 import {
   Card,
   CardContent,
@@ -62,7 +63,6 @@ export default function TodayBookingsPage() {
   const [statusUpdateError, setStatusUpdateError] = useState<string | null>(
     null
   );
-  const [assigningDriver, setAssigningDriver] = useState<number | null>(null);
 
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
@@ -311,14 +311,8 @@ export default function TodayBookingsPage() {
   };
 
   // Fonction pour assigner un chauffeur à une réservation
-  const handleAssignDriver = async (bookingId: number) => {
+  const handleAssignDriver = async (bookingId: number, driverId: number) => {
     try {
-      setAssigningDriver(bookingId);
-
-      // Pour l'instant, on simule l'assignation d'un chauffeur
-      // Ici vous pourriez ouvrir un modal pour sélectionner le chauffeur
-      const driverId = Math.floor(Math.random() * 100) + 1; // ID temporaire
-
       // Mise à jour locale de la réservation
       setBookings((prevBookings) =>
         prevBookings.map((booking) =>
@@ -327,8 +321,7 @@ export default function TodayBookingsPage() {
       );
     } catch (error) {
       console.error("Erreur lors de l'assignation du chauffeur:", error);
-    } finally {
-      setAssigningDriver(null);
+      throw error; // Propager l'erreur pour que le composant puisse la gérer
     }
   };
 
@@ -690,53 +683,13 @@ export default function TodayBookingsPage() {
                       </div>
                     </td>
                     <td className="py-3 px-4">
-                      <div className="space-y-2">
-                        {booking.driverId ? (
-                          <div className="space-y-2">
-                            <div>
-                              <p className="font-medium text-gray-900">
-                                Chauffeur #{booking.driverId}
-                              </p>
-                              <p className="text-xs text-green-600">Assigné</p>
-                            </div>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="text-xs text-blue-600 hover:text-blue-700"
-                              onClick={() => handleAssignDriver(booking.id)}
-                              disabled={assigningDriver === booking.id}
-                            >
-                              {assigningDriver === booking.id ? (
-                                <>
-                                  <div className="w-3 h-3 border-2 border-blue-400 border-t-transparent rounded-full animate-spin mr-1" />
-                                  Changement...
-                                </>
-                              ) : (
-                                "Changer"
-                              )}
-                            </Button>
-                          </div>
-                        ) : (
-                          <div>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="text-orange-600 border-orange-600 hover:bg-orange-50"
-                              onClick={() => handleAssignDriver(booking.id)}
-                              disabled={assigningDriver === booking.id}
-                            >
-                              {assigningDriver === booking.id ? (
-                                <>
-                                  <div className="w-3 h-3 border-2 border-orange-400 border-t-transparent rounded-full animate-spin mr-2" />
-                                  Assignation...
-                                </>
-                              ) : (
-                                "Assigner un chauffeur"
-                              )}
-                            </Button>
-                          </div>
-                        )}
-                      </div>
+                      <DriverAssignmentButton
+                        bookingId={booking.id}
+                        driverId={booking.driverId}
+                        onAssignDriver={handleAssignDriver}
+                        size="sm"
+                        variant="outline"
+                      />
                     </td>
                     <td className="py-3 px-4">
                       <div className="space-y-2">
