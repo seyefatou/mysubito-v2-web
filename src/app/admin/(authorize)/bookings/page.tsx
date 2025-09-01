@@ -38,6 +38,7 @@ import {
   Clock,
 } from "lucide-react";
 import { formatPrice } from "@/lib/formatPrice";
+import { formatPriceSimple } from "@/lib/formatPriceSimple";
 
 // Types importés depuis le service
 
@@ -67,28 +68,15 @@ export default function BookingsPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(5);
 
-  // Filtrage des réservations
-  const filteredBookings = bookings.filter((booking) => {
-    const matchesSearch =
-      booking.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      booking.clientPhone.includes(searchTerm) ||
-      booking.pickupLocation.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      booking.clientAddress.toLowerCase().includes(searchTerm.toLowerCase());
-
-    const matchesStatus =
-      statusFilter === "all" || booking.status === statusFilter;
-    const matchesVehicle =
-      vehicleFilter === "all" || booking.serviceType === vehicleFilter;
-    const matchesDate = !dateFilter || booking.pickupDate === dateFilter;
-
-    return matchesSearch && matchesStatus && matchesVehicle && matchesDate;
+  // Pagination côté serveur - utiliser les données de l'API
+  const [paginationData, setPaginationData] = useState({
+    currentPage: 1,
+    totalPages: 1,
+    totalItems: 0,
+    itemsPerPage: 5,
+    hasNextPage: false,
+    hasPreviousPage: false,
   });
-
-  // Pagination
-  const totalPages = Math.ceil(filteredBookings.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentBookings = filteredBookings.slice(startIndex, endIndex);
 
   // Fonction pour obtenir un résumé concis des détails du service
   const getServiceDetailsSummary = (booking: Booking) => {
@@ -160,7 +148,10 @@ export default function BookingsPage() {
       if (response.success) {
         setBookings(response.data.bookings);
         setStats(response.data.stats);
-        // Mettre à jour la pagination si nécessaire
+        // Synchroniser avec les données de l'API
+        setPaginationData(response.data.pagination);
+
+        // Mettre à jour la page actuelle si nécessaire
         if (response.data.pagination.totalPages < currentPage) {
           setCurrentPage(response.data.pagination.totalPages);
         }
@@ -195,10 +186,13 @@ export default function BookingsPage() {
 
   // S'assurer que la page actuelle est valide
   useEffect(() => {
-    if (totalPages > 0 && currentPage > totalPages) {
-      setCurrentPage(totalPages);
+    if (
+      paginationData.totalPages > 0 &&
+      currentPage > paginationData.totalPages
+    ) {
+      setCurrentPage(paginationData.totalPages);
     }
-  }, [totalPages, currentPage]);
+  }, [paginationData.totalPages, currentPage]);
 
   // Fonction pour changer de page
   const handlePageChange = (page: number) => {
@@ -212,7 +206,7 @@ export default function BookingsPage() {
 
   // Fonction pour aller à la dernière page
   const goToLastPage = () => {
-    setCurrentPage(totalPages);
+    setCurrentPage(paginationData.totalPages);
   };
 
   // Fonction pour formater la date
@@ -526,7 +520,7 @@ export default function BookingsPage() {
           <CardDescription>
             {loading
               ? "Chargement..."
-              : `${filteredBookings.length} réservation(s) trouvée(s)`}
+              : `${paginationData.totalItems} réservation(s) trouvée(s)`}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -575,7 +569,7 @@ export default function BookingsPage() {
                 </tr>
               </thead>
               <tbody>
-                {currentBookings.map((booking) => (
+                {bookings.map((booking) => (
                   <tr key={booking.id} className="border-b hover:bg-gray-50">
                     <td className="py-3 px-4">
                       <div>
@@ -749,7 +743,7 @@ export default function BookingsPage() {
                     <td className="py-3 px-4">
                       <div>
                         <p className="font-medium text-gray-900">
-                          {formatPrice(Number(booking.totalPrice))}
+                          {formatPriceSimple(Number(booking.totalPrice))}
                         </p>
                         {/* Détails des bagages et services supplémentaires */}
                         {booking.serviceType === "airport_shuttle" &&
@@ -814,7 +808,7 @@ export default function BookingsPage() {
             </table>
           </div>
 
-          {filteredBookings.length === 0 && (
+          {paginationData.totalItems === 0 && (
             <div className="text-center py-8">
               <p className="text-gray-500">
                 Aucune réservation trouvée avec les critères sélectionnés.
@@ -823,13 +817,12 @@ export default function BookingsPage() {
           )}
 
           {/* Pagination */}
-          {totalPages > 1 && (
+          {paginationData.totalPages >= 1 && (
             <div className="flex items-center justify-between mt-6">
               <div className="flex items-center gap-2">
                 <div className="text-sm text-gray-700">
-                  Affichage de {startIndex + 1} à{" "}
-                  {Math.min(endIndex, filteredBookings.length)} sur{" "}
-                  {filteredBookings.length} réservation(s)
+                  Page {currentPage} sur {paginationData.totalPages} -{" "}
+                  {paginationData.totalItems} réservation(s) au total
                 </div>
 
                 {/* Nombre d'éléments par page */}
@@ -840,7 +833,7 @@ export default function BookingsPage() {
                     setItemsPerPage(newItemsPerPage);
                     // Recalculer la page actuelle pour éviter d'être sur une page inexistante
                     const maxPage = Math.ceil(
-                      filteredBookings.length / newItemsPerPage
+                      paginationData.totalItems / newItemsPerPage
                     );
                     setCurrentPage(Math.min(currentPage, maxPage));
                   }}
@@ -875,47 +868,50 @@ export default function BookingsPage() {
                 </Button>
 
                 <div className="flex items-center gap-1">
-                  {Array.from({ length: totalPages }, (_, index) => {
-                    const pageNumber = index + 1;
-                    // Afficher seulement quelques pages autour de la page actuelle
-                    if (
-                      pageNumber === 1 ||
-                      pageNumber === totalPages ||
-                      (pageNumber >= currentPage - 1 &&
-                        pageNumber <= currentPage + 1)
-                    ) {
-                      return (
-                        <Button
-                          key={pageNumber}
-                          variant={
-                            currentPage === pageNumber ? "default" : "outline"
-                          }
-                          size="sm"
-                          onClick={() => handlePageChange(pageNumber)}
-                          className="w-8 h-8 p-0"
-                        >
-                          {pageNumber}
-                        </Button>
-                      );
-                    } else if (
-                      pageNumber === currentPage - 2 ||
-                      pageNumber === currentPage + 2
-                    ) {
-                      return (
-                        <span key={pageNumber} className="px-2 text-gray-500">
-                          ...
-                        </span>
-                      );
+                  {Array.from(
+                    { length: paginationData.totalPages },
+                    (_, index) => {
+                      const pageNumber = index + 1;
+                      // Afficher seulement quelques pages autour de la page actuelle
+                      if (
+                        pageNumber === 1 ||
+                        pageNumber === paginationData.totalPages ||
+                        (pageNumber >= currentPage - 1 &&
+                          pageNumber <= currentPage + 1)
+                      ) {
+                        return (
+                          <Button
+                            key={pageNumber}
+                            variant={
+                              currentPage === pageNumber ? "default" : "outline"
+                            }
+                            size="sm"
+                            onClick={() => handlePageChange(pageNumber)}
+                            className="w-8 h-8 p-0"
+                          >
+                            {pageNumber}
+                          </Button>
+                        );
+                      } else if (
+                        pageNumber === currentPage - 2 ||
+                        pageNumber === currentPage + 2
+                      ) {
+                        return (
+                          <span key={pageNumber} className="px-2 text-gray-500">
+                            ...
+                          </span>
+                        );
+                      }
+                      return null;
                     }
-                    return null;
-                  })}
+                  )}
                 </div>
 
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => handlePageChange(currentPage + 1)}
-                  disabled={currentPage === totalPages}
+                  disabled={currentPage === paginationData.totalPages}
                 >
                   Suivant
                 </Button>
@@ -923,7 +919,7 @@ export default function BookingsPage() {
                   variant="outline"
                   size="sm"
                   onClick={goToLastPage}
-                  disabled={currentPage === totalPages}
+                  disabled={currentPage === paginationData.totalPages}
                 >
                   Dernière
                 </Button>

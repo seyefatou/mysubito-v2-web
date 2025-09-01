@@ -41,6 +41,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { formatPrice } from "@/lib/formatPrice";
+import { formatPriceSimple } from "@/lib/formatPriceSimple";
 
 export default function TodayBookingsPage() {
   // État pour les données des réservations
@@ -67,34 +68,19 @@ export default function TodayBookingsPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(5);
 
-  // Date d'aujourd'hui au format YYYY-MM-DD
-  const today = new Date().toISOString().split("T")[0];
-  console.log(today);
-
-  // Filtrage des réservations - uniquement celles d'aujourd'hui
-  const filteredBookings = bookings.filter((booking) => {
-    const matchesSearch =
-      booking.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      booking.clientPhone.includes(searchTerm) ||
-      booking.pickupLocation.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      booking.clientAddress.toLowerCase().includes(searchTerm.toLowerCase());
-
-    const matchesStatus =
-      statusFilter === "all" || booking.status === statusFilter;
-    const matchesVehicle =
-      vehicleFilter === "all" || booking.serviceType === vehicleFilter;
-
-    // Toujours filtrer par date d'aujourd'hui
-    const matchesToday = booking.pickupDate === today;
-
-    return matchesSearch && matchesStatus && matchesVehicle && matchesToday;
+  // Pagination côté serveur - utiliser les données de l'API
+  const [paginationData, setPaginationData] = useState({
+    currentPage: 1,
+    totalPages: 1,
+    totalItems: 0,
+    itemsPerPage: 5,
+    hasNextPage: false,
+    hasPreviousPage: false,
   });
 
-  // Pagination
-  const totalPages = Math.ceil(filteredBookings.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentBookings = filteredBookings.slice(startIndex, endIndex);
+  // Date d'aujourd'hui au format YYYY-MM-DD
+  const today = new Date().toISOString().split("T")[0];
+  console.log(`today: ${today}`);
 
   // Fonction pour obtenir un résumé concis des détails du service
   const getServiceDetailsSummary = (booking: Booking) => {
@@ -168,6 +154,7 @@ export default function TodayBookingsPage() {
       if (response.success) {
         setBookings(response.data.bookings);
         setStats(response.data.stats);
+        setPaginationData(response.data.pagination);
         // Mettre à jour la pagination si nécessaire
         if (response.data.pagination.totalPages < currentPage) {
           setCurrentPage(response.data.pagination.totalPages);
@@ -203,10 +190,13 @@ export default function TodayBookingsPage() {
 
   // S'assurer que la page actuelle est valide
   useEffect(() => {
-    if (totalPages > 0 && currentPage > totalPages) {
-      setCurrentPage(totalPages);
+    if (
+      paginationData.totalPages > 0 &&
+      currentPage > paginationData.totalPages
+    ) {
+      setCurrentPage(paginationData.totalPages);
     }
-  }, [totalPages, currentPage]);
+  }, [paginationData.totalPages, currentPage]);
 
   // Fonction pour changer de page
   const handlePageChange = (page: number) => {
@@ -220,7 +210,7 @@ export default function TodayBookingsPage() {
 
   // Fonction pour aller à la dernière page
   const goToLastPage = () => {
-    setCurrentPage(totalPages);
+    setCurrentPage(paginationData.totalPages);
   };
 
   // Fonction pour formater la date
@@ -510,7 +500,7 @@ export default function TodayBookingsPage() {
                   Total du Jour
                 </p>
                 <p className="text-2xl font-bold text-blue-600">
-                  {filteredBookings.length}
+                  {paginationData.totalItems}
                 </p>
               </div>
               <CalendarDays className="w-8 h-8 text-blue-600" />
@@ -524,10 +514,7 @@ export default function TodayBookingsPage() {
               <div>
                 <p className="text-sm font-medium text-gray-600">Confirmées</p>
                 <p className="text-2xl font-bold text-green-600">
-                  {
-                    filteredBookings.filter((b) => b.status === "confirmed")
-                      .length
-                  }
+                  {bookings.filter((b) => b.status === "confirmed").length}
                 </p>
               </div>
               <Badge className="bg-green-100 text-green-800">Confirmé</Badge>
@@ -541,10 +528,7 @@ export default function TodayBookingsPage() {
               <div>
                 <p className="text-sm font-medium text-gray-600">En Attente</p>
                 <p className="text-2xl font-bold text-yellow-600">
-                  {
-                    filteredBookings.filter((b) => b.status === "pending")
-                      .length
-                  }
+                  {bookings.filter((b) => b.status === "pending").length}
                 </p>
               </div>
               <Badge className="bg-yellow-100 text-yellow-800">
@@ -563,7 +547,7 @@ export default function TodayBookingsPage() {
                 </p>
                 <p className="text-2xl font-bold text-blue-600">
                   {formatPrice(
-                    filteredBookings.reduce(
+                    bookings.reduce(
                       (total, booking) => total + Number(booking.totalPrice),
                       0
                     )
@@ -583,7 +567,7 @@ export default function TodayBookingsPage() {
           <CardDescription>
             {loading
               ? "Chargement..."
-              : `${filteredBookings.length} réservation(s) trouvée(s) pour aujourd'hui`}
+              : `${paginationData.totalItems} réservation(s) trouvée(s) pour aujourd'hui`}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -634,7 +618,7 @@ export default function TodayBookingsPage() {
                 </tr>
               </thead>
               <tbody>
-                {currentBookings.map((booking) => (
+                {bookings.map((booking) => (
                   <tr key={booking.id} className="border-b hover:bg-gray-50">
                     <td className="py-3 px-4">
                       <div>
@@ -805,7 +789,7 @@ export default function TodayBookingsPage() {
                     <td className="py-3 px-4">
                       <div>
                         <p className="font-medium text-gray-900">
-                          {formatPrice(Number(booking.totalPrice))}
+                          {formatPriceSimple(Number(booking.totalPrice))}
                         </p>
                         {/* Détails des bagages et services supplémentaires */}
                         {booking.serviceType === "airport_shuttle" &&
@@ -870,7 +854,7 @@ export default function TodayBookingsPage() {
             </table>
           </div>
 
-          {filteredBookings.length === 0 && (
+          {paginationData.totalItems === 0 && (
             <div className="text-center py-8">
               <CalendarDays className="w-16 h-16 text-gray-300 mx-auto mb-4" />
               <p className="text-gray-500 text-lg font-medium">
@@ -884,13 +868,17 @@ export default function TodayBookingsPage() {
           )}
 
           {/* Pagination */}
-          {totalPages > 1 && (
+          {paginationData.totalPages > 1 && (
             <div className="flex items-center justify-between mt-6">
               <div className="flex items-center gap-2">
                 <div className="text-sm text-gray-700">
-                  Affichage de {startIndex + 1} à{" "}
-                  {Math.min(endIndex, filteredBookings.length)} sur{" "}
-                  {filteredBookings.length} réservation(s)
+                  Affichage de{" "}
+                  {paginationData.itemsPerPage * (currentPage - 1) + 1} à{" "}
+                  {Math.min(
+                    paginationData.itemsPerPage * currentPage,
+                    paginationData.totalItems
+                  )}{" "}
+                  sur {paginationData.totalItems} réservation(s)
                 </div>
 
                 {/* Nombre d'éléments par page */}
@@ -901,7 +889,7 @@ export default function TodayBookingsPage() {
                     setItemsPerPage(newItemsPerPage);
                     // Recalculer la page actuelle pour éviter d'être sur une page inexistante
                     const maxPage = Math.ceil(
-                      filteredBookings.length / newItemsPerPage
+                      paginationData.totalItems / newItemsPerPage
                     );
                     setCurrentPage(Math.min(currentPage, maxPage));
                   }}
@@ -936,47 +924,50 @@ export default function TodayBookingsPage() {
                 </Button>
 
                 <div className="flex items-center gap-1">
-                  {Array.from({ length: totalPages }, (_, index) => {
-                    const pageNumber = index + 1;
-                    // Afficher seulement quelques pages autour de la page actuelle
-                    if (
-                      pageNumber === 1 ||
-                      pageNumber === totalPages ||
-                      (pageNumber >= currentPage - 1 &&
-                        pageNumber <= currentPage + 1)
-                    ) {
-                      return (
-                        <Button
-                          key={pageNumber}
-                          variant={
-                            currentPage === pageNumber ? "default" : "outline"
-                          }
-                          size="sm"
-                          onClick={() => handlePageChange(pageNumber)}
-                          className="w-8 h-8 p-0"
-                        >
-                          {pageNumber}
-                        </Button>
-                      );
-                    } else if (
-                      pageNumber === currentPage - 2 ||
-                      pageNumber === currentPage + 2
-                    ) {
-                      return (
-                        <span key={pageNumber} className="px-2 text-gray-500">
-                          ...
-                        </span>
-                      );
+                  {Array.from(
+                    { length: paginationData.totalPages },
+                    (_, index) => {
+                      const pageNumber = index + 1;
+                      // Afficher seulement quelques pages autour de la page actuelle
+                      if (
+                        pageNumber === 1 ||
+                        pageNumber === paginationData.totalPages ||
+                        (pageNumber >= currentPage - 1 &&
+                          pageNumber <= currentPage + 1)
+                      ) {
+                        return (
+                          <Button
+                            key={pageNumber}
+                            variant={
+                              currentPage === pageNumber ? "default" : "outline"
+                            }
+                            size="sm"
+                            onClick={() => handlePageChange(pageNumber)}
+                            className="w-8 h-8 p-0"
+                          >
+                            {pageNumber}
+                          </Button>
+                        );
+                      } else if (
+                        pageNumber === currentPage - 2 ||
+                        pageNumber === currentPage + 2
+                      ) {
+                        return (
+                          <span key={pageNumber} className="px-2 text-gray-500">
+                            ...
+                          </span>
+                        );
+                      }
+                      return null;
                     }
-                    return null;
-                  })}
+                  )}
                 </div>
 
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => handlePageChange(currentPage + 1)}
-                  disabled={currentPage === totalPages}
+                  disabled={currentPage === paginationData.totalPages}
                 >
                   Suivant
                 </Button>
@@ -984,7 +975,7 @@ export default function TodayBookingsPage() {
                   variant="outline"
                   size="sm"
                   onClick={goToLastPage}
-                  disabled={currentPage === totalPages}
+                  disabled={currentPage === paginationData.totalPages}
                 >
                   Dernière
                 </Button>

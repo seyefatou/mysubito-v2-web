@@ -405,24 +405,17 @@ export async function GET(request: NextRequest) {
       limit,
     });
 
-    // Calcul de la pagination
-    const totalPages = Math.ceil(totalItems / limit);
-    const startIndex = (page - 1) * limit;
-    const endIndex = startIndex + limit;
-
-    // Pagination des résultats (si l'API externe ne gère pas la pagination)
-    const paginatedBookings = allBookings.slice(startIndex, endIndex);
-
+    // L'API externe gère déjà la pagination, pas besoin de pagination supplémentaire
     return NextResponse.json({
       success: true,
       data: {
-        bookings: paginatedBookings,
+        bookings: allBookings, // Utiliser directement les données de l'API externe
         pagination: {
           currentPage: page,
-          totalPages,
+          totalPages: Math.ceil(totalItems / limit),
           totalItems,
           itemsPerPage: limit,
-          hasNextPage: page < totalPages,
+          hasNextPage: page < Math.ceil(totalItems / limit),
           hasPreviousPage: page > 1,
         },
         stats,

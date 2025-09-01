@@ -27,7 +27,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { fetchBookings, type Booking } from "@/lib/bookingsService";
 import { EditBookingButton } from "@/components/EditBookingButton";
-import { formatPrice } from "@/lib/formatPrice";
+import { formatPriceSimple } from "@/lib/formatPriceSimple";
 
 export default function InterCityBookingDetailPage() {
   const params = useParams();
@@ -441,7 +441,7 @@ export default function InterCityBookingDetailPage() {
                     Prix total
                   </label>
                   <p className="text-2xl font-bold text-green-600">
-                    {formatPrice(Number(booking.totalPrice))}
+                    {formatPriceSimple(Number(booking.totalPrice))}
                   </p>
                 </div>
               </div>

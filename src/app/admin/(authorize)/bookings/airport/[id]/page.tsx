@@ -21,6 +21,7 @@ import {
   Navigation,
   FileText,
   AlertCircle,
+  Route,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EditBookingButton } from "@/components/EditBookingButton";
@@ -30,7 +31,7 @@ import {
   fetchAirportShuttleDetail,
   type AirportShuttleDetail,
 } from "@/lib/airportShuttleService";
-import { formatPrice } from "@/lib/formatPrice";
+import { formatPriceSimple } from "@/lib/formatPriceSimple";
 
 export default function AirportShuttleDetailPage() {
   const params = useParams();
@@ -321,6 +322,25 @@ export default function AirportShuttleDetailPage() {
                   </p>
                 </div>
               </div>
+              <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
+                <div>
+                  <label className="text-sm font-medium text-gray-500">
+                    Trajet
+                  </label>
+                  <p className="text-gray-900 flex items-center gap-2">
+                    <Route className="w-4 h-4" />
+                    {airportShuttle.trajetAeroport?.villeDepart?.name} -{" "}
+                    {airportShuttle.trajetAeroport?.villeArrivee?.name}
+                  </p>
+                  <p className="text-gray-900 flex items-center gap-2">
+                    <span className="text-sm font-medium text-gray-500">
+                      Vehicule :
+                    </span>
+                    <Car className="w-4 h-4" />
+                    {airportShuttle.trajetAeroport?.vehicule?.categorie}
+                  </p>
+                </div>
+              </div>
             </CardContent>
           </Card>
 
@@ -394,7 +414,7 @@ export default function AirportShuttleDetailPage() {
               {airportShuttle.specialRequests && (
                 <div>
                   <label className="text-sm font-medium text-gray-500">
-                    Demandes spéciales
+                    Commentaires du client
                   </label>
                   <div className="mt-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
                     <p className="text-gray-900 flex items-start gap-2">
@@ -438,7 +458,7 @@ export default function AirportShuttleDetailPage() {
                     Prix total
                   </label>
                   <p className="text-2xl font-bold text-green-600">
-                    {formatPrice(Number(booking.totalPrice))}
+                    {formatPriceSimple(Number(booking.totalPrice))}
                   </p>
                 </div>
               </div>
