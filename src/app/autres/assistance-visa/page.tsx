@@ -83,13 +83,15 @@ export default function VisaAssistanceForm() {
 
   return (
     <div className="w-full max-w-full px-3 text-center">
-      <img
+      <div className="flex justify-center my-8">
+        <img
             src="/assets/logo/logo_subito.png"
             alt="MySubito"
             width={48}
             height={36}
             className=" justify-center items-center"
           />
+      </div>
       <h3 className="mt-12 text-2xl font-bold">Demande d'Assistance Visa SUBITO</h3>
       <h5 className="font-normal text-gray-400">
         Obtenez rapidement vos attestations de réservation et assurance voyage
@@ -160,7 +162,7 @@ export default function VisaAssistanceForm() {
                     type="button"
                     onClick={nextStep}
                     disabled={!Object.values(formData.services).includes(true)}
-                    className="inline-block px-8 py-3 mb-0 ml-auto font-bold text-right text-white uppercase align-middle transition-all border-0 rounded-lg cursor-pointer hover:scale-105 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="inline-block px-8 py-3 mb-0 ml-auto font-bold text-right text-white uppercase align-middle transition-all border-0 rounded-full cursor-pointer hover:scale-105 bg-gradient-to-r from-[#f24c74] to-[#f67773] hover:bg-pink-700 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Suivant
                   </button>
@@ -219,14 +221,14 @@ export default function VisaAssistanceForm() {
                   <button
                     type="button"
                     onClick={prevStep}
-                    className="inline-block px-6 py-3 mb-0 font-bold text-right uppercase align-middle transition-all border-0 rounded-lg cursor-pointer hover:scale-105 bg-gray-200 text-gray-800 hover:bg-gray-300"
+                    className="inline-block px-6 py-3 mb-0 font-bold text-right uppercase align-middle transition-all border-0 rounded-full cursor-pointer hover:scale-105 bg-gray-200 text-gray-800 hover:bg-gray-300"
                   >
                     Précédent
                   </button>
                   <button
                     type="button"
                     onClick={nextStep}
-                    className="inline-block px-8 py-3 mb-0 ml-auto font-bold text-right text-white uppercase align-middle transition-all border-0 rounded-lg cursor-pointer hover:scale-105 bg-blue-600 hover:bg-blue-700"
+                    className="inline-block px-8 py-3 mb-0 ml-auto font-bold text-right text-white uppercase align-middle transition-all border-0 rounded-full cursor-pointer hover:scale-105 bg-gradient-to-r from-[#f24c74] to-[#f67773] hover:bg-pink-700"
                   >
                     Suivant
                   </button>
@@ -378,14 +380,14 @@ export default function VisaAssistanceForm() {
                   <button
                     type="button"
                     onClick={prevStep}
-                    className="inline-block px-6 py-3 mb-0 font-bold text-right uppercase align-middle transition-all border-0 rounded-lg cursor-pointer hover:scale-105 bg-gray-200 text-gray-800 hover:bg-gray-300"
+                    className="inline-block px-6 py-3 mb-0 font-bold text-right uppercase align-middle transition-all border-0 rounded-full cursor-pointer hover:scale-105 bg-gray-200 text-gray-800 hover:bg-gray-300"
                   >
                     Précédent
                   </button>
                   <button
                     type="button"
                     onClick={nextStep}
-                    className="inline-block px-8 py-3 mb-0 ml-auto font-bold text-right text-white uppercase align-middle transition-all border-0 rounded-lg cursor-pointer hover:scale-105 bg-blue-600 hover:bg-blue-700"
+                    className="inline-block px-8 py-3 mb-0 ml-auto font-bold text-right text-white uppercase align-middle transition-all border-0 rounded-full cursor-pointer hover:scale-105 bg-gradient-to-r from-[#f24c74] to-[#f67773] hover:bg-pink-700"
                   >
                     Suivant
                   </button>
@@ -450,14 +452,14 @@ export default function VisaAssistanceForm() {
                   <button
                     type="button"
                     onClick={prevStep}
-                    className="inline-block px-6 py-3 mb-0 font-bold text-right uppercase align-middle transition-all border-0 rounded-lg cursor-pointer hover:scale-105 bg-gray-200 text-gray-800 hover:bg-gray-300"
+                    className="inline-block px-6 py-3 mb-0 font-bold text-right uppercase align-middle transition-all border-0 rounded-full cursor-pointer hover:scale-105 bg-gray-200 text-gray-800 hover:bg-gray-300"
                   >
                     Précédent
                   </button>
                   <button
                     type="button"
                     onClick={submitForm}
-                    className="inline-block px-8 py-3 mb-0 ml-auto font-bold text-right text-white uppercase align-middle transition-all border-0 rounded-lg cursor-pointer hover:scale-105 bg-green-600 hover:bg-green-700"
+                    className="inline-block px-8 py-3 mb-0 ml-auto font-bold text-right text-white uppercase align-middle transition-all border-0 rounded-full cursor-pointer hover:scale-105 bg-gradient-to-r from-[#f24c74] to-[#f67773] hover:bg-pink-700"
                   >
                     Soumettre la demande
                   </button>
