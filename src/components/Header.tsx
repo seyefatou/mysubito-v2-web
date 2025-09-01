@@ -18,6 +18,7 @@ export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [showRegionDropdown, setShowRegionDropdown] = useState(false);
   const [showUserDropdown, setShowUserDropdown] = useState(false);
+  const [showOthersDropdown, setShowOthersDropdown] = useState(false);
   const [_isLoadingLocation, setIsLoadingLocation] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserType | null>(null);
   const [isAuth, setIsAuth] = useState(false);
@@ -95,8 +96,17 @@ export default function Header() {
         return;
       }
 
+      // Ne pas fermer si on clique sur le menu Autres ou son dropdown
+      if (
+        target.closest(".others-dropdown-trigger") ||
+        target.closest(".others-dropdown-menu")
+      ) {
+        return;
+      }
+
       setShowRegionDropdown(false);
       setShowUserDropdown(false);
+      setShowOthersDropdown(false);
     };
 
     document.addEventListener("click", handleClickOutside);
@@ -214,6 +224,21 @@ export default function Header() {
       isActive:
         pathname === "/inter_villes" || pathname.startsWith("/inter_villes"),
     },
+    {
+      name: "Autres",
+      link: "#",
+      isActive: false,
+      hasDropdown: true,
+    },
+  ];
+
+  const othersMenu = [
+    {
+      name: "Demande d'assistance visa",
+      icon: <Icon icon="mdi:passport" className="w-4 h-4 sm:w-5 sm:h-5" />,
+      link: "/autres/assistance-visa",
+      description: "Aide pour vos démarches de visa"
+    }
   ];
 
   return (
@@ -222,9 +247,9 @@ export default function Header() {
         isScrolled ? "bg- " : "bg-"
       }`}
     >
-      <div className="flex items-center justify-between  lg:pl-10 py-2 sm:py-0  h-16 sm:h-[64px]">
+      <div className="flex items-center justify-between lg:pl-10 py-2 sm:py-0 h-16 sm:h-[64px]">
         {/* Logo */}
-        <div className="text-lg sm:text-xl  font-semibold text-black flex items-center ">
+        <div className="text-lg sm:text-xl font-semibold text-black flex items-center">
           <Image
             src="/assets/logo/logo_subito.png"
             alt="Mysubito"
@@ -232,16 +257,16 @@ export default function Header() {
             height={32}
             className="ml-5"
           />
-          <span className="hidden sm:inline  min-sm:ml-5">Mysubito</span>
+          <span className="hidden sm:inline min-sm:ml-5">Mysubito</span>
           <span className="text-xs sm:text-sm font-normal hidden sm:inline">
             .net
           </span>
         </div>
 
         {/* Desktop Menu */}
-        <div className="hidden lg:flex items-center  w-full max-w-6xl relative">
+        <div className="hidden lg:flex items-center w-full max-w-6xl relative">
           {/* SVG Background avec la vraie forme */}
-          <div className="relative w-full h-22 ">
+          <div className="relative w-full h-22">
             <svg
               className="absolute inset-0 drop-shadow-lg w-full h-full"
               viewBox="0 0 1463 104"
@@ -256,34 +281,77 @@ export default function Header() {
             </svg>
 
             {/* Menu content par-dessus le SVG */}
-            <div className="relative z-10 flex items-center ml-16 sm:ml-20 h-full p-8 sm:p-12">
+            <div className="relative z-10 flex items-center justify-between w-full h-full p-8 sm:p-12">
               {/* Menu à gauche */}
               <nav className="flex gap-2 sm:gap-4">
                 {menu.map((item, index) => (
-                  <Link
-                    key={index}
-                    href={item.link}
-                    className={`flex items-center gap-1 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm ${
-                      item.isActive
-                        ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white font-medium"
-                        : "text-black hover:bg-gradient-to-r hover:from-[#f24c74] hover:to-[#f67773] hover:text-white"
-                    } transition-all duration-200`}
-                  >
-                    {item.icon}
-                    <span className="hidden sm:inline">{item.name}</span>
-                    <span className="sm:hidden">
-                      {item.name === "Transfert-Aeroport"
-                        ? "Transfert"
-                        : item.name === "Inter-Villes"
-                          ? "Inter-Villes"
-                          : item.name}
-                    </span>
-                  </Link>
+                  <div key={index} className="relative">
+                    {item.hasDropdown ? (
+                      <div
+                        className="others-dropdown-trigger flex items-center gap-1 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm text-black hover:bg-gradient-to-r hover:from-[#f24c74] hover:to-[#f67773] hover:text-white cursor-pointer transition-all duration-200"
+                        onMouseEnter={() => setShowOthersDropdown(true)}
+                        onMouseLeave={() => setShowOthersDropdown(false)}
+                        onClick={() => setShowOthersDropdown(!showOthersDropdown)}
+                      >
+                        {/* Pas d'icône, juste le texte */}
+                        <span className="hidden sm:inline">{item.name}</span>
+                        <span className="sm:hidden">{item.name}</span>
+                        <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4" />
+                      </div>
+                    ) : (
+                      <Link
+                        href={item.link}
+                        className={`flex items-center gap-1 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm ${
+                          item.isActive
+                            ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white font-medium"
+                            : "text-black hover:bg-gradient-to-r hover:from-[#f24c74] hover:to-[#f67773] hover:text-white"
+                        } transition-all duration-200`}
+                      >
+                        {item.icon}
+                        <span className="hidden sm:inline">{item.name}</span>
+                        <span className="sm:hidden">
+                          {item.name === "Transfert-Aeroport"
+                            ? "Transfert"
+                            : item.name === "Inter-Villes"
+                              ? "Inter-Villes"
+                              : item.name}
+                        </span>
+                      </Link>
+                    )}
+
+                    {/* Dropdown du menu Autres */}
+                    {item.hasDropdown && showOthersDropdown && (
+                      <div
+                        className="others-dropdown-menu absolute top-full left-0 mt-2 bg-white rounded-lg shadow-lg border border-gray-200 z-50 min-w-[250px] py-2"
+                        onMouseEnter={() => setShowOthersDropdown(true)}
+                        onMouseLeave={() => setShowOthersDropdown(false)}
+                      >
+                        {othersMenu.map((otherItem, otherIndex) => (
+                          <Link
+                            key={otherIndex}
+                            href={otherItem.link}
+                            className="flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                            onClick={() => setShowOthersDropdown(false)}
+                          >
+                            <span className="mr-3 text-[#f24c74]">
+                              {otherItem.icon}
+                            </span>
+                            <div className="flex flex-col">
+                              <span className="font-medium">{otherItem.name}</span>
+                              <span className="text-xs text-gray-500">
+                                {otherItem.description}
+                              </span>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 ))}
               </nav>
 
-              {/* Zone droite */}
-              <div className="flex items-center gap-2 sm:gap-4 ml-auto">
+              {/* Zone droite - Déplacée vers la fin */}
+              <div className="flex items-center gap-2 sm:gap-4">
                 {/* Sélecteur de région */}
                 <div className="relative">
                   <div
@@ -476,19 +544,55 @@ export default function Header() {
         >
           <nav className="flex flex-col gap-2">
             {menu.map((item, index) => (
-              <Link
-                key={index}
-                href={item.link}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className={`flex items-center gap-2 px-4 py-3 rounded-lg text-base font-medium transition-all duration-200 ${
-                  item.isActive
-                    ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white"
-                    : "text-black hover:bg-gray-100"
-                }`}
-              >
-                {item.icon}
-                <span>{item.name}</span>
-              </Link>
+              <div key={index}>
+                {item.hasDropdown ? (
+                  <div className="flex flex-col">
+                    <button
+                      onClick={() => setShowOthersDropdown(!showOthersDropdown)}
+                      className="flex items-center gap-2 px-4 py-3 rounded-lg text-base font-medium text-black hover:bg-gray-100 transition-colors"
+                    >
+                      {/* Pas d'icône pour mobile non plus */}
+                      <span>{item.name}</span>
+                      <ChevronDown className={`w-4 h-4 transition-transform ${showOthersDropdown ? 'rotate-180' : ''}`} />
+                    </button>
+
+                    {/* Sous-menu pour mobile */}
+                    {showOthersDropdown && (
+                      <div className="pl-8 mt-1 space-y-1">
+                        {othersMenu.map((otherItem, otherIndex) => (
+                          <Link
+                            key={otherIndex}
+                            href={otherItem.link}
+                            onClick={() => {
+                              setIsMobileMenuOpen(false);
+                              setShowOthersDropdown(false);
+                            }}
+                            className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition-colors"
+                          >
+                            <span className="text-[#f24c74]">
+                              {otherItem.icon}
+                            </span>
+                            <span>{otherItem.name}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <Link
+                    href={item.link}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={`flex items-center gap-2 px-4 py-3 rounded-lg text-base font-medium transition-all duration-200 ${
+                      item.isActive
+                        ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white"
+                        : "text-black hover:bg-gray-100"
+                    }`}
+                  >
+                    {item.icon}
+                    <span>{item.name}</span>
+                  </Link>
+                )}
+              </div>
             ))}
           </nav>
 
