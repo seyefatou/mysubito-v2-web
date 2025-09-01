@@ -53,10 +53,10 @@ export default function CreateInterCityPage() {
     clientAddress: "",
 
     // Informations de réservation
-    pickupDate: "",
-    pickupTime: "",
-    pickupLocation: "",
-    destination: "",
+    pickupDateAller: "",
+    pickupTimeAller: "",
+    departureCity: "",
+    arrivalCity: "",
     passengers: 1,
     totalPrice: 0,
 
@@ -221,8 +221,10 @@ export default function CreateInterCityPage() {
       !formData.clientName ||
       !formData.clientPhone ||
       !formData.clientAddress ||
-      !formData.pickupDate ||
-      !formData.pickupTime ||
+      !formData.pickupDateAller ||
+      !formData.pickupTimeAller ||
+      !formData.departureCity ||
+      !formData.arrivalCity ||
       !formData.passengers ||
       !formData.serviceType ||
       !trajetInterVilleId ||
@@ -234,8 +236,10 @@ export default function CreateInterCityPage() {
       if (!formData.clientName) missingFields.push("Nom du client");
       if (!formData.clientPhone) missingFields.push("Téléphone");
       if (!formData.clientAddress) missingFields.push("Adresse");
-      if (!formData.pickupDate) missingFields.push("Date de prise en charge");
-      if (!formData.pickupTime) missingFields.push("Heure de prise en charge");
+      if (!formData.pickupDateAller)
+        missingFields.push("Date de prise en charge");
+      if (!formData.pickupTimeAller)
+        missingFields.push("Heure de prise en charge");
       if (!formData.passengers) missingFields.push("Nombre de passagers");
       if (!formData.serviceType) missingFields.push("Type de service");
       if (!trajetInterVilleId) missingFields.push("Trajet sélectionné");
@@ -256,18 +260,17 @@ export default function CreateInterCityPage() {
         clientEmail: formData.clientEmail || undefined,
         clientPhone: formData.clientPhone,
         clientAddress: formData.clientAddress,
-        pickupDate: formData.pickupDate,
-        pickupTime: formData.pickupTime,
-        pickupLocation: formData.pickupLocation,
+        pickupDateAller: formData.pickupDateAller,
+        pickupTimeAller: formData.pickupTimeAller,
+        departureCity: formData.departureCity,
+        arrivalCity: formData.arrivalCity,
         passengers: Number(formData.passengers),
         paymentMethod: formData.paymentMethod || undefined,
         serviceType: formData.serviceType,
         siegeBebes: Number(formData.siegeBebes) || 0,
         animalDeCompagnie: !!formData.animalDeCompagnie,
         // l'API attend un booléen pour adresseSupplement
-        adresseSupplement:
-          !!formData.adresseSupplement &&
-          Number(formData.adresseSupplement) > 0,
+        adresseSupplement: Number(formData.adresseSupplement) || 0,
         smallBags: Number(formData.smallBags) || 0,
         largeBags: Number(formData.largeBags) || 0,
         specialRequests: formData.specialRequests || undefined,
@@ -687,56 +690,56 @@ export default function CreateInterCityPage() {
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="pickupDate">
+                    <Label htmlFor="pickupDateAller">
                       Date de Prise en Charge *
                     </Label>
                     <Input
-                      id="pickupDate"
+                      id="pickupDateAller"
                       type="date"
-                      value={formData.pickupDate}
+                      value={formData.pickupDateAller}
                       onChange={(e) =>
-                        handleInputChange("pickupDate", e.target.value)
+                        handleInputChange("pickupDateAller", e.target.value)
                       }
                       required
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="pickupTime">
+                    <Label htmlFor="pickupTimeAller">
                       Heure de Prise en Charge *
                     </Label>
                     <Input
-                      id="pickupTime"
+                      id="pickupTimeAller"
                       type="time"
-                      value={formData.pickupTime}
+                      value={formData.pickupTimeAller}
                       onChange={(e) =>
-                        handleInputChange("pickupTime", e.target.value)
+                        handleInputChange("pickupTimeAller", e.target.value)
                       }
                       required
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="pickupLocation">
+                    <Label htmlFor="departureCity">
                       Lieu de Prise en Charge *
                     </Label>
                     <Input
-                      id="pickupLocation"
-                      value={formData.pickupLocation}
+                      id="departureCity"
+                      value={formData.departureCity}
                       onChange={(e) =>
-                        handleInputChange("pickupLocation", e.target.value)
+                        handleInputChange("departureCity", e.target.value)
                       }
                       placeholder="Adresse précise de prise en charge"
                       required
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="destination">Destination *</Label>
+                    <Label htmlFor="arrivalCity">Destination *</Label>
                     <Input
-                      id="destination"
-                      value={formData.destination}
+                      id="arrivalCity"
+                      value={formData.arrivalCity}
                       onChange={(e) =>
-                        handleInputChange("destination", e.target.value)
+                        handleInputChange("arrivalCity", e.target.value)
                       }
-                      placeholder="Adresse précise de destination"
+                      placeholder="Adresse précise de arrivalCity"
                       required
                     />
                   </div>
@@ -954,13 +957,13 @@ export default function CreateInterCityPage() {
                     <div className="flex justify-between">
                       <span className="text-gray-600">Date:</span>
                       <span className="font-medium">
-                        {formData.pickupDate || "Non renseigné"}
+                        {formData.pickupDateAller || "Non renseigné"}
                       </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-600">Heure:</span>
                       <span className="font-medium">
-                        {formData.pickupTime || "Non renseigné"}
+                        {formData.pickupTimeAller || "Non renseigné"}
                       </span>
                     </div>
                     <div className="flex justify-between">

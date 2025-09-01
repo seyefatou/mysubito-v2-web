@@ -100,7 +100,7 @@ export default function BookingOverviewPage() {
       case "airport_shuttle":
         detailRoute = `/admin/bookings/airport/${booking.id}`;
         break;
-      case "inter_city":
+      case "intercity":
         detailRoute = `/admin/bookings/inter-city/${booking.id}`;
         break;
       case "rental":
@@ -193,7 +193,7 @@ export default function BookingOverviewPage() {
           };
         }
         break;
-      case "inter_city":
+      case "intercity":
         if (booking.interCityBooking) {
           return {
             title: "Trajet Inter-Ville",

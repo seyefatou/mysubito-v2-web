@@ -43,6 +43,7 @@ import {
 } from "lucide-react";
 import { formatPrice } from "@/lib/formatPrice";
 import { formatPriceSimple } from "@/lib/formatPriceSimple";
+import { Driver } from "@/lib/driverService";
 
 export default function TodayBookingsPage() {
   // État pour les données des réservations
@@ -80,7 +81,6 @@ export default function TodayBookingsPage() {
 
   // Date d'aujourd'hui au format YYYY-MM-DD
   const today = new Date().toISOString().split("T")[0];
-  console.log(`today: ${today}`);
 
   // Fonction pour obtenir un résumé concis des détails du service
   const getServiceDetailsSummary = (booking: Booking) => {
@@ -108,7 +108,7 @@ export default function TodayBookingsPage() {
           return details;
         }
         break;
-      case "inter_city":
+      case "intercity":
         if (booking.interCityBooking) {
           const details = [];
           if (booking.interCityBooking.isReturnTrip) {
@@ -140,7 +140,7 @@ export default function TodayBookingsPage() {
 
       const filters: BookingsFilters = {
         search: searchTerm,
-        status: statusFilter === "all" ? undefined : statusFilter,
+        statut: statusFilter === "all" ? undefined : statusFilter,
         serviceType: vehicleFilter === "all" ? undefined : vehicleFilter,
         date: today, // Toujours filtrer par date d'aujourd'hui
         page: currentPage,
@@ -148,8 +148,6 @@ export default function TodayBookingsPage() {
       };
 
       const response = await fetchBookings(filters);
-
-      console.log(response.data.stats);
 
       if (response.success) {
         setBookings(response.data.bookings);
@@ -311,13 +309,43 @@ export default function TodayBookingsPage() {
   };
 
   // Fonction pour assigner un chauffeur à une réservation
-  const handleAssignDriver = async (bookingId: number, driverId: number) => {
+  const handleAssignDriver = async (
+    bookingId: number,
+    driverId: number,
+    driverDetails?: Driver
+  ) => {
     try {
       // Mise à jour locale de la réservation
       setBookings((prevBookings) =>
-        prevBookings.map((booking) =>
-          booking.id === bookingId ? { ...booking, driverId } : booking
-        )
+        prevBookings.map((booking) => {
+          if (booking.id === bookingId) {
+            const updatedBooking = { ...booking, driverId };
+
+            // Mettre à jour le sous-objet approprié selon le type de service
+            if (
+              booking.serviceType === "airport_shuttle" &&
+              booking.airportShuttle
+            ) {
+              updatedBooking.airportShuttle = {
+                ...booking.airportShuttle,
+                driverId,
+                driver: driverDetails || undefined,
+              };
+            } else if (
+              booking.serviceType === "intercity" &&
+              booking.interCityBooking
+            ) {
+              updatedBooking.interCityBooking = {
+                ...booking.interCityBooking,
+                driverId,
+                driver: driverDetails || undefined,
+              };
+            }
+
+            return updatedBooking;
+          }
+          return booking;
+        })
       );
     } catch (error) {
       console.error("Erreur lors de l'assignation du chauffeur:", error);
@@ -651,7 +679,7 @@ export default function TodayBookingsPage() {
                           <p className="font-medium text-gray-900">
                             {booking.serviceType === "airport_shuttle"
                               ? "Navette aéroport"
-                              : booking.serviceType === "inter_city"
+                              : booking.serviceType === "intercity"
                                 ? "Inter-ville"
                                 : "Location"}
                           </p>
@@ -686,9 +714,12 @@ export default function TodayBookingsPage() {
                       <DriverAssignmentButton
                         bookingId={booking.id}
                         driverId={booking.driverId}
+                        booking={booking}
                         onAssignDriver={handleAssignDriver}
+                        onRefresh={loadBookings}
                         size="sm"
                         variant="outline"
+                        serviceType={booking.serviceType}
                       />
                     </td>
                     <td className="py-3 px-4">
@@ -766,7 +797,7 @@ export default function TodayBookingsPage() {
                                 )}
                             </div>
                           )}
-                        {booking.serviceType === "inter_city" &&
+                        {booking.serviceType === "intercity" &&
                           booking.interCityBooking && (
                             <div className="mt-1 space-y-1">
                               {(booking.interCityBooking.smallBags > 0 ||
@@ -796,6 +827,7 @@ export default function TodayBookingsPage() {
                     <td className="py-3 px-4">
                       <BookingRowActions
                         bookingId={booking.id}
+                        status={booking.status}
                         serviceType={booking.serviceType}
                         variant="ghost"
                         size="sm"

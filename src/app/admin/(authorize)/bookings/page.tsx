@@ -40,6 +40,7 @@ import {
 } from "lucide-react";
 import { formatPrice } from "@/lib/formatPrice";
 import { formatPriceSimple } from "@/lib/formatPriceSimple";
+import { Driver } from "@/lib/driverService";
 
 // Types importés depuis le service
 
@@ -87,12 +88,22 @@ export default function BookingsPage() {
           if (booking.airportShuttle.flightNumber) {
             details.push(`✈️ Vol ${booking.airportShuttle.flightNumber}`);
           }
-          if (booking.airportShuttle.siegeBebes > 0) {
-            details.push(`🍼 ${booking.airportShuttle.siegeBebes} bébé`);
+          if (booking.airportShuttle.trajetAeroport.villeArrivee?.isAeroport) {
+            details.push(`➡ Arrivée à l'aéroport`);
+          } else {
+            details.push(`⬅ Départ de l'aéroport`);
           }
-          if (booking.airportShuttle.animalDeCompagnie) {
-            details.push(`🐾 Animal`);
-          }
+          // if (booking.airportShuttle.isOneWay) {
+          //   details.push(`🔄 Aller simple`);
+          // } else {
+          //   details.push(`🔄 Aller-retour`);
+          // }
+          // if (booking.airportShuttle.siegeBebes > 0) {
+          //   details.push(`🍼 ${booking.airportShuttle.siegeBebes} bébé`);
+          // }
+          // if (booking.airportShuttle.animalDeCompagnie) {
+          //   details.push(`🐾 Animal`);
+          // }
           if (
             booking.airportShuttle.smallBags > 0 ||
             booking.airportShuttle.largeBags > 0
@@ -104,18 +115,18 @@ export default function BookingsPage() {
           return details;
         }
         break;
-      case "inter_city":
+      case "intercity":
         if (booking.interCityBooking) {
           const details = [];
           if (booking.interCityBooking.isReturnTrip) {
             details.push(`🔄 Aller-retour`);
           }
-          if (booking.interCityBooking.siegeBebe) {
-            details.push(`🍼 Siège bébé`);
-          }
-          if (booking.interCityBooking.animalCompagnie) {
-            details.push(`🐾 Animal`);
-          }
+          // if (booking.interCityBooking.siegeBebe) {
+          //   details.push(`🍼 Siège bébé`);
+          // }
+          // if (booking.interCityBooking.animalCompagnie) {
+          //   details.push(`🐾 Animal`);
+          // }
           if (booking.interCityBooking.adresseSupplement) {
             details.push(`📍 Adresse +`);
           }
@@ -136,7 +147,7 @@ export default function BookingsPage() {
 
       const filters: BookingsFilters = {
         search: searchTerm,
-        status: statusFilter === "all" ? undefined : statusFilter,
+        statut: statusFilter === "all" ? undefined : statusFilter,
         serviceType: vehicleFilter === "all" ? undefined : vehicleFilter,
         date: dateFilter || undefined,
         page: currentPage,
@@ -146,6 +157,7 @@ export default function BookingsPage() {
       const response = await fetchBookings(filters);
 
       if (response.success) {
+        console.log(response.data.bookings);
         setBookings(response.data.bookings);
         setStats(response.data.stats);
         // Synchroniser avec les données de l'API
@@ -224,6 +236,7 @@ export default function BookingsPage() {
       | "deleted"
       | "cancelled"
       | "completed"
+      | "assigned"
   ) => {
     try {
       // Réinitialiser les erreurs précédentes
@@ -297,13 +310,43 @@ export default function BookingsPage() {
   };
 
   // Fonction pour assigner un chauffeur à une réservation
-  const handleAssignDriver = async (bookingId: number, driverId: number) => {
+  const handleAssignDriver = async (
+    bookingId: number,
+    driverId: number,
+    driverDetails?: Driver
+  ) => {
     try {
       // Mise à jour locale de la réservation
       setBookings((prevBookings) =>
-        prevBookings.map((booking) =>
-          booking.id === bookingId ? { ...booking, driverId } : booking
-        )
+        prevBookings.map((booking) => {
+          if (booking.id === bookingId) {
+            const updatedBooking = { ...booking, driverId };
+
+            // Mettre à jour le sous-objet approprié selon le type de service
+            if (
+              booking.serviceType === "airport_shuttle" &&
+              booking.airportShuttle
+            ) {
+              updatedBooking.airportShuttle = {
+                ...booking.airportShuttle,
+                driverId,
+                driver: driverDetails || undefined,
+              };
+            } else if (
+              booking.serviceType === "intercity" &&
+              booking.interCityBooking
+            ) {
+              updatedBooking.interCityBooking = {
+                ...booking.interCityBooking,
+                driverId,
+                driver: driverDetails || undefined,
+              };
+            }
+
+            return updatedBooking;
+          }
+          return booking;
+        })
       );
     } catch (error) {
       console.error("Erreur lors de l'assignation du chauffeur:", error);
@@ -602,7 +645,7 @@ export default function BookingsPage() {
                           <p className="font-medium text-gray-900">
                             {booking.serviceType === "airport_shuttle"
                               ? "Navette aéroport"
-                              : booking.serviceType === "inter_city"
+                              : booking.serviceType === "intercity"
                                 ? "Inter-ville"
                                 : "Location"}
                           </p>
@@ -637,9 +680,12 @@ export default function BookingsPage() {
                       <DriverAssignmentButton
                         bookingId={booking.id}
                         driverId={booking.driverId}
+                        booking={booking}
                         onAssignDriver={handleAssignDriver}
+                        onRefresh={loadBookings}
                         size="sm"
                         variant="outline"
+                        serviceType={booking.serviceType}
                       />
                     </td>
                     <td className="py-3 px-4">
@@ -656,6 +702,7 @@ export default function BookingsPage() {
                                 | "deleted"
                                 | "cancelled"
                                 | "completed"
+                                | "assigned"
                             )
                           }
                           bookingCode={booking.bookingCode}
@@ -720,7 +767,7 @@ export default function BookingsPage() {
                                 )}
                             </div>
                           )}
-                        {booking.serviceType === "inter_city" &&
+                        {booking.serviceType === "intercity" &&
                           booking.interCityBooking && (
                             <div className="mt-1 space-y-1">
                               {(booking.interCityBooking.smallBags > 0 ||
@@ -750,6 +797,7 @@ export default function BookingsPage() {
                     <td className="py-3 px-4">
                       <BookingRowActions
                         bookingId={booking.id}
+                        status={booking.status}
                         serviceType={booking.serviceType}
                         variant="ghost"
                         size="sm"

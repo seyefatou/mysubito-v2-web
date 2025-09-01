@@ -2,120 +2,151 @@
 
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { User, CheckCircle } from "lucide-react";
+import { User, CheckCircle, Clock } from "lucide-react";
 import { toast } from "sonner";
+import { DriverSelectionModal } from "./DriverSelectionModal";
+import { Driver } from "@/lib/driverService";
+import { Booking } from "@/lib/bookingsService";
 
 interface DriverAssignmentButtonProps {
   bookingId: number;
   driverId?: number | null;
-  onAssignDriver: (bookingId: number, driverId: number) => Promise<void>;
+  booking?: Booking; // Objet booking complet pour accéder aux sous-objets
+  onAssignDriver: (
+    bookingId: number,
+    driverId: number,
+    driverDetails?: Driver
+  ) => Promise<void>;
+  onRefresh?: () => void; // Fonction optionnelle pour recharger les données
   size?: "sm" | "default" | "lg";
   variant?: "outline" | "default" | "ghost";
   className?: string;
+  serviceType?: string;
 }
 
 export function DriverAssignmentButton({
   bookingId,
-  driverId,
+  booking,
   onAssignDriver,
+  onRefresh,
   size = "sm",
   variant = "outline",
   className = "",
+  serviceType,
 }: DriverAssignmentButtonProps) {
-  const [isAssigning, setIsAssigning] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const handleAssignDriver = async () => {
+  const handleOpenModal = () => {
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+  };
+
+  const handleDriverAssigned = async (
+    bookingId: number,
+    driverId: number,
+    driverDetails?: Driver
+  ) => {
     try {
-      setIsAssigning(true);
-
-      // Générer un ID de chauffeur temporaire (à remplacer par une vraie logique)
-      const newDriverId = Math.floor(Math.random() * 100) + 1;
-
-      await onAssignDriver(bookingId, newDriverId);
-
-      toast.success("Chauffeur assigné avec succès", {
-        description: `Chauffeur #${newDriverId} assigné à la réservation`,
-      });
+      await onAssignDriver(bookingId, driverId, driverDetails);
     } catch (error) {
-      console.error("Erreur lors de l'assignation du chauffeur:", error);
-      toast.error("Erreur lors de l'assignation du chauffeur", {
-        description: "Veuillez réessayer",
-      });
-    } finally {
-      setIsAssigning(false);
+      console.error("💥 Erreur lors de la mise à jour locale:", error);
+      toast.error("Erreur lors de l'assignation du chauffeur");
     }
   };
 
-  const handleChangeDriver = async () => {
-    try {
-      setIsAssigning(true);
-
-      // Générer un nouvel ID de chauffeur
-      const newDriverId = Math.floor(Math.random() * 100) + 1;
-
-      await onAssignDriver(bookingId, newDriverId);
-
-      toast.success("Chauffeur changé avec succès", {
-        description: `Nouveau chauffeur #${newDriverId} assigné`,
-      });
-    } catch (error) {
-      console.error("Erreur lors du changement de chauffeur:", error);
-      toast.error("Erreur lors du changement de chauffeur", {
-        description: "Veuillez réessayer",
-      });
-    } finally {
-      setIsAssigning(false);
+  // Fonction utilitaire pour extraire les détails du chauffeur
+  const getDriverDetails = (): Driver | null => {
+    if (booking?.airportShuttle?.driver) {
+      return booking.airportShuttle.driver;
     }
+    if (booking?.interCityBooking?.driver) {
+      return booking.interCityBooking.driver;
+    }
+    return null;
   };
 
-  if (driverId) {
+  const driverDetails = getDriverDetails();
+
+  if (driverDetails) {
+    return (
+      <>
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <CheckCircle className="w-4 h-4 text-green-600" />
+            <span className="text-sm font-medium text-gray-900">
+              {driverDetails.prenom} {driverDetails.nom}
+            </span>
+          </div>
+          <div className="text-xs text-gray-500">{driverDetails.telephone}</div>
+          {booking?.status !== "completed" && booking?.status !== "pending" && (
+            <Button
+              size={size}
+              variant="ghost"
+              className={`text-xs text-blue-600 hover:text-blue-700 ${className}`}
+              onClick={handleOpenModal}
+            >
+              Changer
+            </Button>
+          )}
+          {booking?.status === "pending" && (
+            <div className="text-xs text-gray-500 italic">
+              En attente de confirmation
+            </div>
+          )}
+        </div>
+
+        <DriverSelectionModal
+          isOpen={isModalOpen}
+          onClose={handleCloseModal}
+          bookingId={bookingId}
+          onDriverAssigned={handleDriverAssigned}
+          onRefresh={onRefresh}
+          serviceType={serviceType}
+        />
+      </>
+    );
+  }
+
+  // Si pas de chauffeur assigné et réservation en attente
+  if (booking?.status === "pending") {
     return (
       <div className="space-y-2">
         <div className="flex items-center gap-2">
-          <CheckCircle className="w-4 h-4 text-green-600" />
+          <Clock className="w-4 h-4 text-yellow-600" />
           <span className="text-sm font-medium text-gray-900">
-            Chauffeur #{driverId}
+            En attente de confirmation
           </span>
         </div>
-        <Button
-          size={size}
-          variant="ghost"
-          className={`text-xs text-blue-600 hover:text-blue-700 ${className}`}
-          onClick={handleChangeDriver}
-          disabled={isAssigning}
-        >
-          {isAssigning ? (
-            <>
-              <div className="w-3 h-3 border-2 border-blue-400 border-t-transparent rounded-full animate-spin mr-1" />
-              Changement...
-            </>
-          ) : (
-            "Changer"
-          )}
-        </Button>
+        <div className="text-xs text-gray-500 italic">
+          Assignation possible après confirmation
+        </div>
       </div>
     );
   }
 
   return (
-    <Button
-      size={size}
-      variant={variant}
-      className={`text-blue-600 border-blue-600 hover:bg-blue-50 ${className}`}
-      onClick={handleAssignDriver}
-      disabled={isAssigning}
-    >
-      {isAssigning ? (
-        <>
-          <div className="w-3 h-3 border-2 border-blue-400 border-t-transparent rounded-full animate-spin mr-2" />
-          Assignation...
-        </>
-      ) : (
-        <>
-          <User className="w-4 h-4 mr-2" />
-          Assigner un chauffeur
-        </>
-      )}
-    </Button>
+    <>
+      <Button
+        size={size}
+        variant={variant}
+        className={`text-blue-600 border-blue-600 hover:bg-blue-50 ${className}`}
+        onClick={handleOpenModal}
+      >
+        <User className="w-4 h-4 mr-2" />
+        Assigner un chauffeur
+      </Button>
+
+      <DriverSelectionModal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        bookingId={bookingId}
+        onDriverAssigned={handleDriverAssigned}
+        onRefresh={onRefresh}
+        serviceType={serviceType}
+      />
+    </>
   );
 }

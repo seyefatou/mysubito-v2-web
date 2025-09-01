@@ -24,10 +24,22 @@ interface Booking {
     | "completed";
   paymentStatus: "pending" | "paid" | "refunded";
   paymentMethod?: string;
+  driverId?: number;
   createdAt: string;
   updatedAt: string;
   airportShuttle?: AirportShuttle;
   interCityBooking?: InterCityBooking;
+}
+
+interface Driver {
+  id: number;
+  prenom: string;
+  nom: string;
+  telephone: string;
+  adresse: string;
+  statut: string;
+  role: string;
+  createdAt: string;
 }
 
 interface AirportShuttle {
@@ -39,6 +51,7 @@ interface AirportShuttle {
   siegeBebes: number;
   animalDeCompagnie: boolean;
   driverId?: number;
+  driver?: Driver;
   smallBags: number;
   largeBags: number;
   specialRequests?: string;
@@ -48,6 +61,8 @@ interface InterCityBooking {
   id: number;
   bookingId: number;
   trajetInterVilleId: number;
+  driverId?: number;
+  driver?: Driver;
   smallBags: number;
   largeBags: number;
   typeCourse: "one_way" | "round_trip";
@@ -59,6 +74,39 @@ interface InterCityBooking {
 }
 
 // Données fictives pour la démonstration (à remplacer par Prisma)
+const mockDrivers: Driver[] = [
+  {
+    id: 1,
+    prenom: "Amadou",
+    nom: "Ba",
+    telephone: "+221 77 111 22 33",
+    adresse: "Dakar, Sénégal",
+    statut: "ACTIVE",
+    role: "chauffeur",
+    createdAt: "2024-01-01T00:00:00Z",
+  },
+  {
+    id: 2,
+    prenom: "Fatou",
+    nom: "Diop",
+    telephone: "+221 77 444 55 66",
+    adresse: "Saint-Louis, Sénégal",
+    statut: "ACTIVE",
+    role: "chauffeur",
+    createdAt: "2024-01-01T00:00:00Z",
+  },
+  {
+    id: 3,
+    prenom: "Moussa",
+    nom: "Sall",
+    telephone: "+221 77 777 88 99",
+    adresse: "Thiès, Sénégal",
+    statut: "ACTIVE",
+    role: "chauffeur",
+    createdAt: "2024-01-01T00:00:00Z",
+  },
+];
+
 const mockBookings: Booking[] = [
   {
     id: 1,
@@ -77,12 +125,15 @@ const mockBookings: Booking[] = [
     status: "confirmed",
     paymentStatus: "paid",
     paymentMethod: "Mobile Money",
+    driverId: 1, // Ajout du driverId au niveau de la réservation
     createdAt: "2024-01-10T10:00:00Z",
     updatedAt: "2024-01-10T10:00:00Z",
     interCityBooking: {
       id: 1,
       bookingId: 1,
       trajetInterVilleId: 1,
+      driverId: 1,
+      driver: mockDrivers[0], // Amadou Ba
       smallBags: 2,
       largeBags: 1,
       typeCourse: "one_way",
@@ -110,6 +161,7 @@ const mockBookings: Booking[] = [
     status: "pending",
     paymentStatus: "pending",
     paymentMethod: undefined,
+    driverId: 2, // Ajout du driverId au niveau de la réservation
     createdAt: "2024-01-11T14:00:00Z",
     updatedAt: "2024-01-11T14:00:00Z",
     airportShuttle: {
@@ -120,7 +172,8 @@ const mockBookings: Booking[] = [
       adresseSupplement: 2000,
       siegeBebes: 1,
       animalDeCompagnie: false,
-      driverId: 1,
+      driverId: 2,
+      driver: mockDrivers[1], // Fatou Diop
       smallBags: 3,
       largeBags: 2,
       specialRequests: "Prise en charge à l'aéroport",
@@ -143,12 +196,15 @@ const mockBookings: Booking[] = [
     status: "confirmed",
     paymentStatus: "paid",
     paymentMethod: "Carte bancaire",
+    driverId: 3, // Ajout du driverId au niveau de la réservation
     createdAt: "2024-01-12T08:00:00Z",
     updatedAt: "2024-01-12T08:00:00Z",
     interCityBooking: {
       id: 2,
       bookingId: 3,
       trajetInterVilleId: 2,
+      driverId: 3,
+      driver: mockDrivers[2], // Moussa Sall
       smallBags: 5,
       largeBags: 3,
       typeCourse: "round_trip",
@@ -263,7 +319,7 @@ const mockBookings: Booking[] = [
 // Fonction pour récupérer les réservations depuis l'API externe
 async function fetchBookingsFromExternalAPI(filters: {
   search?: string;
-  status?: string;
+  statut?: string;
   serviceType?: string;
   date?: string;
   page: number;
@@ -289,8 +345,8 @@ async function fetchBookingsFromExternalAPI(filters: {
     params.append("limit", filters.limit.toString());
 
     if (filters.search) params.append("search", filters.search);
-    if (filters.status && filters.status !== "all")
-      params.append("status", filters.status);
+    if (filters.statut && filters.statut !== "all")
+      params.append("statut", filters.statut);
     if (filters.serviceType && filters.serviceType !== "all")
       params.append("serviceType", filters.serviceType);
     if (filters.date) params.append("date", filters.date);
@@ -350,9 +406,9 @@ async function fetchBookingsFromExternalAPI(filters: {
           .includes(filters.search.toLowerCase());
 
       const matchesStatus =
-        !filters.status ||
-        filters.status === "all" ||
-        booking.status === filters.status;
+        !filters.statut ||
+        filters.statut === "all" ||
+        booking.status === filters.statut;
       const matchesServiceType =
         !filters.serviceType ||
         filters.serviceType === "all" ||
@@ -387,7 +443,7 @@ export async function GET(request: NextRequest) {
 
     // Paramètres de filtrage
     const search = searchParams.get("search") || "";
-    const status = searchParams.get("status") || "";
+    const statut = searchParams.get("statut") || "";
     const serviceType = searchParams.get("serviceType") || "";
     const date = searchParams.get("date") || "";
 
@@ -398,7 +454,7 @@ export async function GET(request: NextRequest) {
       stats,
     } = await fetchBookingsFromExternalAPI({
       search: search || undefined,
-      status: status || undefined,
+      statut: statut || undefined,
       serviceType: serviceType || undefined,
       date: date || undefined,
       page,

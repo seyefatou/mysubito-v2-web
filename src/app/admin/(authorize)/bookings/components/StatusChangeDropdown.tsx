@@ -47,6 +47,8 @@ export default function StatusChangeDropdown({
         return "bg-orange-100 text-orange-800";
       case "completed":
         return "bg-blue-100 text-blue-800";
+      case "assigned":
+        return "bg-purple-100 text-purple-800";
       default:
         return "bg-gray-100 text-gray-800";
     }
@@ -67,6 +69,8 @@ export default function StatusChangeDropdown({
         return "Annulé";
       case "completed":
         return "Terminé";
+      case "assigned":
+        return "Assigné";
       default:
         return status;
     }
@@ -100,6 +104,15 @@ export default function StatusChangeDropdown({
           },
         ];
       case "confirmed":
+        return [
+          {
+            value: "completed",
+            label: "Terminer",
+            icon: Play,
+            color: "text-blue-600",
+          },
+        ];
+      case "assigned":
         return [
           {
             value: "completed",

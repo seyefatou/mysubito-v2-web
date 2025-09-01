@@ -1,12 +1,13 @@
 // Service pour gérer les appels API des réservations
 
+import { Driver } from "./driverService";
 import { TrajetAeroport } from "./trajetAeroportService";
 import { TrajetInterVille } from "./trajetInterVilleService";
 
 export interface Booking {
   id: number;
   bookingCode: string;
-  serviceType: "airport_shuttle" | "rental" | "inter_city";
+  serviceType: "airport_shuttle" | "rental" | "intercity";
   customerId?: number;
   clientName: string;
   clientEmail?: string;
@@ -25,7 +26,8 @@ export interface Booking {
     | "rejected"
     | "deleted"
     | "cancelled"
-    | "completed";
+    | "completed"
+    | "assigned";
   paymentStatus: "pending" | "paid" | "refunded";
   paymentMethod?: string;
   driverId?: number;
@@ -47,6 +49,7 @@ interface AirportShuttle {
   animalDeCompagnie: boolean;
   animalDeCompagnieRetour: boolean;
   driverId?: number;
+  driver?: Driver;
   smallBags: number;
   largeBags: number;
   specialRequests?: string;
@@ -59,6 +62,7 @@ interface InterCityBooking {
   bookingId: number;
   trajetInterVilleId: number;
   driverId?: number;
+  driver?: Driver;
   smallBags: number;
   largeBags: number;
   typeCourse: "one_way" | "round_trip";
@@ -97,7 +101,7 @@ export interface BookingsResponse {
 
 export interface BookingsFilters {
   search?: string;
-  status?: string;
+  statut?: string;
   serviceType?: string;
   date?: string;
   page?: number;
@@ -112,8 +116,8 @@ export const fetchBookings = async (
 
     // Ajouter les paramètres de filtrage
     if (filters.search) params.append("search", filters.search);
-    if (filters.status && filters.status !== "all")
-      params.append("status", filters.status);
+    if (filters.statut && filters.statut !== "all")
+      params.append("statut", filters.statut);
     if (filters.serviceType && filters.serviceType !== "all")
       params.append("serviceType", filters.serviceType);
     if (filters.date) params.append("date", filters.date);

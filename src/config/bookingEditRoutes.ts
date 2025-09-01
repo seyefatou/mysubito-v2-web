@@ -67,7 +67,7 @@ export function getBookingServiceType(serviceType: string): BookingType | null {
   switch (serviceType) {
     case "airport_shuttle":
       return "airport";
-    case "inter_city":
+    case "intercity":
       return "interCity";
     case "rental":
       return "rental";

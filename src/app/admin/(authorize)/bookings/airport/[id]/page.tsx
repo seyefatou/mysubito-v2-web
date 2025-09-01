@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EditBookingButton } from "@/components/EditBookingButton";
+import { DriverAssignmentButton } from "@/components/DriverAssignmentButton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -32,6 +33,7 @@ import {
   type AirportShuttleDetail,
 } from "@/lib/airportShuttleService";
 import { formatPriceSimple } from "@/lib/formatPriceSimple";
+import { Driver } from "@/lib/driverService";
 
 export default function AirportShuttleDetailPage() {
   const params = useParams();
@@ -80,6 +82,48 @@ export default function AirportShuttleDetailPage() {
 
   const handleBackToList = () => {
     router.push("/admin/bookings");
+  };
+
+  // Fonction pour gérer l'assignation de chauffeur
+  const handleAssignDriver = async (
+    bookingId: number,
+    driverId: number,
+    driverDetails?: Driver
+  ) => {
+    try {
+      // Mise à jour locale de la réservation
+      if (airportShuttleDetail) {
+        const updatedDetail = {
+          ...airportShuttleDetail,
+          airportShuttle: {
+            ...airportShuttleDetail.airportShuttle,
+            driverId,
+            driver: driverDetails || undefined,
+          },
+        };
+        setAirportShuttleDetail(updatedDetail);
+      }
+
+      toast.success("Chauffeur assigné avec succès");
+    } catch (error) {
+      console.error("Erreur lors de l'assignation du chauffeur:", error);
+      toast.error("Erreur lors de l'assignation du chauffeur");
+    }
+  };
+
+  // Fonction pour recharger les données
+  const handleRefresh = async () => {
+    try {
+      setLoading(true);
+      const response = await fetchAirportShuttleDetail(bookingId);
+      if (response.success) {
+        setAirportShuttleDetail(response.data || null);
+      }
+    } catch (error) {
+      console.error("Erreur lors du rechargement:", error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const getStatusColor = (status: string) => {
@@ -191,10 +235,6 @@ export default function AirportShuttleDetailPage() {
       <div className="mb-8">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <Button variant="outline" onClick={handleBack}>
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Retour à la vue d&apos;ensemble
-            </Button>
             <Button variant="outline" onClick={handleBackToList}>
               <ArrowLeft className="w-4 h-4 mr-2" />
               Retour à la liste
@@ -517,32 +557,18 @@ export default function AirportShuttleDetailPage() {
               <CardTitle className="text-lg">Chauffeur</CardTitle>
             </CardHeader>
             <CardContent>
-              {booking.airportShuttle.driverId ? (
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Car className="w-5 h-5 text-blue-600" />
-                    <span className="font-medium">
-                      Chauffeur #{booking.airportShuttle.driverId}
-                    </span>
-                  </div>
-                  <Badge
-                    variant="outline"
-                    className="bg-green-50 text-green-700 border-green-200"
-                  >
-                    Assigné
-                  </Badge>
-                </div>
-              ) : (
-                <div className="text-center py-4">
-                  <Car className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                  <p className="text-gray-500 text-sm">
-                    Aucun chauffeur assigné
-                  </p>
-                  <Button size="sm" variant="outline" className="mt-2">
-                    Assigner un chauffeur
-                  </Button>
-                </div>
-              )}
+              <DriverAssignmentButton
+                bookingId={parseInt(bookingId)}
+                driverId={booking.airportShuttle.driverId}
+                booking={
+                  booking as unknown as import("@/lib/bookingsService").Booking
+                }
+                onAssignDriver={handleAssignDriver}
+                onRefresh={handleRefresh}
+                size="default"
+                variant="outline"
+                serviceType="airport_shuttle"
+              />
             </CardContent>
           </Card>
 
@@ -562,19 +588,23 @@ export default function AirportShuttleDetailPage() {
                 <Edit className="w-4 h-4 mr-2" />
                 Modifier la réservation
               </Button>
-              <Button variant="outline" className="w-full justify-start">
+              <Button
+                disabled
+                variant="outline"
+                className="w-full justify-start"
+              >
                 <Phone className="w-4 h-4 mr-2" />
                 Contacter le client
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <Car className="w-4 h-4 mr-2" />
-                Gérer le chauffeur
               </Button>
               <Button variant="outline" className="w-full justify-start">
                 <FileText className="w-4 h-4 mr-2" />
                 Générer la facture
               </Button>
-              <Button variant="outline" className="w-full justify-start">
+              <Button
+                disabled
+                variant="outline"
+                className="w-full justify-start"
+              >
                 <Navigation className="w-4 h-4 mr-2" />
                 Suivre le trajet
               </Button>

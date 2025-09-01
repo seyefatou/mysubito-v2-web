@@ -854,7 +854,7 @@ function ClientDashboard() {
               <td>
                 ${
                   selectedReservation.airportShuttle?.isOneWay ||
-                  selectedReservation.serviceType === "inter_city"
+                  selectedReservation.serviceType === "intercity"
                     ? `${selectedReservation.airportShuttle?.trajetAeroport?.villeDepart?.name} ➜ ${selectedReservation.airportShuttle?.trajetAeroport?.villeArrivee?.name}`
                     : `${selectedReservation.airportShuttle?.trajetAeroport?.villeDepart?.name} ⟷ ${selectedReservation.airportShuttle?.trajetAeroport?.villeArrivee?.name}`
                 }
@@ -864,7 +864,7 @@ function ClientDashboard() {
                   ${
                     selectedReservation.serviceType === "airport_shuttle"
                       ? "Transfert aéroport"
-                      : selectedReservation.serviceType === "inter_city"
+                      : selectedReservation.serviceType === "intercity"
                         ? "Transfert inter-villes"
                         : "Location de véhicule"
                   }
@@ -1598,7 +1598,7 @@ function ClientDashboard() {
                     <div className="flex items-center space-x-2 mt-1">
                       {selectedReservation.serviceType === "airport_shuttle" ? (
                         <Plane className="h-4 w-4 text-muted-foreground" />
-                      ) : selectedReservation.serviceType === "inter_city" ? (
+                      ) : selectedReservation.serviceType === "intercity" ? (
                         <Car className="h-4 w-4 text-muted-foreground" />
                       ) : (
                         <Car className="h-4 w-4 text-muted-foreground" />

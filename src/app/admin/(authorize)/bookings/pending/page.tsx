@@ -39,6 +39,7 @@ import {
 } from "lucide-react";
 import { formatPrice } from "@/lib/formatPrice";
 import { formatPriceSimple } from "@/lib/formatPriceSimple";
+import { Driver } from "@/lib/driverService";
 
 export default function PendingBookingsPage() {
   // État pour les données des réservations
@@ -100,7 +101,7 @@ export default function PendingBookingsPage() {
           return details;
         }
         break;
-      case "inter_city":
+      case "intercity":
         if (booking.interCityBooking) {
           const details = [];
           if (booking.interCityBooking.isReturnTrip) {
@@ -132,7 +133,7 @@ export default function PendingBookingsPage() {
 
       const filters: BookingsFilters = {
         search: searchTerm,
-        status: "pending", // Toujours filtrer par statut "pending"
+        statut: "pending", // Toujours filtrer par statut "pending"
         serviceType: vehicleFilter === "all" ? undefined : vehicleFilter,
         date: dateFilter || undefined,
         page: currentPage,
@@ -294,13 +295,43 @@ export default function PendingBookingsPage() {
   };
 
   // Fonction pour assigner un chauffeur à une réservation
-  const handleAssignDriver = async (bookingId: number, driverId: number) => {
+  const handleAssignDriver = async (
+    bookingId: number,
+    driverId: number,
+    driverDetails?: Driver
+  ) => {
     try {
       // Mise à jour locale de la réservation
       setBookings((prevBookings) =>
-        prevBookings.map((booking) =>
-          booking.id === bookingId ? { ...booking, driverId } : booking
-        )
+        prevBookings.map((booking) => {
+          if (booking.id === bookingId) {
+            const updatedBooking = { ...booking, driverId };
+
+            // Mettre à jour le sous-objet approprié selon le type de service
+            if (
+              booking.serviceType === "airport_shuttle" &&
+              booking.airportShuttle
+            ) {
+              updatedBooking.airportShuttle = {
+                ...booking.airportShuttle,
+                driverId,
+                driver: driverDetails || undefined,
+              };
+            } else if (
+              booking.serviceType === "intercity" &&
+              booking.interCityBooking
+            ) {
+              updatedBooking.interCityBooking = {
+                ...booking.interCityBooking,
+                driverId,
+                driver: driverDetails || undefined,
+              };
+            }
+
+            return updatedBooking;
+          }
+          return booking;
+        })
       );
     } catch (error) {
       console.error("Erreur lors de l'assignation du chauffeur:", error);
@@ -580,7 +611,7 @@ export default function PendingBookingsPage() {
                           <p className="font-medium text-gray-900">
                             {booking.serviceType === "airport_shuttle"
                               ? "Navette aéroport"
-                              : booking.serviceType === "inter_city"
+                              : booking.serviceType === "intercity"
                                 ? "Inter-ville"
                                 : "Location"}
                           </p>
@@ -615,9 +646,12 @@ export default function PendingBookingsPage() {
                       <DriverAssignmentButton
                         bookingId={booking.id}
                         driverId={booking.driverId}
+                        booking={booking}
                         onAssignDriver={handleAssignDriver}
+                        onRefresh={loadBookings}
                         size="sm"
                         variant="outline"
+                        serviceType={booking.serviceType}
                       />
                     </td>
                     <td className="py-3 px-4">
@@ -681,7 +715,7 @@ export default function PendingBookingsPage() {
                                 )}
                             </div>
                           )}
-                        {booking.serviceType === "inter_city" &&
+                        {booking.serviceType === "intercity" &&
                           booking.interCityBooking && (
                             <div className="mt-1 space-y-1">
                               {(booking.interCityBooking.smallBags > 0 ||
@@ -712,6 +746,7 @@ export default function PendingBookingsPage() {
                       <BookingRowActions
                         bookingId={booking.id}
                         serviceType={booking.serviceType}
+                        status={booking.status}
                         variant="ghost"
                         size="sm"
                       />
