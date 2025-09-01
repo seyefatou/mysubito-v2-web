@@ -595,9 +595,12 @@ export function InvoiceGenerator({
       variant={variant}
       size={size}
       className={`flex items-center gap-2 ${className}`}
+      disabled={booking.status !== "completed"}
     >
       <FileText className="w-4 h-4" />
-      Générer la facture
+      {booking.status === "completed"
+        ? "Générer la facture"
+        : "Facture disponible après completion"}
     </Button>
   );
 }
