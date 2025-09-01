@@ -50,3 +50,24 @@ export async function createAirportBooking(
   const data = await response.json();
   return data;
 }
+
+export async function createAirportBookingByAdmin(
+  payload: CreateAirportBookingRequest
+): Promise<CreateBookingResponse> {
+  const response = await fetch(
+    `${API_BASE_URL}/bookings/airport-shuttle-by-admin`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(apiService.getAuthToken()
+          ? { Authorization: `Bearer ${apiService.getAuthToken()}` }
+          : {}),
+      },
+      body: JSON.stringify(payload),
+    }
+  );
+
+  const data = await response.json();
+  return data;
+}

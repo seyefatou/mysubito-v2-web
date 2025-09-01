@@ -41,3 +41,17 @@ export async function createInterCityBooking(
     body: payload,
   });
 }
+
+export async function createInterCityBookingByAdmin(
+  payload: CreateInterCityBookingRequest
+) {
+  const token = apiService.getAuthToken();
+  const headers: Record<string, string> = {};
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  return fetchFromExternalAPI("/bookings/inter-city-by-admin", {
+    method: "POST",
+    headers,
+    body: payload,
+  });
+}

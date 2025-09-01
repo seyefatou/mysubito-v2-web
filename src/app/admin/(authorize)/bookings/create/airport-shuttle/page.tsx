@@ -27,7 +27,7 @@ import {
   trajetAeroportService,
   type TrajetAeroport,
 } from "@/lib/trajetAeroportService";
-import { createAirportBooking } from "@/lib/bookingCreateService";
+import { createAirportBookingByAdmin } from "@/lib/bookingCreateService";
 import { formatPrice } from "@/lib/formatPrice";
 import { SimpleSearchSelect } from "@/components/ui/simple-search-select";
 
@@ -225,7 +225,7 @@ export default function CreateAirportShuttlePage() {
         isOneWay: true,
       };
 
-      const resp = await createAirportBooking(payload);
+      const resp = await createAirportBookingByAdmin(payload);
       if (resp?.status && resp.status >= 200 && resp.status < 300) {
         router.push("/admin/bookings");
         return;

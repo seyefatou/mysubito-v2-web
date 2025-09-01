@@ -29,7 +29,7 @@ import {
 } from "@/lib/trajetInterVilleService";
 import { formatPrice } from "@/lib/formatPrice";
 import { SimpleSearchSelect } from "@/components/ui/simple-search-select";
-import { createInterCityBooking } from "@/lib/interCityBookingCreateService";
+import { createInterCityBookingByAdmin } from "@/lib/interCityBookingCreateService";
 
 export default function CreateInterCityPage() {
   const router = useRouter();
@@ -278,7 +278,7 @@ export default function CreateInterCityPage() {
             : Number(trajetInterVilleId),
       } as const;
 
-      const resp = await createInterCityBooking(payload);
+      const resp = await createInterCityBookingByAdmin(payload);
 
       if (resp.success && (resp.status === 200 || resp.status === 201)) {
         router.push("/admin/bookings");
