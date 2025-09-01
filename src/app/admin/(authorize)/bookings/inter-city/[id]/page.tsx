@@ -12,7 +12,6 @@ import {
   Calendar,
   Clock,
   User,
-  Car,
   CreditCard,
   Package,
   Baby,
@@ -24,6 +23,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DriverAssignmentButton } from "@/components/DriverAssignmentButton";
+import { InvoiceGenerator } from "@/components/InvoiceGenerator";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { fetchBookings, type Booking } from "@/lib/bookingsService";
@@ -585,10 +585,12 @@ export default function InterCityBookingDetailPage() {
                 <Phone className="w-4 h-4 mr-2" />
                 Contacter le client
               </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <FileText className="w-4 h-4 mr-2" />
-                Générer la facture
-              </Button>
+              <InvoiceGenerator
+                booking={booking}
+                variant="outline"
+                size="default"
+                className="w-full justify-start"
+              />
               <Button
                 disabled
                 variant="outline"

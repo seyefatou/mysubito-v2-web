@@ -26,6 +26,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { EditBookingButton } from "@/components/EditBookingButton";
 import { DriverAssignmentButton } from "@/components/DriverAssignmentButton";
+import { InvoiceGenerator } from "@/components/InvoiceGenerator";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -34,6 +35,7 @@ import {
 } from "@/lib/airportShuttleService";
 import { formatPriceSimple } from "@/lib/formatPriceSimple";
 import { Driver } from "@/lib/driverService";
+import { Booking } from "@/lib/bookingsService";
 
 export default function AirportShuttleDetailPage() {
   const params = useParams();
@@ -596,10 +598,12 @@ export default function AirportShuttleDetailPage() {
                 <Phone className="w-4 h-4 mr-2" />
                 Contacter le client
               </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <FileText className="w-4 h-4 mr-2" />
-                Générer la facture
-              </Button>
+              <InvoiceGenerator
+                booking={booking as Booking}
+                variant="outline"
+                size="default"
+                className="w-full justify-start"
+              />
               <Button
                 disabled
                 variant="outline"

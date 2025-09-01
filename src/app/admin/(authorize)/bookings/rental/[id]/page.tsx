@@ -20,6 +20,7 @@ import {
   Settings,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { InvoiceGenerator } from "@/components/InvoiceGenerator";
 import {
   Card,
   CardContent,
@@ -481,10 +482,12 @@ export default function RentalBookingDetailPage() {
                 <Key className="w-4 h-4 mr-2" />
                 Gérer les clés
               </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <FileText className="w-4 h-4 mr-2" />
-                Générer la facture
-              </Button>
+              <InvoiceGenerator
+                booking={booking}
+                variant="outline"
+                size="default"
+                className="w-full justify-start"
+              />
               <Button variant="outline" className="w-full justify-start">
                 <Settings className="w-4 h-4 mr-2" />
                 Gérer le véhicule

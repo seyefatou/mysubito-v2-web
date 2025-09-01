@@ -941,7 +941,7 @@ function ClientDashboard() {
         
         <div class="bottom-section">
           <div class="footer">
-            Arrêtée cette facture à la somme de : <strong>${convertToWords(Number(selectedReservation.totalPrice.toString().replace(/[^0-9]/g, "")))} francs CFA (${selectedReservation.totalPrice})</strong>
+            Arrêtée ce reçu à la somme de : <strong>${convertToWords(Number(selectedReservation.totalPrice.toString().replace(/[^0-9]/g, "")))} francs CFA (${selectedReservation.totalPrice})</strong>
           </div>
           
           <div class="signature-section">
