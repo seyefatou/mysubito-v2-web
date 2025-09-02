@@ -16,6 +16,7 @@ export default function VisaAssistanceForm() {
       hotel: false,
       assurance: false
     },
+    
     prenom: "",
     nom: "",
     numeroPasseport: "",
@@ -76,6 +77,42 @@ export default function VisaAssistanceForm() {
     }
   };
 
+  // Fonctions pour vérifier si tous les champs obligatoires sont remplis
+  const isStep1Complete = () => {
+    return Object.values(formData.services).includes(true);
+  };
+
+  const isStep2Complete = () => {
+    return (
+      
+      formData.prenom.trim() !== "" &&
+      formData.nom.trim() !== "" &&
+      formData.numeroPasseport.trim() !== "" &&
+      formData.nationalite.trim() !== "" &&
+      formData.dateNaissance !== "" &&
+      phone.trim() !== "" && phone !== '+221 ' &&
+      formData.email.trim() !== "" && /\S+@\S+\.\S+/.test(formData.email)
+    );
+  };
+
+  const isStep3Complete = () => {
+    const baseFieldsComplete = (
+      formData.paysDestination.trim() !== "" &&
+      formData.villeDestination.trim() !== "" &&
+      formData.dateDepart !== "" &&
+      formData.dateRetour !== "" &&
+      formData.motifVoyage !== ""
+    );
+
+    // Vérifier le champ motifAutre si "autre" est sélectionné
+    const motifAutreComplete = formData.motifVoyage !== "autre" || formData.motifAutre.trim() !== "";
+
+    // Vérifier les champs hôtel si le service hôtel est sélectionné
+    const hotelFieldsComplete = !formData.services.hotel || formData.nombrePersonnes !== "";
+
+    return baseFieldsComplete && motifAutreComplete && hotelFieldsComplete;
+  };
+
   const validateStep1 = () => {
     // Vérifier qu'au moins un service est sélectionné
     if (!Object.values(formData.services).includes(true)) {
@@ -89,7 +126,7 @@ export default function VisaAssistanceForm() {
     const newErrors: Record<string, string> = {};
 
     if (!formData.prenom.trim()) newErrors.prenom = "Ce champ est obligatoire";
-    if (!formData.nom.trim()) newErrors.nomComplet = "Ce champ est obligatoire";
+    if (!formData.nom.trim()) newErrors.nom = "Ce champ est obligatoire";
     if (!formData.numeroPasseport.trim()) newErrors.numeroPasseport = "Ce champ est obligatoire";
     if (!formData.nationalite.trim()) newErrors.nationalite = "Ce champ est obligatoire";
     if (!formData.dateNaissance) newErrors.dateNaissance = "Ce champ est obligatoire";
@@ -198,7 +235,7 @@ export default function VisaAssistanceForm() {
                       key={step.id}
                       type="button"
                       className={`relative flex flex-col items-center justify-start m-0 cursor-pointer shadow-2xl border-2 rounded-lg h-24 pt-6 outline-none transition-all ease-linear 
-                       ${getStepClass(index)}`}
+                      before:absolute before:top-3 before:left-1/2 before:z-30 before:box-border before:block before:w-4 before:h-4 before:rounded-full before:-translate-x-1/2 before:border-2 before:border-solid before:transition-all before:ease-linear before:content-[''] ${getStepClass(index)}`}
                       title={step.title}
                     >
                       <IconComponent className="w-6 h-6 mb-1" />
@@ -262,7 +299,8 @@ export default function VisaAssistanceForm() {
                     <button
                       type="button"
                       onClick={nextStep}
-                      className="inline-block px-8 py-4 mb-0 ml-auto font-semibold text-white uppercase align-middle transition-all border-0 rounded-2xl cursor-pointer hover:shadow-lg hover:-translate-y-0.5 bg-gradient-to-r from-pink-500 to-orange-400"
+                      disabled={!isStep1Complete()}
+                      className="inline-block px-8 py-4 mb-0 ml-auto font-semibold text-white uppercase align-middle transition-all border-0 rounded-2xl cursor-pointer hover:shadow-lg hover:-translate-y-0.5 bg-gradient-to-r from-pink-500 to-orange-400 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                     >
                       Suivant
                     </button>
@@ -285,7 +323,7 @@ export default function VisaAssistanceForm() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
                     {[
                       { id: "prenom", label: "Prénom(s)*", placeholder: "Conforme au passeport", type: "text" },
-                      { id: "nom", label: "Nom *", placeholder: "Conforme au passeport", type: "text" },
+                      { id: "nom", label: "Nom complet*", placeholder: "Conforme au passeport", type: "text" },
                       { id: "numeroPasseport", label: "Numéro de passeport*", placeholder: "N° passeport", type: "text" },
                       { id: "nationalite", label: "Nationalité*", placeholder: "Votre nationalité", type: "text" }
                     ].map((field) => (
@@ -371,14 +409,15 @@ export default function VisaAssistanceForm() {
                     <button
                       type="button"
                       onClick={prevStep}
-                      className="inline-block px-6 py-4 mb-0 font-semibold text-gray-700 uppercase align-middle transition-all border-2 border-gray-300 rounded-2xl cursor-pointer hover:bg-gray-50 hover:-translate-y-0.5"
+                      className="inline-block px-6 py-4 mb-0 font-semibold text-gray-700 uppercase align-middle transition-all border-2 border-gray-200 rounded-2xl cursor-pointer bg-gray-200 hover:bg-gray-100 hover:-translate-y-0.5"
                     >
                       Précédent
                     </button>
                     <button
                       type="button"
                       onClick={nextStep}
-                      className="inline-block px-8 py-4 mb-0 ml-auto font-semibold text-white uppercase align-middle transition-all border-0 rounded-2xl cursor-pointer hover:shadow-lg hover:-translate-y-0.5 bg-gradient-to-r from-pink-500 to-orange-400"
+                      disabled={!isStep2Complete()}
+                      className="inline-block px-8 py-4 mb-0 ml-auto font-semibold text-white uppercase align-middle transition-all border-0 rounded-2xl cursor-pointer hover:shadow-lg hover:-translate-y-0.5 bg-gradient-to-r from-pink-500 to-orange-400 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                     >
                       Suivant
                     </button>
@@ -588,7 +627,8 @@ export default function VisaAssistanceForm() {
                     <button
                       type="button"
                       onClick={nextStep}
-                      className="inline-block px-8 py-4 mb-0 ml-auto font-semibold text-white uppercase align-middle transition-all border-0 rounded-2xl cursor-pointer hover:shadow-lg hover:-translate-y-0.5 bg-gradient-to-r from-pink-500 to-orange-400"
+                      disabled={!isStep3Complete()}
+                      className="inline-block px-8 py-4 mb-0 ml-auto font-semibold text-white uppercase align-middle transition-all border-0 rounded-2xl cursor-pointer hover:shadow-lg hover:-translate-y-0.5 bg-gradient-to-r from-pink-500 to-orange-400 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                     >
                       Suivant
                     </button>
@@ -621,6 +661,7 @@ export default function VisaAssistanceForm() {
                     <div className="p-4 bg-gray-50 rounded-lg">
                       <h6 className="font-bold mb-3 text-gray-700">Informations personnelles:</h6>
                       <div className="text-sm text-gray-600 space-y-1">
+                        
                         <p><strong>Prénom:</strong> {formData.prenom}</p>
                         <p><strong>Nom:</strong> {formData.nom}</p>
                         <p><strong>Passeport:</strong> {formData.numeroPasseport}</p>

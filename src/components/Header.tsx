@@ -248,9 +248,9 @@ export default function Header() {
         isScrolled ? "bg- " : "bg-"
       }`}
     >
-      <div className="flex items-center justify-between lg:pl-10 py-2 sm:py-0 h-16 sm:h-[64px]">
+      <div className="flex items-center justify-between lg:pl-10 py-2 sm:py-0 h-16 sm:h-[64px] ">
         {/* Logo */}
-        <div className="text-lg sm:text-xl font-semibold text-black flex items-center">
+        <div className="text-lg sm:text-xl font-semibold text-black flex items-center ">
           <Image
             src="/assets/logo/logo_subito.png"
             alt="Mysubito"
