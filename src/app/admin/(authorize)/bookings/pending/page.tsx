@@ -56,6 +56,7 @@ export default function PendingBookingsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [vehicleFilter, setVehicleFilter] = useState<string>("all");
   const [dateFilter, setDateFilter] = useState<string>("");
+  const [paysFilter, setPaysFilter] = useState<string>("all");
   const [updatingStatus, setUpdatingStatus] = useState<number | null>(null);
   const [statusUpdateError, setStatusUpdateError] = useState<string | null>(
     null
@@ -136,6 +137,7 @@ export default function PendingBookingsPage() {
         statut: "pending", // Toujours filtrer par statut "pending"
         serviceType: vehicleFilter === "all" ? undefined : vehicleFilter,
         date: dateFilter || undefined,
+        pays: paysFilter === "all" ? undefined : paysFilter,
         page: currentPage,
         limit: itemsPerPage,
       };
@@ -168,7 +170,14 @@ export default function PendingBookingsPage() {
     } finally {
       setLoading(false);
     }
-  }, [searchTerm, vehicleFilter, dateFilter, currentPage, itemsPerPage]);
+  }, [
+    searchTerm,
+    vehicleFilter,
+    dateFilter,
+    currentPage,
+    itemsPerPage,
+    paysFilter,
+  ]);
 
   // Charger les données au montage du composant et lors des changements de filtres
   useEffect(() => {
@@ -396,6 +405,19 @@ export default function PendingBookingsPage() {
               </SelectContent>
             </Select>
 
+            <Select value={paysFilter} onValueChange={setPaysFilter}>
+              <SelectTrigger>
+                <SelectValue placeholder="Pays" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tous les pays</SelectItem>
+                <SelectItem value="Sénégal">Sénégal</SelectItem>
+                <SelectItem value="Côte d'Ivoire">
+                  Côte d&apos;Ivoire
+                </SelectItem>
+              </SelectContent>
+            </Select>
+
             {/* Filtre par date */}
             <Input
               type="date"
@@ -411,6 +433,7 @@ export default function PendingBookingsPage() {
                 setSearchTerm("");
                 setVehicleFilter("all");
                 setDateFilter("");
+                setPaysFilter("all");
                 setCurrentPage(1);
 
                 // Toast de confirmation

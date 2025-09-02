@@ -104,6 +104,7 @@ export interface BookingsFilters {
   statut?: string;
   serviceType?: string;
   date?: string;
+  pays?: string;
   page?: number;
   limit?: number;
 }
@@ -121,6 +122,8 @@ export const fetchBookings = async (
     if (filters.serviceType && filters.serviceType !== "all")
       params.append("serviceType", filters.serviceType);
     if (filters.date) params.append("date", filters.date);
+    if (filters.pays && filters.pays !== "all")
+      params.append("pays", filters.pays);
     if (filters.page) params.append("page", filters.page.toString());
     if (filters.limit) params.append("limit", filters.limit.toString());
 

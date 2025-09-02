@@ -60,6 +60,7 @@ export default function TodayBookingsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [vehicleFilter, setVehicleFilter] = useState<string>("all");
+  const [paysFilter, setPaysFilter] = useState<string>("all");
   const [updatingStatus, setUpdatingStatus] = useState<number | null>(null);
   const [statusUpdateError, setStatusUpdateError] = useState<string | null>(
     null
@@ -143,6 +144,7 @@ export default function TodayBookingsPage() {
         statut: statusFilter === "all" ? undefined : statusFilter,
         serviceType: vehicleFilter === "all" ? undefined : vehicleFilter,
         date: today, // Toujours filtrer par date d'aujourd'hui
+        pays: paysFilter === "all" ? undefined : paysFilter,
         page: currentPage,
         limit: itemsPerPage,
       };
@@ -179,6 +181,7 @@ export default function TodayBookingsPage() {
     currentPage,
     itemsPerPage,
     today,
+    paysFilter,
   ]);
 
   // Charger les données au montage du composant et lors des changements de filtres
@@ -444,6 +447,19 @@ export default function TodayBookingsPage() {
               </SelectContent>
             </Select>
 
+            <Select value={paysFilter} onValueChange={setPaysFilter}>
+              <SelectTrigger>
+                <SelectValue placeholder="Pays" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tous les pays</SelectItem>
+                <SelectItem value="Sénégal">Sénégal</SelectItem>
+                <SelectItem value="Côte d'Ivoire">
+                  Côte d&apos;Ivoire
+                </SelectItem>
+              </SelectContent>
+            </Select>
+
             {/* Filtre par type de service */}
             <Select value={vehicleFilter} onValueChange={setVehicleFilter}>
               <SelectTrigger>
@@ -466,6 +482,7 @@ export default function TodayBookingsPage() {
                 setSearchTerm("");
                 setStatusFilter("all");
                 setVehicleFilter("all");
+                setPaysFilter("all");
                 setCurrentPage(1);
 
                 // Toast de confirmation

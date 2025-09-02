@@ -60,6 +60,7 @@ export default function BookingsPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [vehicleFilter, setVehicleFilter] = useState<string>("all");
   const [dateFilter, setDateFilter] = useState<string>("");
+  const [paysFilter, setPaysFilter] = useState<string>("all");
   const [updatingStatus, setUpdatingStatus] = useState<number | null>(null);
   const [statusUpdateError, setStatusUpdateError] = useState<string | null>(
     null
@@ -150,6 +151,7 @@ export default function BookingsPage() {
         statut: statusFilter === "all" ? undefined : statusFilter,
         serviceType: vehicleFilter === "all" ? undefined : vehicleFilter,
         date: dateFilter || undefined,
+        pays: paysFilter === "all" ? undefined : paysFilter,
         page: currentPage,
         limit: itemsPerPage,
       };
@@ -189,6 +191,7 @@ export default function BookingsPage() {
     dateFilter,
     currentPage,
     itemsPerPage,
+    paysFilter,
   ]);
 
   // Charger les données au montage du composant et lors des changements de filtres
@@ -431,6 +434,19 @@ export default function BookingsPage() {
               className="col-span-1"
             />
 
+            <Select value={paysFilter} onValueChange={setPaysFilter}>
+              <SelectTrigger>
+                <SelectValue placeholder="Pays" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tous les pays</SelectItem>
+                <SelectItem value="Sénégal">Sénégal</SelectItem>
+                <SelectItem value="Côte d'Ivoire">
+                  Côte d&apos;Ivoire
+                </SelectItem>
+              </SelectContent>
+            </Select>
+
             {/* Bouton de réinitialisation */}
             <Button
               variant="outline"
@@ -439,6 +455,7 @@ export default function BookingsPage() {
                 setStatusFilter("all");
                 setVehicleFilter("all");
                 setDateFilter("");
+                setPaysFilter("all");
                 setCurrentPage(1);
 
                 // Toast de confirmation

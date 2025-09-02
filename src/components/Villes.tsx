@@ -504,7 +504,7 @@ export default function Villes() {
               style={getSlideStyle(position)}
               onClick={() => goToSlide(index)}
             >
-              <div className="w-full h-full rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-br from-white to-gray-50 border border-gray-200 shadow-lg hover:shadow-xl transition-shadow duration-300">
+              <div className="w-full h-full rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100 border border-gray-200 shadow-lg hover:shadow-xl transition-shadow duration-300">
                 {/* Header avec image et infos principales */}
                 <div className="relative h-28 sm:h-32 md:h-36 lg:h-40">
                   <div
@@ -515,7 +515,7 @@ export default function Villes() {
                       backgroundPosition: "center",
                     }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-br from-[#F24B74]/30 to-[#F67773]/30"></div>
+                  {/* <div className="absolute inset-0 bg-gradient-to-br from-gray-50 to-gray-100"></div> */}
 
                   {/* Titre principal */}
                   <div className="absolute bg-white/90 py-1.5 sm:py-2 md:py-3 bottom-2 sm:bottom-4 rounded-r-xl sm:rounded-r-2xl md:rounded-r-3xl px-2 sm:px-3 md:px-5">
@@ -561,7 +561,7 @@ export default function Villes() {
                     </div>
 
                     {/* Aller-retour */}
-                    <div className="bg-gradient-to-br rounded-lg sm:rounded-xl p-1.5 sm:p-2 md:p-3 border border-gray-100 text-center hover:shadow-md transition-all duration-300">
+                    <div className="bg-gradient-to-br rounded-lg sm:rounded-xl p-1.5 sm:p-2 md:p-3 border border-gray-200 text-center hover:shadow-md transition-all duration-300">
                       <div className="flex items-center justify-center gap-1 sm:gap-2 mb-0.5 sm:mb-1">
                         <Icon
                           icon="mdi:swap-horizontal"

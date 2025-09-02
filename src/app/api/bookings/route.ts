@@ -322,6 +322,7 @@ async function fetchBookingsFromExternalAPI(filters: {
   statut?: string;
   serviceType?: string;
   date?: string;
+  pays?: string;
   page: number;
   limit: number;
 }): Promise<{
@@ -350,6 +351,8 @@ async function fetchBookingsFromExternalAPI(filters: {
     if (filters.serviceType && filters.serviceType !== "all")
       params.append("serviceType", filters.serviceType);
     if (filters.date) params.append("date", filters.date);
+    if (filters.pays && filters.pays !== "all")
+      params.append("pays", filters.pays);
 
     // Appel à l'API externe
     const response = await fetch(
@@ -446,7 +449,7 @@ export async function GET(request: NextRequest) {
     const statut = searchParams.get("statut") || "";
     const serviceType = searchParams.get("serviceType") || "";
     const date = searchParams.get("date") || "";
-
+    const pays = searchParams.get("pays") || "";
     // Récupérer les données depuis l'API externe
     const {
       bookings: allBookings,
@@ -455,6 +458,7 @@ export async function GET(request: NextRequest) {
     } = await fetchBookingsFromExternalAPI({
       search: search || undefined,
       statut: statut || undefined,
+      pays: pays || undefined,
       serviceType: serviceType || undefined,
       date: date || undefined,
       page,
