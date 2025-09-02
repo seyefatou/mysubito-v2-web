@@ -9,7 +9,6 @@ export interface Driver {
   id?: number;
   prenom: string;
   nom: string;
-  email: string;
   telephone: string;
   adresse: string;
   password?: string; // requis en création
@@ -22,7 +21,6 @@ export interface Driver {
 export interface DriverForm {
   prenom: string;
   nom: string;
-  email: string;
   telephone: string;
   adresse: string;
   password?: string; // requis en création

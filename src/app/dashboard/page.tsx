@@ -2016,7 +2016,7 @@ function ClientDashboard() {
                 variant="ghost"
                 size="sm"
                 className="text-pink-600 hover:text-pink-800 hover:bg-pink-50"
-                onClick={() => window.open("/", "_blank")}
+                onClick={() => window.open("/")}
               >
                 <Home className="h-4 w-4 mr-2" />
                 Retour au site

@@ -84,19 +84,10 @@ export default function DriverList() {
   );
 
   const exportCSV = () => {
-    const headers = [
-      "Prénom",
-      "Nom",
-      "Email",
-      "Téléphone",
-      "Adresse",
-      "Rôle",
-      "Statut",
-    ];
+    const headers = ["Prénom", "Nom", "Téléphone", "Adresse", "Rôle", "Statut"];
     const rows = filteredDrivers.map((d) => [
       d.prenom,
       d.nom,
-      d.email,
       d.telephone,
       d.adresse,
       d.role,
@@ -121,13 +112,10 @@ export default function DriverList() {
     doc.text("Liste des Drivers", 14, 15);
     autoTable(doc, {
       startY: 25,
-      head: [
-        ["Prénom", "Nom", "Email", "Téléphone", "Adresse", "Rôle", "Statut"],
-      ],
+      head: [["Prénom", "Nom", "Téléphone", "Adresse", "Rôle", "Statut"]],
       body: filteredDrivers.map((d) => [
         d.prenom,
         d.nom,
-        d.email,
         d.telephone,
         d.adresse,
         d.role,
@@ -195,7 +183,6 @@ export default function DriverList() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Nom</TableHead>
-                    <TableHead>Email</TableHead>
                     <TableHead>Téléphone</TableHead>
                     <TableHead>Adresse</TableHead>
                     <TableHead>Rôle</TableHead>
@@ -213,7 +200,6 @@ export default function DriverList() {
                         <TableCell>
                           {driver.prenom} {driver.nom}
                         </TableCell>
-                        <TableCell>{driver.email}</TableCell>
                         <TableCell>{driver.telephone}</TableCell>
                         <TableCell>{driver.adresse}</TableCell>
                         <TableCell>
@@ -242,7 +228,7 @@ export default function DriverList() {
                   ) : (
                     <TableRow>
                       <TableCell
-                        colSpan={7}
+                        colSpan={6}
                         className="text-center text-gray-500"
                       >
                         Aucun driver trouvé.
