@@ -1,0 +1,89 @@
+"use client";
+
+import React from "react";
+import Header from "./Header";
+import BookingForm from "./BookingForm";
+import TestimonialsAndDownload from "./TestimonialsAndDownload";
+import Image from "next/image";
+
+export default function HeroSectionAssistanceVisa() {
+  return (
+    <section
+      className="relative min-h-screen  bg-cover  bg-no-repeat bg-right-top  mt-auto"
+      style={{
+        backgroundImage: "url('/assets/images/header.png')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+      }}
+    >
+      {/* Overlay clair */}
+      {/* <div className="absolute inset-0 z-0 bg-gradient-to-b from-white/60 via-white/60 to-white/90" /> */}
+      <div className="absolute inset-0 z-0 bg-gradient-to-b from-transparent to-white/10 " />
+
+      {/* Contenu principal */}
+      <div className="relative z-10">
+        <Header />
+
+        <div className="flex flex-col items-start px-4 sm:px-6 md:px-10 pt-20 sm:pt-20 md:pt-36">
+          {/* Titre principal avec animation avion */}
+          <div className="relative">
+            <h2 className="font-bold text-3xl sm:text-4xl md:text-6xl lg:text-7xl xl:text-8xl leading-tightflex flex-wrap items-center gap-2">
+              <span className="text-black">Demande</span>
+              <Image
+                src="/assets/images/avion.png"
+                alt="avion"
+                className="inline-block w-16 sm:w-20 md:w-28 lg:w-36 animate-pulse"
+                width={100}
+                height={100}
+              />
+            </h2>
+          </div>
+
+          {/* Slogan en-dessous */}
+          <div className="text-[#F56D73] font-bold text-3xl sm:text-4xl md:text-6xl lg:text-7xl xl:text-8xl leading-tight">
+            Assistance{" "}
+            <span className="text-black drop-shadow-2xl">visa</span>
+          </div>
+
+          {/* Texte d’intro */}
+          <div className="text-black text-start ">
+        <p>Vous préparez un dossier de visa ?. SUBITO vous accompagne pour obtenir rapidement :   </p>
+        <span>- Une attestation de réservation de billet d'avion </span><br />
+        <span>- Une attestation de réservation d'hôtel </span><br />
+        <span>- Une assurance voyage agréée</span>
+      </div>
+
+          {/* SVG décoratifs (masqués sur sm) */}
+          <div className="hidden md:block absolute right-10 top-1/3 z-10 space-y-2">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 100 100"
+              className="rotate-45 opacity-60"
+            >
+              <polygon points="0,0 100,50 0,100" fill="#000000" />
+            </svg>
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 100 100"
+              className="-rotate-12 opacity-50"
+            >
+              <polygon points="0,0 100,50 0,100" fill="#f4f2f2ff" />
+            </svg>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 100 100"
+              className="rotate-12 opacity-40"
+            >
+              <polygon points="0,0 100,50 0,100" fill="#000000" />
+            </svg>
+          </div>
+        </div>
+      </div>
+      
+    </section>
+  );
+}

@@ -11,8 +11,8 @@ import { authService, User as UserType } from "@/lib/auth-service";
 export default function Header() {
   const router = useRouter();
   const pathname = usePathname();
-  const [language] = useState("FR");
-  const [currency] = useState("XOF");
+  // const [language] = useState("FR");
+  // const [currency] = useState("XOF");
   const [region, setRegion] = useState("Sénégal");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -283,9 +283,9 @@ export default function Header() {
             {/* Menu content par-dessus le SVG */}
             <div className="relative z-10 flex items-center justify-between w-full h-full p-8 sm:p-12">
               {/* Menu à gauche */}
-              <nav className="flex gap-2 sm:gap-4">
+              <nav className="flex gap-2 sm:gap-4 ">
                 {menu.map((item, index) => (
-                  <div key={index} className="relative">
+                  <div key={index} className="relative left-20">
                     {item.hasDropdown ? (
                       <div
                         className="others-dropdown-trigger flex items-center gap-1 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm text-black hover:bg-gradient-to-r hover:from-[#f24c74] hover:to-[#f67773] hover:text-white cursor-pointer transition-all duration-200"
@@ -421,7 +421,7 @@ export default function Header() {
                   )}
                 </div>
 
-                <div className="flex items-center gap-1 text-xs sm:text-sm text-black cursor-pointer">
+                {/* <div className="flex items-center gap-1 text-xs sm:text-sm text-black cursor-pointer">
                   <Globe className="w-3 h-3 sm:w-4 sm:h-4" />
                   <span className="hidden sm:inline">{language}</span>
                   <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -430,7 +430,7 @@ export default function Header() {
                   <span className="hidden sm:inline">{currency}</span>
                   <span className="sm:hidden">XOF</span>
                   <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4" />
-                </div>
+                </div> */}
                 {isAuth && currentUser ? (
                   <div className="relative">
                     <div
@@ -597,7 +597,7 @@ export default function Header() {
           </nav>
 
           <div className="border-t border-gray-200 pt-4">
-            <div className="flex justify-between items-center mb-4">
+            {/* <div className="flex justify-between items-center mb-4">
               <div className="flex items-center gap-1 text-sm">
                 <Globe className="w-4 h-4" />
                 <span>{language}</span>
@@ -607,7 +607,7 @@ export default function Header() {
                 <span>{currency}</span>
                 <ChevronDown className="w-4 h-4" />
               </div>
-            </div>
+            </div> */}
 
             {/* Sélecteur de région mobile */}
             <div className="mb-4">

@@ -975,7 +975,7 @@ function BookingFinalizationContent() {
                         <p className="text-xs text-gray-500 mt-1">
                           Format : drapeau + indicatif suivi de votre numéro sans le 0 initial
                         </p>
-                      </div>
+                    </div>
 
                     {tripInfo && tripInfo.fromAirport === true && (
                       <div>

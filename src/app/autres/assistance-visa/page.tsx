@@ -1,10 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { Icon } from "@iconify/react/dist/iconify.js";
-
+import { Camera, Plane, Hotel, Shield, ChevronDown, Calendar } from "lucide-react";
+import { PhoneInput } from 'react-international-phone';
+import 'react-international-phone/style.css';
+import Header from "@/components/Header";
+import HeroSectionAssistanceVisa from "@/components/heroSection-assistance-visa";
 export default function VisaAssistanceForm() {
   const [currentStep, setCurrentStep] = useState(1);
+  const [showCountryDropdown, setShowCountryDropdown] = useState(false);
   const [formData, setFormData] = useState({
     services: {
       billet: false,
@@ -16,6 +20,8 @@ export default function VisaAssistanceForm() {
     numeroPasseport: "",
     dateNaissance: "",
     nationalite: "",
+    countryCode: "+221",
+    countryFlag: "🇸🇳",
     telephoneWhatsApp: "",
     email: "",
     paysDestination: "",
@@ -30,6 +36,9 @@ export default function VisaAssistanceForm() {
     precisionsHotel: ""
   });
 
+  // Téléphone avec indicatif (par défaut Sénégal +221)
+  const [phone, setPhone] = useState('+221 ');
+ 
   const steps = [
     { id: "services", title: "Services" },
     { id: "informations", title: "Informations" },
@@ -73,69 +82,75 @@ export default function VisaAssistanceForm() {
 
   const getStepClass = (index: number) => {
     if (currentStep > index + 1) {
-      return "text-green-500 before:border-green-500 before:bg-green-500";
+      return "text-emerald-600 before:border-emerald-600 before:bg-emerald-600";
     } else if (currentStep === index + 1) {
-      return "text-blue-500 before:border-blue-500 before:bg-blue-500";
+      return "text-pink-500 before:border-pink-500 before:bg-pink-500";
     } else {
       return "text-gray-400 before:border-gray-400 before:bg-white";
     }
   };
 
+  const formatDate = (dateString: string) => {
+    if (!dateString) return "";
+    const date = new Date(dateString);
+    return date.toLocaleDateString("fr-FR", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    });
+  };
+
   return (
-    <div className="w-full max-w-full px-3 text-center">
-      <div className="flex justify-center my-8">
-        <img
-            src="/assets/logo/logo_subito.png"
-            alt="MySubito"
-            width={48}
-            height={36}
-            className=" justify-center items-center"
-          />
-      </div>
-      <h3 className="mt-12 text-2xl font-bold">Demande d'Assistance Visa SUBITO</h3>
-      <h5 className="font-normal text-gray-400">
+    <div className="w-full max-w-full px-3 text-center bg-gradient-to-br from-gray-50 to-white min-h-screen">
+      
+        <Header />
+        <HeroSectionAssistanceVisa />
+      <h5 className="font-normal text-gray-500 mt-2 mb-8">
         Obtenez rapidement vos attestations de réservation et assurance voyage
       </h5>
       
       <div className="mb-12">
         <div className="flex flex-wrap -mx-3">
           <div className="w-full max-w-full px-3 mx-auto my-12 lg:w-8/12">
-            <div className="grid grid-cols-4 gap-4">
+           <div className="grid grid-cols-4 gap-4">
               {steps.map((step, index) => (
                 <button
                   key={step.id}
                   type="button"
-                  className={`relative m-0 cursor-pointer border-none bg-transparent px-1.5 pb-0.5 pt-5 outline-none transition-all ease-linear before:absolute before:top-0 before:left-1/2 before:z-30 before:box-border before:block before:w-4 before:h-4 before:rounded-full before:-translate-x-1/2 before:border-2 before:border-solid before:transition-all before:ease-linear before:content-[''] ${getStepClass(index)}`}
+                  className={`relative flex flex-col items-center justify-start m-0 cursor-pointer shadow-2xl border-2 rounded-lg h-24 pt-10  outline-none transition-all ease-linear 
+                  before:absolute before:top-3 before:left-1/2 before:z-30 before:box-border before:block before:w-4 before:h-4 before:rounded-full before:-translate-x-1/2 before:border-2 before:border-solid before:transition-all before:ease-linear before:content-[''] ${getStepClass(index)}`}
                   title={step.title}
                 >
-                  <span className="text-sm">{step.title}</span>
+                  <span className="text-sm font-medium mt-2">{step.title}</span>
                 </button>
               ))}
             </div>
+
           </div>
         </div>
-
+        
         <div className="flex flex-wrap -mx-3">
           <div className="w-full max-w-full px-3 m-auto lg:w-8/12">
             <form className="relative mb-32">
               {/* Étape 1: Services demandés */}
               <div
-                className={`absolute top-0 left-0 flex flex-col w-full h-auto min-w-0 p-6 bg-white border-0 rounded-2xl shadow-lg ${
+                className={`absolute top-0 left-0 flex flex-col w-full h-auto min-w-0 p-8 bg-white border-0 rounded-3xl shadow-xl ${
                   currentStep === 1 ? "visible opacity-100 z-10" : "invisible h-0 opacity-0 z-0"
                 }`}
               >
                 <div className="flex flex-wrap -mx-3 text-center">
                   <div className="w-10/12 max-w-full px-3 mx-auto">
-                    <h5 className="font-normal text-lg mb-2">Quels services souhaitez-vous ?</h5>
+                    <h5 className="font-semibold text-xl mb-2 text-gray-800">Quels services souhaitez-vous ?</h5>
                     <p className="text-gray-600">Sélectionnez les services dont vous avez besoin pour votre dossier de visa</p>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap justify-center mt-8 -mx-3">
                   {[
-                    { id: "billet", label: "Billet d'avion", icon: "mdi:airplane", color: "blue", description: "Attestation de réservation" },
-                    { id: "hotel", label: "Hôtel", icon: "mdi:hotel", color: "green", description: "Attestation de réservation" },
-                    { id: "assurance", label: "Assurance", icon: "mdi:shield-check", color: "purple", description: "Assurance voyage agréée" }
+                    { id: "billet", label: "Billet d'avion", icon: Plane, color: "blue", description: "Attestation de réservation" },
+                    { id: "hotel", label: "Hôtel", icon: Hotel, color: "emerald", description: "Attestation de réservation" },
+                    { id: "assurance", label: "Assurance", icon: Shield, color: "purple", description: "Assurance voyage agréée" }
                   ].map((service) => (
                     <div key={service.id} className="w-full max-w-full px-3 sm:w-4/12 mb-6">
                       <input
@@ -147,12 +162,12 @@ export default function VisaAssistanceForm() {
                       />
                       <label
                         htmlFor={service.id}
-                        className={`inline-block px-6 py-8 mb-2 font-bold text-center uppercase align-middle transition-all bg-transparent border-2 border-solid rounded-lg shadow-none cursor-pointer group peer-checked:bg-${service.color}-500 hover:scale-105 border-${service.color}-500 text-${service.color}-500 hover:border-${service.color}-500 hover:bg-transparent peer-checked:text-white w-full`}
+                        className={`inline-block px-6 py-8 mb-2 font-semibold text-center uppercase align-middle transition-all bg-white border-2 border-solid rounded-2xl shadow-md cursor-pointer group hover:shadow-lg hover:-translate-y-1 peer-checked:bg-gradient-to-r peer-checked:from-pink-500 peer-checked:to-orange-400 border-${service.color}-200 text-${service.color}-600 hover:border-${service.color}-300 peer-checked:text-white w-full`}
                       >
-                        <Icon icon={service.icon} className="w-10 h-10 mx-auto mb-3" />
+                        <service.icon className="w-10 h-10 mx-auto mb-3" />
                         <span className="block text-sm">{service.label}</span>
                       </label>
-                      <h6 className="select-none text-gray-600 text-xs">{service.description}</h6>
+                      <h6 className="select-none text-gray-500 text-xs font-medium">{service.description}</h6>
                     </div>
                   ))}
                 </div>
@@ -162,7 +177,7 @@ export default function VisaAssistanceForm() {
                     type="button"
                     onClick={nextStep}
                     disabled={!Object.values(formData.services).includes(true)}
-                    className="inline-block px-8 py-3 mb-0 ml-auto font-bold text-right text-white uppercase align-middle transition-all border-0 rounded-full cursor-pointer hover:scale-105 bg-gradient-to-r from-[#f24c74] to-[#f67773] hover:bg-pink-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="inline-block px-8 py-4 mb-0 ml-auto font-semibold text-white uppercase align-middle transition-all border-0 rounded-2xl cursor-pointer hover:shadow-lg hover:-translate-y-0.5 bg-gradient-to-r from-pink-500 to-orange-400 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                   >
                     Suivant
                   </button>
@@ -171,47 +186,77 @@ export default function VisaAssistanceForm() {
 
               {/* Étape 2: Informations personnelles */}
               <div
-                className={`absolute top-0 left-0 flex flex-col w-full h-auto min-w-0 p-6 bg-white border-0 rounded-2xl shadow-lg ${
+                className={`absolute top-0 left-0 flex flex-col w-full h-auto min-w-0 p-8 bg-white border-0 rounded-3xl shadow-xl ${
                   currentStep === 2 ? "visible opacity-100 z-10" : "invisible h-0 opacity-0 z-0"
                 }`}
               >
                 <div className="flex flex-wrap -mx-3 text-center">
                   <div className="w-10/12 max-w-full px-3 mx-auto">
-                    <h5 className="font-normal text-lg mb-2">Informations personnelles</h5>
+                    <h5 className="font-semibold text-xl mb-2 text-gray-800">Informations personnelles</h5>
                     <p className="text-gray-600">Renseignez vos informations telles qu'elles apparaissent sur votre passeport</p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
                   {[
                     { id: "nomComplet", label: "Nom complet*", placeholder: "Conforme au passeport", type: "text" },
                     { id: "prenom", label: "Prénom(s)*", placeholder: "Prénom(s)", type: "text" },
                     { id: "numeroPasseport", label: "Numéro de passeport*", placeholder: "N° passeport", type: "text" },
-                    { id: "dateNaissance", label: "Date de naissance*", type: "date" },
-                    { id: "nationalite", label: "Nationalité*", placeholder: "Votre nationalité", type: "text" },
-                    { id: "telephoneWhatsApp", label: "Téléphone WhatsApp*", placeholder: "+221 XX XXX XX XX", type: "tel" }
+                    { id: "nationalite", label: "Nationalité*", placeholder: "Votre nationalité", type: "text" }
                   ].map((field) => (
                     <div key={field.id}>
-                      <label className="mb-2 ml-1 font-bold text-xs text-gray-700">{field.label}</label>
+                      <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">{field.label}</label>
                       <input
                         type={field.type}
                         value={formData[field.id as keyof typeof formData] as string}
                         onChange={(e) => handleInputChange(field.id, e.target.value)}
                         placeholder={field.placeholder}
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-4 py-3 text-sm border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all"
                         required
                       />
                     </div>
                   ))}
                   
+                  {/* Date de naissance personnalisée */}
+                  <div>
+                    <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">Date de naissance*</label>
+                    <div className="relative">
+                      <input
+                        type="date"
+                        value={formData.dateNaissance}
+                        onChange={(e) => handleInputChange("dateNaissance", e.target.value)}
+                        className="w-full px-4 py-3 text-sm border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all"
+                        required
+                      />
+                      {/* <Calendar className="absolute right-3 top-3 h-5 w-5 text-gray-400 pointer-events-none" /> */}
+                    </div>
+                    {formData.dateNaissance && (
+                      <p className="mt-1 text-xs text-gray-500">{formatDate(formData.dateNaissance)}</p>
+                    )}
+                  </div>
+
+                  {/* Téléphone avec indicatifs */}
+                  <div>
+                    <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">Téléphone WhatsApp*</label>
+                    <div className="flex">
+                      <PhoneInput
+                          defaultCountry="SN"                 // Pays par défaut
+                          value={phone}                       // Valeur actuelle
+                          onChange={(phone) => setPhone(phone)} // Met à jour le state
+                          className="flex-1 px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-600 text-gray-700"
+                          placeholder="77 123 45 67"
+                        />
+                    </div>
+                  </div>
+                  
                   <div className="md:col-span-2">
-                    <label className="mb-2 ml-1 font-bold text-xs text-gray-700">Adresse email*</label>
+                    <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">Adresse email*</label>
                     <input
                       type="email"
                       value={formData.email}
                       onChange={(e) => handleInputChange("email", e.target.value)}
                       placeholder="votre@email.com"
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-4 py-3 text-sm border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all"
                       required
                     />
                   </div>
@@ -221,14 +266,14 @@ export default function VisaAssistanceForm() {
                   <button
                     type="button"
                     onClick={prevStep}
-                    className="inline-block px-6 py-3 mb-0 font-bold text-right uppercase align-middle transition-all border-0 rounded-full cursor-pointer hover:scale-105 bg-gray-200 text-gray-800 hover:bg-gray-300"
+                    className="inline-block px-6 py-4 mb-0 font-semibold text-gray-700 uppercase align-middle transition-all border-2 border-gray-300 rounded-2xl cursor-pointer hover:bg-gray-50 hover:-translate-y-0.5"
                   >
                     Précédent
                   </button>
                   <button
                     type="button"
                     onClick={nextStep}
-                    className="inline-block px-8 py-3 mb-0 ml-auto font-bold text-right text-white uppercase align-middle transition-all border-0 rounded-full cursor-pointer hover:scale-105 bg-gradient-to-r from-[#f24c74] to-[#f67773] hover:bg-pink-700"
+                    className="inline-block px-8 py-4 mb-0 ml-auto font-semibold text-white uppercase align-middle transition-all border-0 rounded-2xl cursor-pointer hover:shadow-lg hover:-translate-y-0.5 bg-gradient-to-r from-pink-500 to-orange-400"
                   >
                     Suivant
                   </button>
@@ -237,43 +282,76 @@ export default function VisaAssistanceForm() {
 
               {/* Étape 3: Détails du voyage */}
               <div
-                className={`absolute top-0 left-0 flex flex-col w-full h-auto min-w-0 p-6 bg-white border-0 rounded-2xl shadow-lg ${
+                className={`absolute top-0 left-0 flex flex-col w-full h-auto min-w-0 p-8 bg-white border-0 rounded-3xl shadow-xl ${
                   currentStep === 3 ? "visible opacity-100 z-10" : "invisible h-0 opacity-0 z-0"
                 }`}
               >
                 <div className="flex flex-wrap -mx-3 text-center">
                   <div className="w-10/12 max-w-full px-3 mx-auto">
-                    <h5 className="font-normal text-lg mb-2">Détails du voyage</h5>
+                    <h5 className="font-semibold text-xl mb-2 text-gray-800">Détails du voyage</h5>
                     <p className="text-gray-600">Renseignez les informations concernant votre voyage</p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
                   {[
                     { id: "paysDestination", label: "Pays de destination*", placeholder: "Pays de destination", type: "text" },
-                    { id: "villeDestination", label: "Ville(s) de destination*", placeholder: "Villes visitées", type: "text" },
-                    { id: "dateDepart", label: "Date de départ*", type: "date" },
-                    { id: "dateRetour", label: "Date de retour*", type: "date" }
+                    { id: "villeDestination", label: "Ville(s) de destination*", placeholder: "Villes visitées", type: "text" }
                   ].map((field) => (
                     <div key={field.id}>
-                      <label className="mb-2 ml-1 font-bold text-xs text-gray-700">{field.label}</label>
+                      <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">{field.label}</label>
                       <input
                         type={field.type}
                         value={formData[field.id as keyof typeof formData] as string}
                         onChange={(e) => handleInputChange(field.id, e.target.value)}
                         placeholder={field.placeholder}
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-4 py-3 text-sm border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all"
                         required
                       />
                     </div>
                   ))}
 
+                  {/* Dates personnalisées */}
+                  <div>
+                    <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">Date de départ*</label>
+                    <div className="relative">
+                      <input
+                        type="date"
+                        value={formData.dateDepart}
+                        onChange={(e) => handleInputChange("dateDepart", e.target.value)}
+                        className="w-full px-4 py-3 text-sm border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all"
+                        required
+                      />
+                      {/* <Calendar className="absolute right-3 top-3 h-5 w-5 text-gray-400 pointer-events-none" /> */}
+                    </div>
+                    {formData.dateDepart && (
+                      <p className="mt-1 text-xs text-gray-500">{formatDate(formData.dateDepart)}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">Date de retour*</label>
+                    <div className="relative">
+                      <input
+                        type="date"
+                        value={formData.dateRetour}
+                        onChange={(e) => handleInputChange("dateRetour", e.target.value)}
+                        className="w-full px-4 py-3 text-sm border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all"
+                        required
+                      />
+                      {/* <Calendar className="absolute right-3 top-3 h-5 w-5 text-gray-400 pointer-events-none" /> */}
+                    </div>
+                    {formData.dateRetour && (
+                      <p className="mt-1 text-xs text-gray-500">{formatDate(formData.dateRetour)}</p>
+                    )}
+                  </div>
+
                   <div className="md:col-span-2">
-                    <label className="mb-2 ml-1 font-bold text-xs text-gray-700">Motif du voyage*</label>
+                    <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">Motif du voyage*</label>
                     <select
                       value={formData.motifVoyage}
                       onChange={(e) => handleInputChange("motifVoyage", e.target.value)}
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-4 py-3 text-sm border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all"
                       required
                     >
                       <option value="">Sélectionnez un motif</option>
@@ -287,13 +365,13 @@ export default function VisaAssistanceForm() {
 
                   {formData.motifVoyage === "autre" && (
                     <div className="md:col-span-2">
-                      <label className="mb-2 ml-1 font-bold text-xs text-gray-700">Précisez le motif*</label>
+                      <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">Précisez le motif*</label>
                       <input
                         type="text"
                         value={formData.motifAutre}
                         onChange={(e) => handleInputChange("motifAutre", e.target.value)}
                         placeholder="Précisez le motif de votre voyage"
-                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-4 py-3 text-sm border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all"
                         required
                       />
                     </div>
@@ -302,7 +380,7 @@ export default function VisaAssistanceForm() {
                   {formData.services.hotel && (
                     <>
                       <div className="md:col-span-2 mt-6 pt-6 border-t border-gray-200">
-                        <h6 className="font-bold text-sm text-gray-700 mb-4">Détails de l'hébergement</h6>
+                        <h6 className="font-semibold text-lg text-gray-700 mb-4">Détails de l'hébergement</h6>
                       </div>
 
                       {[
@@ -337,12 +415,12 @@ export default function VisaAssistanceForm() {
                         }
                       ].map((field) => (
                         <div key={field.id}>
-                          <label className="mb-2 ml-1 font-bold text-xs text-gray-700">{field.label}</label>
+                          <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">{field.label}</label>
                           {field.type === "select" ? (
                             <select
                               value={formData[field.id as keyof typeof formData] as string}
                               onChange={(e) => handleInputChange(field.id, e.target.value)}
-                              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-4 py-3 text-sm border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all"
                               required={field.required}
                             >
                               {field.options?.map(option => (
@@ -355,7 +433,7 @@ export default function VisaAssistanceForm() {
                               value={formData[field.id as keyof typeof formData] as string}
                               onChange={(e) => handleInputChange(field.id, e.target.value)}
                               placeholder={field.placeholder}
-                              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-4 py-3 text-sm border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all"
                               required={field.required}
                             />
                           )}
@@ -363,13 +441,13 @@ export default function VisaAssistanceForm() {
                       ))}
 
                       <div className="md:col-span-2">
-                        <label className="mb-2 ml-1 font-bold text-xs text-gray-700">Précisions</label>
+                        <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">Précisions</label>
                         <textarea
                           value={formData.precisionsHotel}
                           onChange={(e) => handleInputChange("precisionsHotel", e.target.value)}
                           placeholder="Régime alimentaire, accessibilité, etc."
                           rows={3}
-                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full px-4 py-3 text-sm border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all"
                         />
                       </div>
                     </>
@@ -380,14 +458,14 @@ export default function VisaAssistanceForm() {
                   <button
                     type="button"
                     onClick={prevStep}
-                    className="inline-block px-6 py-3 mb-0 font-bold text-right uppercase align-middle transition-all border-0 rounded-full cursor-pointer hover:scale-105 bg-gray-200 text-gray-800 hover:bg-gray-300"
+                    className="inline-block px-6 py-4 mb-0 font-semibold text-gray-700 uppercase align-middle transition-all border-2 border-gray-300 rounded-2xl cursor-pointer hover:bg-gray-50 hover:-translate-y-0.5"
                   >
                     Précédent
                   </button>
                   <button
                     type="button"
                     onClick={nextStep}
-                    className="inline-block px-8 py-3 mb-0 ml-auto font-bold text-right text-white uppercase align-middle transition-all border-0 rounded-full cursor-pointer hover:scale-105 bg-gradient-to-r from-[#f24c74] to-[#f67773] hover:bg-pink-700"
+                    className="inline-block px-8 py-4 mb-0 ml-auto font-semibold text-white uppercase align-middle transition-all border-0 rounded-2xl cursor-pointer hover:shadow-lg hover:-translate-y-0.5 bg-gradient-to-r from-pink-500 to-orange-400"
                   >
                     Suivant
                   </button>
@@ -459,7 +537,7 @@ export default function VisaAssistanceForm() {
                   <button
                     type="button"
                     onClick={submitForm}
-                    className="inline-block px-8 py-3 mb-0 ml-auto font-bold text-right text-white uppercase align-middle transition-all border-0 rounded-full cursor-pointer hover:scale-105 bg-gradient-to-r from-[#f24c74] to-[#f67773] hover:bg-pink-700"
+                    className="inline-block px-8 py-3 mb-0 ml-auto font-bold text-right text-white uppercase align-middle transition-all border-0 rounded-full cursor-pointer hover:scale-105 bg-gradient-to-r from-pink-500 to-orange-400 hover:bg-pink-700"
                   >
                     Soumettre la demande
                   </button>
