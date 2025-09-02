@@ -227,7 +227,8 @@ export default function Header() {
     {
       name: "Autres",
       link: "#",
-      isActive: false,
+      isActive:
+        pathname === "/autres" || pathname.startsWith("/autres"),
       hasDropdown: true,
     },
   ];
