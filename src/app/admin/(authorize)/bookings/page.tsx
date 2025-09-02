@@ -88,7 +88,7 @@ export default function BookingsPage() {
           if (booking.airportShuttle.flightNumber) {
             details.push(`✈️ Vol ${booking.airportShuttle.flightNumber}`);
           }
-          if (booking.airportShuttle.trajetAeroport.villeArrivee?.isAeroport) {
+          if (booking.airportShuttle.trajetAeroport?.villeArrivee?.isAeroport) {
             details.push(`➡ Arrivée à l'aéroport`);
           } else {
             details.push(`⬅ Départ de l'aéroport`);
