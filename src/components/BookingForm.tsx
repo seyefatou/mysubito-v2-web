@@ -969,10 +969,6 @@ export default function BookingForm({
               ...prev,
               departureCity: defaultAirport,
               arrivalCity: defaultCity,
-              // Ne pas remplir automatiquement les champs de retour
-              // returnDepartureCity: defaultCity,
-              // returnArrivalCity: defaultAirport,
-              // returnDateTime: null,
             };
           });
         }
@@ -986,10 +982,6 @@ export default function BookingForm({
             ...prev,
             departureCity: defaultCity1,
             arrivalCity: defaultCity2,
-            // Ne pas remplir automatiquement les champs de retour
-            // returnDepartureCity: defaultCity2,
-            // returnArrivalCity: defaultCity1,
-            // returnDateTime: null,
           };
         });
       }
@@ -1532,21 +1524,6 @@ export default function BookingForm({
                 <span className=" ">Transfert Aéroport</span>
                 {/* <span className="sm:hidden">Aéroport</span> */}
               </button>
-              {/* <button
-                className={`px-3 sm:px-4 py-2 flex text-xs sm:text-sm items-center gap-1 sm:gap-2 whitespace-nowrap rounded-full font-semibold transition ${
-                  tripType === "inter_city"
-                    ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white"
-                    : "bg-white-200 bg-gray-100 shadow-xs text-black"
-                }`}
-                onClick={() => setTripType("inter_city")}
-              >
-                <Icon
-                  icon="lets-icons:road-fill"
-                  className="w-4 h-4 sm:w-5 sm:h-5"
-                />
-                <span className="hidden sm:inline">Inter-Villes</span>
-                <span className="sm:hidden">Villes</span>
-              </button> */}
             </div>
           </div>
         </div>

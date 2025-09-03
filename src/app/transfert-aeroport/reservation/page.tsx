@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, Suspense } from "react";
+import React, { useEffect, useState, Suspense, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Header from "@/components/Header";
 import {
@@ -19,10 +19,12 @@ import {
   Navigation,
   ArrowRight,
   MessageSquare,
+  Info,
 } from "lucide-react";
 import Image from "next/image";
 import { PhoneInput } from 'react-international-phone';
 import 'react-international-phone/style.css';
+
 interface Vehicle {
   id: number;
   marque: string;
@@ -39,7 +41,7 @@ interface Vehicle {
 }
 
 interface TripInfo {
-  id?: number; // ID du trajet
+  id?: number;
   type: "one_way" | "round_trip";
   departure: string;
   arrival: string;
@@ -47,8 +49,8 @@ interface TripInfo {
   departureTime?: string;
   returnDate?: string;
   returnTime?: string;
-  basePrice: number; // Prix aller simple
-  roundTripPrice?: number; // Prix aller-retour
+  basePrice: number;
+  roundTripPrice?: number;
   fromAirport?: boolean;
 }
 
@@ -57,6 +59,15 @@ interface ExtrasState {
   siegeBebe: boolean;
   animalCompagnie: boolean;
   nombreSiegesBebe: number;
+}
+
+interface ClientSuggestion {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  address: string;
 }
 
 function BookingFinalizationContent() {
@@ -71,11 +82,16 @@ function BookingFinalizationContent() {
   // Téléphone avec indicatif (par défaut Sénégal +221)
   const [phone, setPhone] = useState('+221 ');
 
+  // États pour les suggestions de clients
+  const [clientSuggestions, setClientSuggestions] = useState<ClientSuggestion[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [isFetchingSuggestions, setIsFetchingSuggestions] = useState(false);
+
   // Prix des suppléments
   const prices = {
-    prixAdresseSupplementaire: 10000,
+    prixAdresseSupplementaire: 5000,
     prixSiegeBebe: 5000,
-    prixAnimalCompagnie: 10000,
+    prixAnimalCompagnie: 5000,
   };
 
   // État pour les extras aller
@@ -128,6 +144,61 @@ function BookingFinalizationContent() {
       setLoading(false);
     }
   }, [searchParams]);
+
+  // Fonction pour rechercher les clients par prénom
+  const fetchClientSuggestions = useCallback(async (firstName: string) => {
+    if (firstName.length < 2) {
+      setClientSuggestions([]);
+      setShowSuggestions(false);
+      return;
+    }
+
+    setIsFetchingSuggestions(true);
+    try {
+      const response = await fetch(
+        `https://api.mysubito.net/v1/clients/suggestions?firstName=${encodeURIComponent(firstName)}`
+      );
+      
+      if (response.ok) {
+        const data = await response.json();
+        setClientSuggestions(data);
+        setShowSuggestions(data.length > 0);
+      }
+    } catch (error) {
+      console.error("Erreur lors de la récupération des suggestions:", error);
+      setClientSuggestions([]);
+    } finally {
+      setIsFetchingSuggestions(false);
+    }
+  }, []);
+
+  // Mettre à jour les suggestions quand le prénom change
+  useEffect(() => {
+    const delayDebounceFn = setTimeout(() => {
+      if (passengerDetails.firstName.trim()) {
+        fetchClientSuggestions(passengerDetails.firstName);
+      } else {
+        setClientSuggestions([]);
+        setShowSuggestions(false);
+      }
+    }, 300); // Délai de 300ms après la frappe
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [passengerDetails.firstName, fetchClientSuggestions]);
+
+  // Fonction pour remplir automatiquement les informations du client sélectionné
+  const selectClientSuggestion = (client: ClientSuggestion) => {
+    setPassengerDetails({
+      ...passengerDetails,
+      firstName: client.firstName || "",
+      lastName: client.lastName || "",
+      email: client.email || "",
+      address: client.address || "",
+    });
+    setPhone(client.phone || "");
+    setClientSuggestions([]);
+    setShowSuggestions(false);
+  };
 
   // Vérifier si la différence entre aller et retour dépasse 3h
   const shouldChargeDoubleFare = () => {
@@ -900,7 +971,7 @@ function BookingFinalizationContent() {
                   </h3>
                   <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
-                      <div>
+                      <div className="relative">
                         <label className="text-sm text-gray-600 mb-1 block">
                           Prénom *
                         </label>
@@ -917,6 +988,32 @@ function BookingFinalizationContent() {
                           className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f24c74]"
                           required
                         />
+                        
+                        {/* Suggestions de clients */}
+                        {showSuggestions && (
+                          <div className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                            {isFetchingSuggestions ? (
+                              <div className="p-3 text-center text-gray-500">
+                                Recherche...
+                              </div>
+                            ) : (
+                              clientSuggestions.map((client) => (
+                                <div
+                                  key={client.id}
+                                  className="p-3 cursor-pointer hover:bg-gray-100 border-b border-gray-100 last:border-b-0"
+                                  onClick={() => selectClientSuggestion(client)}
+                                >
+                                  <div className="font-medium">
+                                    {client.firstName} {client.lastName}
+                                  </div>
+                                  <div className="text-sm text-gray-600">
+                                    {client.email} • {client.phone}
+                                  </div>
+                                </div>
+                              ))
+                            )}
+                          </div>
+                        )}
                       </div>
                       <div>
                         <label className="text-sm text-gray-600 mb-1 block">
@@ -964,9 +1061,9 @@ function BookingFinalizationContent() {
                     
                         <div className="flex">
                           <PhoneInput
-                            defaultCountry="SN"                 // Pays par défaut
-                            value={phone}                       // Valeur actuelle
-                            onChange={(phone) => setPhone(phone)} // Met à jour le state
+                            defaultCountry="SN"
+                            value={phone}
+                            onChange={(phone) => setPhone(phone)}
                             className="flex-1 px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-600 text-gray-700"
                             placeholder="77 123 45 67"
                           />
@@ -1249,6 +1346,28 @@ function BookingFinalizationContent() {
                           {formatPrice(calculateTotal())} XOF
                         </span>
                       </div>
+                    </div>
+                  </div>
+
+                  {/* AJOUTER LA SECTION DES CONDITIONS ICI */}
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+                    <h4 className="font-semibold text-blue-800 mb-3 flex items-center gap-2">
+                      <Info size={18} />
+                      Détails de votre réservation et conditions de service
+                    </h4>
+                    <div className="text-sm text-blue-700 space-y-2">
+                      <p>
+                        Le prix affiché pour votre course est tout inclus et a été calculé pour vous offrir un service serein et sans surprise.
+                      </p>
+                      <p>
+                        Récupération des bagages & péage : Le tarif de votre course prend déjà en compte les temps d'attente liés à la récupération de vos valises à l'aéroport ainsi que les frais de péage.
+                      </p>
+                      <p>
+                        Temps d'attente inclus (départ) : Pour les départs, une attente de 15 minutes est incluse dans le prix. Au-delà, chaque tranche de 10 minutes supplémentaires vous sera facturée 2 000 FCFA.
+                      </p>
+                      <p className="font-medium mt-2">
+                        En validant votre commande, vous acceptez ces conditions.
+                      </p>
                     </div>
                   </div>
 
