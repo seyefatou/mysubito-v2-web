@@ -98,7 +98,7 @@ export default function TransfertAeroport() {
           // Convertir l'ID de catégorie en nom
           const vehicleCategories = [
             { id: "sedan", name: "Standard" },
-            { id: "suv", name: "SUV" },
+            { id: "monospace", name: "Monospace" },
             { id: "minivan", name: "Minivan" },
             { id: "van", name: "Van" },
           ];

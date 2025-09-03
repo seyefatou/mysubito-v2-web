@@ -40,7 +40,7 @@ export interface VilleForm {
 export interface VilleResponse {
   status: number;
   message: string;
-  data: Ville;
+  data?: Ville;
 }
 
 class CartographieService {
@@ -115,7 +115,7 @@ class CartographieService {
     return data;
   }
 
-  async deleteVille(id: string): Promise<VilleResponse> {
+  async deleteVille(id: number): Promise<VilleResponse> {
     const response = await fetch(`${API_BASE_URL}/villes/${id}`, {
       method: "DELETE",
       headers: this.getAuthHeaders(),

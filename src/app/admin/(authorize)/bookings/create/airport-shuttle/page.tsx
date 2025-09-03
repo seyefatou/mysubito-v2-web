@@ -27,7 +27,7 @@ import {
   trajetAeroportService,
   type TrajetAeroport,
 } from "@/lib/trajetAeroportService";
-import { createAirportBooking } from "@/lib/bookingCreateService";
+import { createAirportBookingByAdmin } from "@/lib/bookingCreateService";
 import { formatPrice } from "@/lib/formatPrice";
 import { SimpleSearchSelect } from "@/components/ui/simple-search-select";
 
@@ -129,6 +129,30 @@ export default function CreateAirportShuttlePage() {
         setTrajets(list);
         setTrajetAeroportId(list.length > 0 ? Number(list[0].id) : "");
 
+        // Déterminer automatiquement le type de service selon les villes
+        if (villeDepartId && villeArriveeId) {
+          const villeDepart = cities.find((v) => v.id === villeDepartId);
+          const villeArrivee = cities.find((v) => v.id === villeArriveeId);
+
+          if (villeDepart && villeArrivee) {
+            let newServiceType:
+              | "airport_to_city"
+              | "city_to_airport"
+              | "round_trip";
+
+            if (villeDepart.isAeroport && !villeArrivee.isAeroport) {
+              newServiceType = "airport_to_city";
+            } else if (!villeDepart.isAeroport && villeArrivee.isAeroport) {
+              newServiceType = "city_to_airport";
+            } else {
+              // Si les deux sont des aéroports ou des villes, c'est un aller-retour
+              newServiceType = "round_trip";
+            }
+
+            setFormData((prev) => ({ ...prev, serviceType: newServiceType }));
+          }
+        }
+
         // Toast de succès ou d'information
         if (list.length < 0) {
           toast.info("Aucun trajet trouvé", {
@@ -146,7 +170,7 @@ export default function CreateAirportShuttlePage() {
         setLoading(false);
       }
     })();
-  }, [villeDepartId, villeArriveeId]);
+  }, [villeDepartId, villeArriveeId, cities]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -157,16 +181,23 @@ export default function CreateAirportShuttlePage() {
       // Validation des champs requis
       if (
         !formData.clientName ||
-        !formData.clientPhone ||
         !formData.clientAddress ||
         !formData.pickupDateAller ||
         !formData.pickupTimeAller ||
         !formData.passengers ||
-        !formData.serviceType ||
         !trajetAeroportId
       ) {
         setError(
           "Veuillez remplir tous les champs requis, y compris les villes et le trajet."
+        );
+        setSubmitting(false);
+        return;
+      }
+
+      // Vérifier que le type de service a été déterminé
+      if (!formData.serviceType) {
+        setError(
+          "Le type de service n'a pas pu être déterminé. Veuillez vérifier la sélection des villes."
         );
         setSubmitting(false);
         return;
@@ -181,7 +212,8 @@ export default function CreateAirportShuttlePage() {
         pickupTimeAller: formData.pickupTimeAller,
         passengers: Number(formData.passengers),
         paymentMethod: formData.paymentMethod || undefined,
-        serviceType: formData.serviceType,
+        serviceType: "airport_shuttle" as const, // Type principal de la réservation
+        airportServiceType: formData.serviceType, // Type spécifique à l'aéroport
         flightNumber: formData.flightNumber || undefined,
         siegeBebes: Number(formData.siegeBebes) || 0,
         animalDeCompagnie: !!formData.animalDeCompagnie,
@@ -193,7 +225,7 @@ export default function CreateAirportShuttlePage() {
         isOneWay: true,
       };
 
-      const resp = await createAirportBooking(payload);
+      const resp = await createAirportBookingByAdmin(payload);
       if (resp?.status && resp.status >= 200 && resp.status < 300) {
         router.push("/admin/bookings");
         return;
@@ -382,7 +414,7 @@ export default function CreateAirportShuttlePage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="clientPhone">Téléphone *</Label>
+                    <Label htmlFor="clientPhone">Téléphone</Label>
                     <Input
                       id="clientPhone"
                       value={formData.clientPhone}
@@ -390,7 +422,6 @@ export default function CreateAirportShuttlePage() {
                         handleInputChange("clientPhone", e.target.value)
                       }
                       placeholder="+221 77 123 45 67"
-                      required
                     />
                   </div>
                   <div className="space-y-2">
@@ -820,6 +851,9 @@ export default function CreateAirportShuttlePage() {
                           {!formData.serviceType &&
                             "Déterminé automatiquement selon les villes"}
                         </span>
+                        <p className="text-xs text-blue-600 mt-1">
+                          Type principal: Navette Aéroport
+                        </p>
                       </div>
                       <p className="text-xs text-blue-600 mt-1">
                         Le type de service est automatiquement déterminé selon
@@ -828,7 +862,7 @@ export default function CreateAirportShuttlePage() {
                     </div>
                   </div>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="smallBags">Petits Bagages</Label>
                     <Input
@@ -853,7 +887,7 @@ export default function CreateAirportShuttlePage() {
                       }
                     />
                   </div>
-                </div>
+                </div> */}
               </CardContent>
             </Card>
 

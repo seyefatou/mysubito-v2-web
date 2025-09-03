@@ -78,7 +78,8 @@ export default function VehicleList({
   const getPluralCategory = (category: string) => {
     const pluralMap: { [key: string]: string } = {
       Standard: "Standards",
-      SUV: "SUV",
+      Monospace: "Monospace",
+      MonospacePlus: "Monospace +",
       Minivan: "Minivans",
       Van: "Vans",
     };

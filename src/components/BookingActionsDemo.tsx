@@ -19,18 +19,21 @@ export function BookingActionsDemo() {
       serviceType: "airport_to_city",
       bookingCode: "AS001",
       clientName: "Jean Dupont",
+      status: "confirmed",
     },
     {
       id: 2,
       serviceType: "inter_city",
       bookingCode: "IC001",
       clientName: "Marie Martin",
+      status: "pending",
     },
     {
       id: 3,
       serviceType: "rental",
       bookingCode: "R001",
       clientName: "Pierre Durand",
+      status: "completed",
     },
   ];
 
@@ -72,6 +75,7 @@ export function BookingActionsDemo() {
                     <BookingRowActions
                       bookingId={booking.id}
                       serviceType={booking.serviceType}
+                      status={booking.status}
                       variant="outline"
                       size="sm"
                       showView={true}
@@ -101,7 +105,7 @@ export function BookingActionsDemo() {
                   Détail: /admin/bookings/
                   {booking.serviceType === "airport_to_city"
                     ? "airport"
-                    : booking.serviceType === "inter_city"
+                    : booking.serviceType === "intercity"
                       ? "inter-city"
                       : "rental"}
                   /{booking.id}
@@ -110,7 +114,7 @@ export function BookingActionsDemo() {
                   Édition: /admin/bookings/
                   {booking.serviceType === "airport_to_city"
                     ? "airport"
-                    : booking.serviceType === "inter_city"
+                    : booking.serviceType === "intercity"
                       ? "inter-city"
                       : "rental"}
                   /{booking.id}/edit

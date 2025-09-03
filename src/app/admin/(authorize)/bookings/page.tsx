@@ -11,6 +11,7 @@ import {
 import ServiceTypeDropdown from "./components/ServiceTypeDropdown";
 import StatusChangeDropdown from "./components/StatusChangeDropdown";
 import { BookingRowActions } from "@/components/BookingRowActions";
+import { DriverAssignmentButton } from "@/components/DriverAssignmentButton";
 import {
   Card,
   CardContent,
@@ -38,6 +39,8 @@ import {
   Clock,
 } from "lucide-react";
 import { formatPrice } from "@/lib/formatPrice";
+import { formatPriceSimple } from "@/lib/formatPriceSimple";
+import { Driver } from "@/lib/driverService";
 
 // Types importés depuis le service
 
@@ -57,38 +60,25 @@ export default function BookingsPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [vehicleFilter, setVehicleFilter] = useState<string>("all");
   const [dateFilter, setDateFilter] = useState<string>("");
+  const [paysFilter, setPaysFilter] = useState<string>("all");
   const [updatingStatus, setUpdatingStatus] = useState<number | null>(null);
   const [statusUpdateError, setStatusUpdateError] = useState<string | null>(
     null
   );
-  const [assigningDriver, setAssigningDriver] = useState<number | null>(null);
 
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(5);
 
-  // Filtrage des réservations
-  const filteredBookings = bookings.filter((booking) => {
-    const matchesSearch =
-      booking.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      booking.clientPhone.includes(searchTerm) ||
-      booking.pickupLocation.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      booking.clientAddress.toLowerCase().includes(searchTerm.toLowerCase());
-
-    const matchesStatus =
-      statusFilter === "all" || booking.status === statusFilter;
-    const matchesVehicle =
-      vehicleFilter === "all" || booking.serviceType === vehicleFilter;
-    const matchesDate = !dateFilter || booking.pickupDate === dateFilter;
-
-    return matchesSearch && matchesStatus && matchesVehicle && matchesDate;
+  // Pagination côté serveur - utiliser les données de l'API
+  const [paginationData, setPaginationData] = useState({
+    currentPage: 1,
+    totalPages: 1,
+    totalItems: 0,
+    itemsPerPage: 5,
+    hasNextPage: false,
+    hasPreviousPage: false,
   });
-
-  // Pagination
-  const totalPages = Math.ceil(filteredBookings.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentBookings = filteredBookings.slice(startIndex, endIndex);
 
   // Fonction pour obtenir un résumé concis des détails du service
   const getServiceDetailsSummary = (booking: Booking) => {
@@ -99,12 +89,22 @@ export default function BookingsPage() {
           if (booking.airportShuttle.flightNumber) {
             details.push(`✈️ Vol ${booking.airportShuttle.flightNumber}`);
           }
-          if (booking.airportShuttle.siegeBebes > 0) {
-            details.push(`🍼 ${booking.airportShuttle.siegeBebes} bébé`);
+          if (booking.airportShuttle.trajetAeroport?.villeArrivee?.isAeroport) {
+            details.push(`➡ Arrivée à l'aéroport`);
+          } else {
+            details.push(`⬅ Départ de l'aéroport`);
           }
-          if (booking.airportShuttle.animalDeCompagnie) {
-            details.push(`🐾 Animal`);
-          }
+          // if (booking.airportShuttle.isOneWay) {
+          //   details.push(`🔄 Aller simple`);
+          // } else {
+          //   details.push(`🔄 Aller-retour`);
+          // }
+          // if (booking.airportShuttle.siegeBebes > 0) {
+          //   details.push(`🍼 ${booking.airportShuttle.siegeBebes} bébé`);
+          // }
+          // if (booking.airportShuttle.animalDeCompagnie) {
+          //   details.push(`🐾 Animal`);
+          // }
           if (
             booking.airportShuttle.smallBags > 0 ||
             booking.airportShuttle.largeBags > 0
@@ -116,18 +116,18 @@ export default function BookingsPage() {
           return details;
         }
         break;
-      case "inter_city":
+      case "intercity":
         if (booking.interCityBooking) {
           const details = [];
           if (booking.interCityBooking.isReturnTrip) {
             details.push(`🔄 Aller-retour`);
           }
-          if (booking.interCityBooking.siegeBebe) {
-            details.push(`🍼 Siège bébé`);
-          }
-          if (booking.interCityBooking.animalCompagnie) {
-            details.push(`🐾 Animal`);
-          }
+          // if (booking.interCityBooking.siegeBebe) {
+          //   details.push(`🍼 Siège bébé`);
+          // }
+          // if (booking.interCityBooking.animalCompagnie) {
+          //   details.push(`🐾 Animal`);
+          // }
           if (booking.interCityBooking.adresseSupplement) {
             details.push(`📍 Adresse +`);
           }
@@ -148,9 +148,10 @@ export default function BookingsPage() {
 
       const filters: BookingsFilters = {
         search: searchTerm,
-        status: statusFilter === "all" ? undefined : statusFilter,
+        statut: statusFilter === "all" ? undefined : statusFilter,
         serviceType: vehicleFilter === "all" ? undefined : vehicleFilter,
         date: dateFilter || undefined,
+        pays: paysFilter === "all" ? undefined : paysFilter,
         page: currentPage,
         limit: itemsPerPage,
       };
@@ -158,9 +159,13 @@ export default function BookingsPage() {
       const response = await fetchBookings(filters);
 
       if (response.success) {
+        console.log(response.data.bookings);
         setBookings(response.data.bookings);
         setStats(response.data.stats);
-        // Mettre à jour la pagination si nécessaire
+        // Synchroniser avec les données de l'API
+        setPaginationData(response.data.pagination);
+
+        // Mettre à jour la page actuelle si nécessaire
         if (response.data.pagination.totalPages < currentPage) {
           setCurrentPage(response.data.pagination.totalPages);
         }
@@ -186,6 +191,7 @@ export default function BookingsPage() {
     dateFilter,
     currentPage,
     itemsPerPage,
+    paysFilter,
   ]);
 
   // Charger les données au montage du composant et lors des changements de filtres
@@ -195,10 +201,13 @@ export default function BookingsPage() {
 
   // S'assurer que la page actuelle est valide
   useEffect(() => {
-    if (totalPages > 0 && currentPage > totalPages) {
-      setCurrentPage(totalPages);
+    if (
+      paginationData.totalPages > 0 &&
+      currentPage > paginationData.totalPages
+    ) {
+      setCurrentPage(paginationData.totalPages);
     }
-  }, [totalPages, currentPage]);
+  }, [paginationData.totalPages, currentPage]);
 
   // Fonction pour changer de page
   const handlePageChange = (page: number) => {
@@ -212,7 +221,7 @@ export default function BookingsPage() {
 
   // Fonction pour aller à la dernière page
   const goToLastPage = () => {
-    setCurrentPage(totalPages);
+    setCurrentPage(paginationData.totalPages);
   };
 
   // Fonction pour formater la date
@@ -230,6 +239,7 @@ export default function BookingsPage() {
       | "deleted"
       | "cancelled"
       | "completed"
+      | "assigned"
   ) => {
     try {
       // Réinitialiser les erreurs précédentes
@@ -303,24 +313,47 @@ export default function BookingsPage() {
   };
 
   // Fonction pour assigner un chauffeur à une réservation
-  const handleAssignDriver = async (bookingId: number) => {
+  const handleAssignDriver = async (
+    bookingId: number,
+    driverId: number,
+    driverDetails?: Driver
+  ) => {
     try {
-      setAssigningDriver(bookingId);
-
-      // Pour l'instant, on simule l'assignation d'un chauffeur
-      // Ici vous pourriez ouvrir un modal pour sélectionner le chauffeur
-      const driverId = Math.floor(Math.random() * 100) + 1; // ID temporaire
-
       // Mise à jour locale de la réservation
       setBookings((prevBookings) =>
-        prevBookings.map((booking) =>
-          booking.id === bookingId ? { ...booking, driverId } : booking
-        )
+        prevBookings.map((booking) => {
+          if (booking.id === bookingId) {
+            const updatedBooking = { ...booking, driverId };
+
+            // Mettre à jour le sous-objet approprié selon le type de service
+            if (
+              booking.serviceType === "airport_shuttle" &&
+              booking.airportShuttle
+            ) {
+              updatedBooking.airportShuttle = {
+                ...booking.airportShuttle,
+                driverId,
+                driver: driverDetails || undefined,
+              };
+            } else if (
+              booking.serviceType === "intercity" &&
+              booking.interCityBooking
+            ) {
+              updatedBooking.interCityBooking = {
+                ...booking.interCityBooking,
+                driverId,
+                driver: driverDetails || undefined,
+              };
+            }
+
+            return updatedBooking;
+          }
+          return booking;
+        })
       );
     } catch (error) {
       console.error("Erreur lors de l'assignation du chauffeur:", error);
-    } finally {
-      setAssigningDriver(null);
+      throw error; // Propager l'erreur pour que le composant puisse la gérer
     }
   };
 
@@ -401,6 +434,19 @@ export default function BookingsPage() {
               className="col-span-1"
             />
 
+            <Select value={paysFilter} onValueChange={setPaysFilter}>
+              <SelectTrigger>
+                <SelectValue placeholder="Pays" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tous les pays</SelectItem>
+                <SelectItem value="Sénégal">Sénégal</SelectItem>
+                <SelectItem value="Côte d'Ivoire">
+                  Côte d&apos;Ivoire
+                </SelectItem>
+              </SelectContent>
+            </Select>
+
             {/* Bouton de réinitialisation */}
             <Button
               variant="outline"
@@ -409,6 +455,7 @@ export default function BookingsPage() {
                 setStatusFilter("all");
                 setVehicleFilter("all");
                 setDateFilter("");
+                setPaysFilter("all");
                 setCurrentPage(1);
 
                 // Toast de confirmation
@@ -526,7 +573,7 @@ export default function BookingsPage() {
           <CardDescription>
             {loading
               ? "Chargement..."
-              : `${filteredBookings.length} réservation(s) trouvée(s)`}
+              : `${paginationData.totalItems} réservation(s) trouvée(s)`}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -575,7 +622,7 @@ export default function BookingsPage() {
                 </tr>
               </thead>
               <tbody>
-                {currentBookings.map((booking) => (
+                {bookings.map((booking) => (
                   <tr key={booking.id} className="border-b hover:bg-gray-50">
                     <td className="py-3 px-4">
                       <div>
@@ -615,7 +662,7 @@ export default function BookingsPage() {
                           <p className="font-medium text-gray-900">
                             {booking.serviceType === "airport_shuttle"
                               ? "Navette aéroport"
-                              : booking.serviceType === "inter_city"
+                              : booking.serviceType === "intercity"
                                 ? "Inter-ville"
                                 : "Location"}
                           </p>
@@ -647,53 +694,16 @@ export default function BookingsPage() {
                       </div>
                     </td>
                     <td className="py-3 px-4">
-                      <div className="space-y-2">
-                        {booking.driverId ? (
-                          <div className="space-y-2">
-                            <div>
-                              <p className="font-medium text-gray-900">
-                                Chauffeur #{booking.driverId}
-                              </p>
-                              <p className="text-xs text-gray-500">Assigné</p>
-                            </div>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="text-xs text-blue-600 hover:text-blue-700"
-                              onClick={() => handleAssignDriver(booking.id)}
-                              disabled={assigningDriver === booking.id}
-                            >
-                              {assigningDriver === booking.id ? (
-                                <>
-                                  <div className="w-3 h-3 border-2 border-blue-400 border-t-transparent rounded-full animate-spin mr-1" />
-                                  Changement...
-                                </>
-                              ) : (
-                                "Changer"
-                              )}
-                            </Button>
-                          </div>
-                        ) : (
-                          <div>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="text-blue-600 border-blue-600 hover:bg-blue-50"
-                              onClick={() => handleAssignDriver(booking.id)}
-                              disabled={assigningDriver === booking.id}
-                            >
-                              {assigningDriver === booking.id ? (
-                                <>
-                                  <div className="w-3 h-3 border-2 border-blue-400 border-t-transparent rounded-full animate-spin mr-2" />
-                                  Assignation...
-                                </>
-                              ) : (
-                                "Assigner un chauffeur"
-                              )}
-                            </Button>
-                          </div>
-                        )}
-                      </div>
+                      <DriverAssignmentButton
+                        bookingId={booking.id}
+                        driverId={booking.driverId}
+                        booking={booking}
+                        onAssignDriver={handleAssignDriver}
+                        onRefresh={loadBookings}
+                        size="sm"
+                        variant="outline"
+                        serviceType={booking.serviceType}
+                      />
                     </td>
                     <td className="py-3 px-4">
                       <div className="space-y-2">
@@ -709,6 +719,7 @@ export default function BookingsPage() {
                                 | "deleted"
                                 | "cancelled"
                                 | "completed"
+                                | "assigned"
                             )
                           }
                           bookingCode={booking.bookingCode}
@@ -749,7 +760,7 @@ export default function BookingsPage() {
                     <td className="py-3 px-4">
                       <div>
                         <p className="font-medium text-gray-900">
-                          {formatPrice(Number(booking.totalPrice))}
+                          {formatPriceSimple(Number(booking.totalPrice))}
                         </p>
                         {/* Détails des bagages et services supplémentaires */}
                         {booking.serviceType === "airport_shuttle" &&
@@ -773,7 +784,7 @@ export default function BookingsPage() {
                                 )}
                             </div>
                           )}
-                        {booking.serviceType === "inter_city" &&
+                        {booking.serviceType === "intercity" &&
                           booking.interCityBooking && (
                             <div className="mt-1 space-y-1">
                               {(booking.interCityBooking.smallBags > 0 ||
@@ -803,6 +814,7 @@ export default function BookingsPage() {
                     <td className="py-3 px-4">
                       <BookingRowActions
                         bookingId={booking.id}
+                        status={booking.status}
                         serviceType={booking.serviceType}
                         variant="ghost"
                         size="sm"
@@ -814,7 +826,7 @@ export default function BookingsPage() {
             </table>
           </div>
 
-          {filteredBookings.length === 0 && (
+          {paginationData.totalItems === 0 && (
             <div className="text-center py-8">
               <p className="text-gray-500">
                 Aucune réservation trouvée avec les critères sélectionnés.
@@ -823,13 +835,12 @@ export default function BookingsPage() {
           )}
 
           {/* Pagination */}
-          {totalPages > 1 && (
+          {paginationData.totalPages >= 1 && (
             <div className="flex items-center justify-between mt-6">
               <div className="flex items-center gap-2">
                 <div className="text-sm text-gray-700">
-                  Affichage de {startIndex + 1} à{" "}
-                  {Math.min(endIndex, filteredBookings.length)} sur{" "}
-                  {filteredBookings.length} réservation(s)
+                  Page {currentPage} sur {paginationData.totalPages} -{" "}
+                  {paginationData.totalItems} réservation(s) au total
                 </div>
 
                 {/* Nombre d'éléments par page */}
@@ -840,7 +851,7 @@ export default function BookingsPage() {
                     setItemsPerPage(newItemsPerPage);
                     // Recalculer la page actuelle pour éviter d'être sur une page inexistante
                     const maxPage = Math.ceil(
-                      filteredBookings.length / newItemsPerPage
+                      paginationData.totalItems / newItemsPerPage
                     );
                     setCurrentPage(Math.min(currentPage, maxPage));
                   }}
@@ -875,47 +886,50 @@ export default function BookingsPage() {
                 </Button>
 
                 <div className="flex items-center gap-1">
-                  {Array.from({ length: totalPages }, (_, index) => {
-                    const pageNumber = index + 1;
-                    // Afficher seulement quelques pages autour de la page actuelle
-                    if (
-                      pageNumber === 1 ||
-                      pageNumber === totalPages ||
-                      (pageNumber >= currentPage - 1 &&
-                        pageNumber <= currentPage + 1)
-                    ) {
-                      return (
-                        <Button
-                          key={pageNumber}
-                          variant={
-                            currentPage === pageNumber ? "default" : "outline"
-                          }
-                          size="sm"
-                          onClick={() => handlePageChange(pageNumber)}
-                          className="w-8 h-8 p-0"
-                        >
-                          {pageNumber}
-                        </Button>
-                      );
-                    } else if (
-                      pageNumber === currentPage - 2 ||
-                      pageNumber === currentPage + 2
-                    ) {
-                      return (
-                        <span key={pageNumber} className="px-2 text-gray-500">
-                          ...
-                        </span>
-                      );
+                  {Array.from(
+                    { length: paginationData.totalPages },
+                    (_, index) => {
+                      const pageNumber = index + 1;
+                      // Afficher seulement quelques pages autour de la page actuelle
+                      if (
+                        pageNumber === 1 ||
+                        pageNumber === paginationData.totalPages ||
+                        (pageNumber >= currentPage - 1 &&
+                          pageNumber <= currentPage + 1)
+                      ) {
+                        return (
+                          <Button
+                            key={pageNumber}
+                            variant={
+                              currentPage === pageNumber ? "default" : "outline"
+                            }
+                            size="sm"
+                            onClick={() => handlePageChange(pageNumber)}
+                            className="w-8 h-8 p-0"
+                          >
+                            {pageNumber}
+                          </Button>
+                        );
+                      } else if (
+                        pageNumber === currentPage - 2 ||
+                        pageNumber === currentPage + 2
+                      ) {
+                        return (
+                          <span key={pageNumber} className="px-2 text-gray-500">
+                            ...
+                          </span>
+                        );
+                      }
+                      return null;
                     }
-                    return null;
-                  })}
+                  )}
                 </div>
 
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => handlePageChange(currentPage + 1)}
-                  disabled={currentPage === totalPages}
+                  disabled={currentPage === paginationData.totalPages}
                 >
                   Suivant
                 </Button>
@@ -923,7 +937,7 @@ export default function BookingsPage() {
                   variant="outline"
                   size="sm"
                   onClick={goToLastPage}
-                  disabled={currentPage === totalPages}
+                  disabled={currentPage === paginationData.totalPages}
                 >
                   Dernière
                 </Button>

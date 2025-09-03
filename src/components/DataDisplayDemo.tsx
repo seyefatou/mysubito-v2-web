@@ -89,7 +89,7 @@ const demoData = {
         statut: "ACTIVE",
         ordre: 2,
         image: [],
-        categorie: "SUV",
+        categorie: "Monospace",
         climatisation: true,
         createdAt: "2025-08-18T16:01:37.365Z",
         updatedAt: "2025-08-18T16:01:37.365Z",

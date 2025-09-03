@@ -13,6 +13,7 @@ import {
 interface BookingRowActionsProps {
   bookingId: string | number;
   serviceType: string;
+  status: string;
   variant?:
     | "default"
     | "destructive"
@@ -29,6 +30,7 @@ interface BookingRowActionsProps {
 export function BookingRowActions({
   bookingId,
   serviceType,
+  status,
   variant = "outline",
   size = "sm",
   className = "",
@@ -81,7 +83,7 @@ export function BookingRowActions({
           <Eye className="w-4 h-4 mr-2" />
         </Button>
       )}
-      {showEdit && (
+      {showEdit && status !== "completed" && (
         <Button
           variant={variant}
           size={size}

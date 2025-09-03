@@ -27,7 +27,7 @@ export default function ServiceTypeDropdown() {
         });
         router.push("/admin/bookings/create/airport-shuttle");
         break;
-      case "inter_city":
+      case "intercity":
         toast.info("Création d'un trajet inter-ville", {
           description: "Redirection vers le formulaire",
         });

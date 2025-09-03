@@ -87,19 +87,19 @@ export default function VehicleListe({
 
   // Fonction pour gérer le pluriel des catégories
   const getPluralCategory = (category: string) => {
-  const pluralMap: { [key: string]: string } = {
-    Berline: "Berlines",
-    SUV: "SUV",
-    Minivan: "Minivans",
-    Van: "Vans",
+    const pluralMap: { [key: string]: string } = {
+      Berline: "Berlines",
+      Monospace: "Monospace",
+      Van: "Vans",
+      Minibus: "Minibus",
+    };
+
+    return pluralMap[category] || `${category}s`; // ✅ interpolation corrigée
   };
 
-  return pluralMap[category] || `${category}s`; // ✅ interpolation corrigée
-};
-
-const title = categoryName
-  ? `Nos ${getPluralCategory(categoryName)} disponibles` // ✅ backticks ici aussi
-  : "Nos Véhicules disponibles";
+  const title = categoryName
+    ? `Nos ${getPluralCategory(categoryName)} disponibles` // ✅ backticks ici aussi
+    : "Nos Véhicules disponibles";
 
   // Fonction pour gérer la réservation
   const handleReservation = (trajet: TrajetInterVille) => {
@@ -152,8 +152,7 @@ const title = categoryName
     });
 
     // Naviguer vers la page de finalisation
-   router.push(`/inter_villes/reservation?${queryParams.toString()}`);
-
+    router.push(`/inter_villes/reservation?${queryParams.toString()}`);
   };
 
   // Fonction pour obtenir le label des bagages

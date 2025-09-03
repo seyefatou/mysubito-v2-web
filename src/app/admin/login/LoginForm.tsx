@@ -16,11 +16,11 @@ import { EyeIcon, EyeOffIcon, Loader2Icon } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { loginFormSchema } from "@/lib/validation-schemas";
 import { useAuthAdmin } from "@/hooks/useAuthAdmin";
 import { useRouter } from "next/navigation";
+import { loginAdminFormSchema } from "@/lib/validation-admin-schemas";
 
-const formSchema = loginFormSchema;
+const formSchema = loginAdminFormSchema;
 
 export default function LoginForm() {
   const { login, loading } = useAuthAdmin();
@@ -31,7 +31,7 @@ export default function LoginForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      username: "",
+      email: "",
       password: "",
     },
   });
@@ -41,7 +41,7 @@ export default function LoginForm() {
       toast.info("Connexion en cours...", {
         description: "Vérification de vos identifiants",
       });
-      await login(values.username, values.password);
+      await login(values.email, values.password);
       route.push("dashboard");
     } catch (error) {
       console.error("Form submission error", error);
@@ -59,7 +59,7 @@ export default function LoginForm() {
       >
         <FormField
           control={form.control}
-          name="username"
+          name="email"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Adresse email</FormLabel>

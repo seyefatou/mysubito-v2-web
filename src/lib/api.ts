@@ -6,6 +6,11 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface LoginRequestAdmin {
+  email: string;
+  password: string;
+}
+
 export interface User {
   id: string;
   prenom: string;
@@ -163,7 +168,7 @@ class ApiService {
     return response.json();
   }
 
-  async login(credentials: LoginRequest): Promise<LoginResponse> {
+  async login(credentials: LoginRequestAdmin): Promise<LoginResponse> {
     const response = await fetch(`${API_BASE_URL}/auth/admin/login`, {
       method: "POST",
       headers: {

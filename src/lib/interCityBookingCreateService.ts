@@ -9,15 +9,16 @@ export interface CreateInterCityBookingRequest {
   clientAddress: string;
 
   // Informations de réservation
-  pickupDate: string;
-  pickupTime: string;
-  pickupLocation: string;
+  pickupDateAller: string;
+  pickupTimeAller: string;
+  departureCity: string;
+  arrivalCity: string;
   passengers: number;
   paymentMethod?: string;
 
   // Informations spécifiques inter-villes
   serviceType: "one_way" | "round_trip";
-  adresseSupplement?: boolean; // l'API attend un booléen
+  adresseSupplement?: number; // l'API attend un booléen
   siegeBebes?: number;
   animalDeCompagnie?: boolean;
   smallBags?: number;
@@ -36,6 +37,20 @@ export async function createInterCityBooking(
   if (token) headers["Authorization"] = `Bearer ${token}`;
 
   return fetchFromExternalAPI("/bookings/inter-city", {
+    method: "POST",
+    headers,
+    body: payload,
+  });
+}
+
+export async function createInterCityBookingByAdmin(
+  payload: CreateInterCityBookingRequest
+) {
+  const token = apiService.getAuthToken();
+  const headers: Record<string, string> = {};
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  return fetchFromExternalAPI("/bookings/inter-city-by-admin", {
     method: "POST",
     headers,
     body: payload,

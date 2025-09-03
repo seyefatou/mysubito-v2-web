@@ -273,8 +273,8 @@ export default function TrajetAeroportTab() {
                     setFilterStatut(v === "all" ? "" : v);
                   }}
                 >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Tous" />
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Tous" className="truncate" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Tous</SelectItem>
@@ -291,8 +291,8 @@ export default function TrajetAeroportTab() {
                     setFilterVilleDepart(v === "all" ? "" : v);
                   }}
                 >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Toutes" />
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Toutes" className="truncate" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Toutes</SelectItem>
@@ -312,8 +312,8 @@ export default function TrajetAeroportTab() {
                     setFilterVilleArrivee(v === "all" ? "" : v);
                   }}
                 >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Toutes" />
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Toutes" className="truncate" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Toutes</SelectItem>
@@ -333,14 +333,14 @@ export default function TrajetAeroportTab() {
                     setFilterVehicule(v === "all" ? "" : v);
                   }}
                 >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Tous" />
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Tous" className="truncate" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Tous</SelectItem>
                     {vehicules.map((ve) => (
                       <SelectItem key={ve.id} value={String(ve.id)}>
-                        {ve.marque} {ve.model}
+                        {ve.categorie} - {ve.marque}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -379,8 +379,10 @@ export default function TrajetAeroportTab() {
                     <div className="text-sm text-gray-500 space-y-1">
                       <p>
                         Véhicule:{" "}
-                        {vehicules.find((v) => v.id === t.vehiculeId)?.marque}{" "}
-                        {vehicules.find((v) => v.id === t.vehiculeId)?.model}
+                        {
+                          vehicules.find((v) => v.id === t.vehiculeId)
+                            ?.categorie
+                        }
                       </p>
                       <p>
                         Aller simple: {t.prixAllerSimple.toLocaleString()} XOF •
@@ -486,8 +488,8 @@ export default function TrajetAeroportTab() {
                       )
                     }
                   >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Choisir" />
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Choisir" className="truncate" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">Choisir</SelectItem>
@@ -514,8 +516,8 @@ export default function TrajetAeroportTab() {
                       )
                     }
                   >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Choisir" />
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Choisir" className="truncate" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">Choisir</SelectItem>
@@ -540,14 +542,14 @@ export default function TrajetAeroportTab() {
                       )
                     }
                   >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Choisir" />
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Choisir" className="truncate" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">Choisir</SelectItem>
                       {vehicules.map((ve) => (
                         <SelectItem key={ve.id} value={String(ve.id)}>
-                          {ve.marque} {ve.model}
+                          {ve.categorie} - {ve.marque}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -641,8 +643,8 @@ export default function TrajetAeroportTab() {
                   value={formData.statut}
                   onValueChange={(v) => handleInputChange("statut", v)}
                 >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Choisir" />
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Choisir" className="truncate" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="ACTIVE">Actif</SelectItem>

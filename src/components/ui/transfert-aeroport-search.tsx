@@ -861,9 +861,10 @@ function DateTimePicker({
 // ------------------- VehicleCategorySelect Component -------------------
 const vehicleCategories = [
   { id: "sedan", name: "Standard" },
-  { id: "suv", name: "SUV" },
-  { id: "minivan", name: "Minivan" },
+  { id: "monospace", name: "Monospace" },
+  { id: "monospace+", name: "Monospace +" },
   { id: "van", name: "Van" },
+  { id: "minibus", name: "Minibus" },
 ];
 
 function VehicleCategorySelect({

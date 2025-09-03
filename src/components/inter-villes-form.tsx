@@ -685,7 +685,7 @@ function DateTimePicker({
 // ------------------- VehicleSelect -------------------
 const vehicleTypes = [
   { key: "berline", label: "Berline" },
-  { key: "suv", label: "SUV" },
+  { key: "monospace", label: "Monospace" },
   { key: "minibus", label: "Minibus" },
   { key: "bus", label: "Bus" },
   { key: "utilitaire", label: "Utilitaire" },
@@ -1000,10 +1000,9 @@ export default function InterCitySearchComponent({
       if (departureVehicle) {
         const categoryMap: { [key: string]: string } = {
           berline: "Berline",
-          suv: "SUV",
-          minibus: "Minivan",
+          monospace: "Monospace",
           bus: "Van",
-          utilitaire: "Utilitaire",
+          minibus: "Minibus",
         };
         vehiculeCategorie = categoryMap[departureVehicle] || "";
         console.log(`Catégorie de véhicule: ${vehiculeCategorie}`);

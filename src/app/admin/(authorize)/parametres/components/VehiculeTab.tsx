@@ -31,7 +31,8 @@ import Image from "next/image";
 
 const categories = [
   { value: "Standard", label: "Standard" },
-  { value: "SUV", label: "SUV" },
+  { value: "Monospace", label: "Monospace" },
+  { value: "Monospace +", label: "Monospace +" },
   { value: "Minibus", label: "Minibus" },
   { value: "Van", label: "Van" },
 ];
@@ -180,7 +181,7 @@ export default function VehiculeTab() {
     } else {
       const tempImages = fileArray.map((file) => URL.createObjectURL(file));
       setUploadedImages((prev) => [...prev, ...tempImages]);
-      toast.success(`${fileArray.length} image(s) sélectionnée(s)`);
+      toast.success(`${fileArray.length} image sélectionnée`);
     }
   };
 
@@ -487,8 +488,8 @@ export default function VehiculeTab() {
                     </div>
                     <div className="text-sm text-gray-500 space-y-1">
                       <p>
-                        {v.nombrePlace} places • {v.petitBagage} petit(s)
-                        bagage(s) • {v.grandBagage} grand(s) bagage(s)
+                        {v.nombrePlace} places • {v.petitBagage} petits bagages
+                        (10Kg) • {v.grandBagage} grands bagages (23Kg)
                       </p>
                       {Array.isArray(v.image) && v.image.length > 0 && (
                         <div className="flex gap-2">

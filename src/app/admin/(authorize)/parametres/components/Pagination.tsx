@@ -3,7 +3,6 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { toast } from "sonner";
 
 interface PaginationProps {
   currentPage: number;
@@ -24,23 +23,14 @@ export function Pagination({
 
   const handlePageChange = (page: number) => {
     onPageChange(page);
-    toast.info(`Page ${page} affichée`, {
-      description: `Navigation vers la page ${page} sur ${totalPages}`,
-    });
   };
 
   const handlePrevious = () => {
     onPrevious();
-    toast.info("Page précédente", {
-      description: `Retour à la page ${currentPage - 1}`,
-    });
   };
 
   const handleNext = () => {
     onNext();
-    toast.info("Page suivante", {
-      description: `Passage à la page ${currentPage + 1}`,
-    });
   };
 
   return (

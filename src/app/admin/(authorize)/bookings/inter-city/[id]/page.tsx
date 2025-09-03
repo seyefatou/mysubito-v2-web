@@ -12,7 +12,6 @@ import {
   Calendar,
   Clock,
   User,
-  Car,
   CreditCard,
   Package,
   Baby,
@@ -23,11 +22,14 @@ import {
   Building2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DriverAssignmentButton } from "@/components/DriverAssignmentButton";
+import { InvoiceGenerator } from "@/components/InvoiceGenerator";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { fetchBookings, type Booking } from "@/lib/bookingsService";
 import { EditBookingButton } from "@/components/EditBookingButton";
-import { formatPrice } from "@/lib/formatPrice";
+import { formatPriceSimple } from "@/lib/formatPriceSimple";
+import { Driver } from "@/lib/driverService";
 
 export default function InterCityBookingDetailPage() {
   const params = useParams();
@@ -52,7 +54,7 @@ export default function InterCityBookingDetailPage() {
             (b) => b.id === parseInt(bookingId)
           );
 
-          if (foundBooking && foundBooking.serviceType === "inter_city") {
+          if (foundBooking && foundBooking.serviceType === "intercity") {
             setBooking(foundBooking);
           } else {
             setError("Réservation inter-ville non trouvée");
@@ -87,6 +89,54 @@ export default function InterCityBookingDetailPage() {
 
   const handleBackToList = () => {
     router.push("/admin/bookings");
+  };
+
+  // Fonction pour gérer l'assignation de chauffeur
+  const handleAssignDriver = async (
+    bookingId: number,
+    driverId: number,
+    driverDetails?: Driver
+  ) => {
+    try {
+      // Mise à jour locale de la réservation
+      if (booking) {
+        const updatedBooking = {
+          ...booking,
+          driverId,
+          interCityBooking: {
+            ...booking.interCityBooking!,
+            driverId,
+            driver: driverDetails || undefined,
+          },
+        };
+        setBooking(updatedBooking);
+      }
+
+      toast.success("Chauffeur assigné avec succès");
+    } catch (error) {
+      console.error("Erreur lors de l'assignation du chauffeur:", error);
+      toast.error("Erreur lors de l'assignation du chauffeur");
+    }
+  };
+
+  // Fonction pour recharger les données
+  const handleRefresh = async () => {
+    try {
+      setLoading(true);
+      const response = await fetchBookings({});
+      if (response.success) {
+        const foundBooking = response.data.bookings.find(
+          (b) => b.id === parseInt(bookingId)
+        );
+        if (foundBooking && foundBooking.serviceType === "intercity") {
+          setBooking(foundBooking);
+        }
+      }
+    } catch (error) {
+      console.error("Erreur lors du rechargement:", error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const getStatusColor = (status: string) => {
@@ -197,16 +247,12 @@ export default function InterCityBookingDetailPage() {
       <div className="mb-8">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <Button variant="outline" onClick={handleBack}>
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Retour à la vue d&apos;ensemble
-            </Button>
             <Button variant="outline" onClick={handleBackToList}>
               <ArrowLeft className="w-4 h-4 mr-2" />
               Retour à la liste
             </Button>
           </div>
-          <EditBookingButton bookingId={bookingId} serviceType="inter_city" />
+          <EditBookingButton bookingId={bookingId} serviceType="intercity" />
         </div>
 
         <div className="flex items-center justify-between">
@@ -441,7 +487,7 @@ export default function InterCityBookingDetailPage() {
                     Prix total
                   </label>
                   <p className="text-2xl font-bold text-green-600">
-                    {formatPrice(Number(booking.totalPrice))}
+                    {formatPriceSimple(Number(booking.totalPrice))}
                   </p>
                 </div>
               </div>
@@ -502,32 +548,16 @@ export default function InterCityBookingDetailPage() {
               <CardTitle className="text-lg">Chauffeur</CardTitle>
             </CardHeader>
             <CardContent>
-              {booking.driverId ? (
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Car className="w-5 h-5 text-blue-600" />
-                    <span className="font-medium">
-                      Chauffeur #{booking.driverId}
-                    </span>
-                  </div>
-                  <Badge
-                    variant="outline"
-                    className="bg-green-50 text-green-700 border-green-200"
-                  >
-                    Assigné
-                  </Badge>
-                </div>
-              ) : (
-                <div className="text-center py-4">
-                  <Car className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                  <p className="text-gray-500 text-sm">
-                    Aucun chauffeur assigné
-                  </p>
-                  <Button size="sm" variant="outline" className="mt-2">
-                    Assigner un chauffeur
-                  </Button>
-                </div>
-              )}
+              <DriverAssignmentButton
+                bookingId={parseInt(bookingId)}
+                driverId={booking.driverId}
+                booking={booking}
+                onAssignDriver={handleAssignDriver}
+                onRefresh={handleRefresh}
+                size="default"
+                variant="outline"
+                serviceType="intercity"
+              />
             </CardContent>
           </Card>
 
@@ -547,19 +577,25 @@ export default function InterCityBookingDetailPage() {
                 <Edit className="w-4 h-4 mr-2" />
                 Modifier la réservation
               </Button>
-              <Button variant="outline" className="w-full justify-start">
+              <Button
+                disabled
+                variant="outline"
+                className="w-full justify-start"
+              >
                 <Phone className="w-4 h-4 mr-2" />
                 Contacter le client
               </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <Car className="w-4 h-4 mr-2" />
-                Gérer le chauffeur
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <FileText className="w-4 h-4 mr-2" />
-                Générer la facture
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
+              <InvoiceGenerator
+                booking={booking}
+                variant="outline"
+                size="default"
+                className="w-full justify-start"
+              />
+              <Button
+                disabled
+                variant="outline"
+                className="w-full justify-start"
+              >
                 <Navigation className="w-4 h-4 mr-2" />
                 Suivre le trajet
               </Button>

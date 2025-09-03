@@ -1008,7 +1008,7 @@ function ClientDashboard() {
               <td>
                 ${
                   selectedReservation.airportShuttle?.isOneWay ||
-                  selectedReservation.serviceType === "inter_city"
+                  selectedReservation.serviceType === "intercity"
                     ? `${selectedReservation.airportShuttle?.trajetAeroport?.villeDepart?.name} ➜ ${selectedReservation.airportShuttle?.trajetAeroport?.villeArrivee?.name}`
                     : `${selectedReservation.airportShuttle?.trajetAeroport?.villeDepart?.name} ⟷ ${selectedReservation.airportShuttle?.trajetAeroport?.villeArrivee?.name}`
                 }
@@ -1018,7 +1018,7 @@ function ClientDashboard() {
                   ${
                     selectedReservation.serviceType === "airport_shuttle"
                       ? "Transfert aéroport"
-                      : selectedReservation.serviceType === "inter_city"
+                      : selectedReservation.serviceType === "intercity"
                         ? "Transfert inter-villes"
                         : "Location de véhicule"
                   }
@@ -1095,7 +1095,7 @@ function ClientDashboard() {
         
         <div class="bottom-section">
           <div class="footer">
-            Arrêtée cette facture à la somme de : <strong>${convertToWords(Number(selectedReservation.totalPrice.toString().replace(/[^0-9]/g, "")))} francs CFA (${selectedReservation.totalPrice})</strong>
+            Arrêtée ce reçu à la somme de : <strong>${convertToWords(Number(selectedReservation.totalPrice.toString().replace(/[^0-9]/g, "")))} francs CFA (${selectedReservation.totalPrice})</strong>
           </div>
           
           <div class="signature-section">
@@ -1781,7 +1781,7 @@ function ClientDashboard() {
                     <div className="flex items-center space-x-2 mt-1">
                       {selectedReservation.serviceType === "airport_shuttle" ? (
                         <Plane className="h-4 w-4 text-muted-foreground" />
-                      ) : selectedReservation.serviceType === "inter_city" ? (
+                      ) : selectedReservation.serviceType === "intercity" ? (
                         <Car className="h-4 w-4 text-muted-foreground" />
                       ) : (
                         <Car className="h-4 w-4 text-muted-foreground" />
@@ -2193,6 +2193,7 @@ function ClientDashboard() {
                 variant="ghost"
                 size="sm"
                 className="text-pink-600 hover:text-pink-800 hover:bg-pink-50"
+                onClick={() => window.open("/")}
                 onClick={() => window.location.href = "/"}
               >
                 <Home className="h-4 w-4 mr-2" />
