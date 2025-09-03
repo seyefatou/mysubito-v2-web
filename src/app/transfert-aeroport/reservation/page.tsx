@@ -22,8 +22,8 @@ import {
   Info,
 } from "lucide-react";
 import Image from "next/image";
-import { PhoneInput } from 'react-international-phone';
-import 'react-international-phone/style.css';
+import { PhoneInput } from "react-international-phone";
+import "react-international-phone/style.css";
 
 interface Vehicle {
   id: number;
@@ -80,10 +80,12 @@ function BookingFinalizationContent() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Téléphone avec indicatif (par défaut Sénégal +221)
-  const [phone, setPhone] = useState('+221 ');
+  const [phone, setPhone] = useState("+221 ");
 
   // États pour les suggestions de clients
-  const [clientSuggestions, setClientSuggestions] = useState<ClientSuggestion[]>([]);
+  const [clientSuggestions, setClientSuggestions] = useState<
+    ClientSuggestion[]
+  >([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isFetchingSuggestions, setIsFetchingSuggestions] = useState(false);
 
@@ -158,7 +160,7 @@ function BookingFinalizationContent() {
       const response = await fetch(
         `https://api.mysubito.net/v1/clients/suggestions?firstName=${encodeURIComponent(firstName)}`
       );
-      
+
       if (response.ok) {
         const data = await response.json();
         setClientSuggestions(data);
@@ -499,15 +501,26 @@ function BookingFinalizationContent() {
     e.preventDefault();
 
     const isDepartureFromAirport = tripInfo && tripInfo.fromAirport === true;
-    const isReturnFromAirport = tripInfo && tripInfo.type === "round_trip" ? !tripInfo.fromAirport : false;
+    const isReturnFromAirport =
+      tripInfo && tripInfo.type === "round_trip"
+        ? !tripInfo.fromAirport
+        : false;
 
     // Règle: l'heure de prise en charge doit être >= maintenant + 4h
     if (!isAtLeastFourHoursFromNow(tripInfo?.departureDate)) {
-      alert("L'heure de prise en charge (aller) doit être au moins 4 heures après l'heure actuelle.");
+      alert(
+        "L'heure de prise en charge (aller) doit être au moins 4 heures après l'heure actuelle."
+      );
       return;
     }
-    if (tripInfo?.type === "round_trip" && tripInfo.returnDate && !isAtLeastFourHoursFromNow(tripInfo.returnDate)) {
-      alert("L'heure de prise en charge (retour) doit être au moins 4 heures après l'heure actuelle.");
+    if (
+      tripInfo?.type === "round_trip" &&
+      tripInfo.returnDate &&
+      !isAtLeastFourHoursFromNow(tripInfo.returnDate)
+    ) {
+      alert(
+        "L'heure de prise en charge (retour) doit être au moins 4 heures après l'heure actuelle."
+      );
       return;
     }
 
@@ -548,7 +561,9 @@ function BookingFinalizationContent() {
         clientPhone: phone,
         clientAddress: passengerDetails.address,
         clientAddressRetour:
-          tripInfo?.type === "round_trip" ? passengerDetails.addressRetour : null,
+          tripInfo?.type === "round_trip"
+            ? passengerDetails.addressRetour
+            : null,
 
         // Informations de base du trajet
         serviceType: "airport_shuttle",
@@ -569,7 +584,9 @@ function BookingFinalizationContent() {
         // Informations spécifiques aéroport
         flightNumber: passengerDetails.flightNumber || null,
         flightNumberRetour:
-          tripInfo?.type === "round_trip" ? passengerDetails.flightNumberRetour || null : null,
+          tripInfo?.type === "round_trip"
+            ? passengerDetails.flightNumberRetour || null
+            : null,
 
         // Options supplémentaires - ALLER
         adresseSupplement: escalesAller
@@ -862,11 +879,19 @@ function BookingFinalizationContent() {
                     </div>
                     <div className="flex items-center gap-2">
                       <Briefcase size={16} />
-                      <span>{vehicle.petitBagage > 0 ? `${vehicle.petitBagage} petit(s) (10kg)` : "0"}</span>
+                      <span>
+                        {vehicle.petitBagage > 0
+                          ? `${vehicle.petitBagage} petit(s) (10kg)`
+                          : "0"}
+                      </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Luggage size={16} />
-                      <span>{vehicle.grandBagage > 0 ? `${vehicle.grandBagage} grand(s) (23kg)` : "0"}</span>
+                      <span>
+                        {vehicle.grandBagage > 0
+                          ? `${vehicle.grandBagage} grand(s) (23kg)`
+                          : "0"}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -988,7 +1013,7 @@ function BookingFinalizationContent() {
                           className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f24c74]"
                           required
                         />
-                        
+
                         {/* Suggestions de clients */}
                         {showSuggestions && (
                           <div className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
@@ -1055,23 +1080,24 @@ function BookingFinalizationContent() {
                     </div>
 
                     <div>
-                        <label className="text-sm text-gray-600 mb-1 block">
-                          Numéro de téléphone *
-                        </label>
-                    
-                        <div className="flex">
-                          <PhoneInput
-                            defaultCountry="SN"
-                            value={phone}
-                            onChange={(phone) => setPhone(phone)}
-                            className="flex-1 px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-600 text-gray-700"
-                            placeholder="77 123 45 67"
-                          />
-                        </div>
-                    
-                        <p className="text-xs text-gray-500 mt-1">
-                          Format : drapeau + indicatif suivi de votre numéro sans le 0 initial
-                        </p>
+                      <label className="text-sm text-gray-600 mb-1 block">
+                        Numéro de téléphone *
+                      </label>
+
+                      <div className="flex">
+                        <PhoneInput
+                          defaultCountry="SN"
+                          value={phone}
+                          onChange={(phone) => setPhone(phone)}
+                          className="flex-1 px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-600 text-gray-700"
+                          placeholder="77 123 45 67"
+                        />
+                      </div>
+
+                      <p className="text-xs text-gray-500 mt-1">
+                        Format : drapeau + indicatif suivi de votre numéro sans
+                        le 0 initial
+                      </p>
                     </div>
 
                     {tripInfo && tripInfo.fromAirport === true && (
@@ -1117,7 +1143,9 @@ function BookingFinalizationContent() {
                     {tripInfo.type === "round_trip" && (
                       <>
                         <div className="pt-2">
-                          <h4 className="text-md font-semibold mb-3">Informations retour</h4>
+                          <h4 className="text-md font-semibold mb-3">
+                            Informations retour
+                          </h4>
                           <div className="space-y-4">
                             <div>
                               <label className="text-sm text-gray-600 mb-1 block">
@@ -1219,7 +1247,9 @@ function BookingFinalizationContent() {
 
                     {tripInfo.type === "round_trip" && (
                       <div className="text-xs text-gray-500">
-                        Retour: {tripInfo.arrival} → {tripInfo.departure} le {formatDate(tripInfo.returnDate || "")} à {formatTime(tripInfo.returnDate || "")}
+                        Retour: {tripInfo.arrival} → {tripInfo.departure} le{" "}
+                        {formatDate(tripInfo.returnDate || "")} à{" "}
+                        {formatTime(tripInfo.returnDate || "")}
                       </div>
                     )}
 
@@ -1357,16 +1387,25 @@ function BookingFinalizationContent() {
                     </h4>
                     <div className="text-sm text-blue-700 space-y-2">
                       <p>
-                        Le prix affiché pour votre course est tout inclus et a été calculé pour vous offrir un service serein et sans surprise.
+                        Le prix affiché pour votre course est tout inclus et a
+                        été calculé pour vous offrir un service serein et sans
+                        surprise.
                       </p>
                       <p>
-                        Récupération des bagages & péage : Le tarif de votre course prend déjà en compte les temps d'attente liés à la récupération de vos valises à l'aéroport ainsi que les frais de péage.
+                        Récupération des bagages & péage : Le tarif de votre
+                        course prend déjà en compte les temps d&apos;attente
+                        liés à la récupération de vos valises à l&apos;aéroport
+                        ainsi que les frais de péage.
                       </p>
                       <p>
-                        Temps d'attente inclus (départ) : Pour les départs, une attente de 15 minutes est incluse dans le prix. Au-delà, chaque tranche de 10 minutes supplémentaires vous sera facturée 2 000 FCFA.
+                        Temps d&apos;attente inclus (départ) : Pour les départs,
+                        une attente de 15 minutes est incluse dans le prix.
+                        Au-delà, chaque tranche de 10 minutes supplémentaires
+                        vous sera facturée 2 000 FCFA.
                       </p>
                       <p className="font-medium mt-2">
-                        En validant votre commande, vous acceptez ces conditions.
+                        En validant votre commande, vous acceptez ces
+                        conditions.
                       </p>
                     </div>
                   </div>
@@ -1396,7 +1435,9 @@ function BookingFinalizationContent() {
                       !passengerDetails.email ||
                       !passengerDetails.address ||
                       !isAtLeastFourHoursFromNow(tripInfo?.departureDate) ||
-                      (tripInfo?.type === 'round_trip' && tripInfo.returnDate && !isAtLeastFourHoursFromNow(tripInfo.returnDate)) ||
+                      (tripInfo?.type === "round_trip" &&
+                        tripInfo.returnDate &&
+                        !isAtLeastFourHoursFromNow(tripInfo.returnDate)) ||
                       (tripInfo &&
                         tripInfo.fromAirport === true &&
                         !passengerDetails.flightNumber)
@@ -1481,11 +1522,12 @@ function BookingFinalizationContent() {
                 <p className="text-sm text-gray-600 mt-2">
                   Adresse: {passengerDetails.address}
                 </p>
-                {tripInfo?.type === "round_trip" && passengerDetails.addressRetour && (
-                  <p className="text-sm text-gray-600 mt-1">
-                    Adresse retour: {passengerDetails.addressRetour}
-                  </p>
-                )}
+                {tripInfo?.type === "round_trip" &&
+                  passengerDetails.addressRetour && (
+                    <p className="text-sm text-gray-600 mt-1">
+                      Adresse retour: {passengerDetails.addressRetour}
+                    </p>
+                  )}
                 {passengerDetails.flightNumber && (
                   <p className="text-sm text-gray-600">
                     Vol: {passengerDetails.flightNumber}

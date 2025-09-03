@@ -35,11 +35,16 @@ import {
 } from "lucide-react";
 // import { ImageWithFallback } from '@/components/figma/ImageWithFallback';
 
-
 import { authService } from "@/lib/auth-service";
 import { User } from "@/lib/api";
 import { Booking } from "@/lib/bookingsService";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@radix-ui/react-avatar";
 import { Separator } from "@radix-ui/react-separator";
@@ -70,7 +75,7 @@ function ClientDashboard() {
     // Récupérer les données de l'utilisateur connecté
     const currentUser = authService.getCurrentUser();
     if (currentUser) {
-      setUser(currentUser);
+      setUser(currentUser as unknown as User);
     } else {
       console.log("Aucun utilisateur trouvé");
     }
@@ -121,10 +126,10 @@ function ClientDashboard() {
           prixSiegeBebe: 5000,
           prixAnimalCompagnie: 5,
           villeDepart: {
-            name: "Dakar"
+            name: "Dakar",
           },
           villeArrivee: {
-            name: "AIBD"
+            name: "AIBD",
           },
           vehicule: {
             marque: "Renault",
@@ -170,10 +175,10 @@ function ClientDashboard() {
           prixSiegeBebe: 150,
           prixAnimalCompagnie: 200,
           villeDepart: {
-            name: "Paris CDG"
+            name: "Paris CDG",
           },
           villeArrivee: {
-            name: "Paris Centre"
+            name: "Paris Centre",
           },
           vehicule: {
             marque: "Mercedes",
@@ -254,10 +259,10 @@ function ClientDashboard() {
           prixSiegeBebe: 150,
           prixAnimalCompagnie: 200,
           villeDepart: {
-            name: "Nice"
+            name: "Nice",
           },
           villeArrivee: {
-            name: "Aéroport Nice"
+            name: "Aéroport Nice",
           },
           vehicule: {
             marque: "Renault",
@@ -307,7 +312,7 @@ function ClientDashboard() {
           categorie: "Confort",
         },
       },
-    }
+    },
   ];
 
   // Calculer les statistiques réelles à partir des données des réservations
@@ -325,21 +330,23 @@ function ClientDashboard() {
     // Total des dépenses (extraire les nombres des prix)
     // Total des dépenses (extraire les nombres des prix des réservations confirmées/complétées)
     const totalExpenses = reservations
-      .filter((r) => r.status  === "completed")
+      .filter((r) => r.status === "completed")
       .reduce((total, reservation) => {
-        const priceNumber = parseInt(reservation.totalPrice.replace(/[^0-9]/g, ""));
+        const priceNumber = parseInt(
+          reservation.totalPrice.replace(/[^0-9]/g, "")
+        );
         return total + (isNaN(priceNumber) ? 0 : priceNumber);
       }, 0);
 
-
     // Calculer la note moyenne (simulation basée sur les réservations complétées)
-    const averageRating = completedTrips > 0 ? (4.5 + (completedTrips * 0.1)).toFixed(1) : "4.8";
+    const averageRating =
+      completedTrips > 0 ? (4.5 + completedTrips * 0.1).toFixed(1) : "4.8";
 
     return {
       activeReservations,
       completedTrips,
       totalExpenses,
-      averageRating: parseFloat(averageRating) > 5 ? "5.0" : averageRating
+      averageRating: parseFloat(averageRating) > 5 ? "5.0" : averageRating,
     };
   };
 
@@ -1179,7 +1186,9 @@ function ClientDashboard() {
                   <div className="text-2xl font-bold">
                     {stats.totalExpenses.toLocaleString()} FCFA
                   </div>
-                  <p className="text-xs text-muted-foreground">Toutes réservations complétes</p>
+                  <p className="text-xs text-muted-foreground">
+                    Toutes réservations complétes
+                  </p>
                 </CardContent>
               </Card>
 
@@ -1191,8 +1200,12 @@ function ClientDashboard() {
                   <MapPin className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{stats.completedTrips}</div>
-                  <p className="text-xs text-muted-foreground">Voyages terminés</p>
+                  <div className="text-2xl font-bold">
+                    {stats.completedTrips}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Voyages terminés
+                  </p>
                 </CardContent>
               </Card>
 
@@ -1204,7 +1217,9 @@ function ClientDashboard() {
                   <Star className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{stats.averageRating}</div>
+                  <div className="text-2xl font-bold">
+                    {stats.averageRating}
+                  </div>
                   <p className="text-xs text-muted-foreground">
                     Excellent service
                   </p>
@@ -1285,7 +1300,7 @@ function ClientDashboard() {
                   Gérez toutes vos réservations MySubito
                 </p>
               </div>
-            
+
               {/* Filtres */}
               <div className="flex space-x-4 mb-4">
                 <select
@@ -1295,7 +1310,9 @@ function ClientDashboard() {
                 >
                   <option value="">Tous types</option>
                   {[...new Set(reservations.map((r) => r.type))].map((type) => (
-                    <option key={type} value={type}>{type}</option>
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
                   ))}
                 </select>
 
@@ -1305,13 +1322,16 @@ function ClientDashboard() {
                   onChange={(e) => setFilterStatus(e.target.value)}
                 >
                   <option value="">Tous statuts</option>
-                  {[...new Set(reservations.map((r) => r.status))].map((status) => (
-                    <option key={status} value={status}>{status}</option>
-                  ))}
+                  {[...new Set(reservations.map((r) => r.status))].map(
+                    (status) => (
+                      <option key={status} value={status}>
+                        {status}
+                      </option>
+                    )
+                  )}
                 </select>
               </div>
             </div>
-
 
             <Card>
               <CardHeader>
@@ -1859,7 +1879,8 @@ function ClientDashboard() {
                     <div className="flex items-center space-x-2 mt-1">
                       <MapPin className="h-4 w-4 text-muted-foreground" />
                       <p className="font-medium">
-                        {selectedReservation.airportShuttle?.trajetAeroport?.villeDepart?.name || selectedReservation.totalPrice}
+                        {selectedReservation.airportShuttle?.trajetAeroport
+                          ?.villeDepart?.name || selectedReservation.totalPrice}
                       </p>
                     </div>
                   </div>
@@ -1871,7 +1892,9 @@ function ClientDashboard() {
                     <div className="flex items-center space-x-2 mt-1">
                       <MapPin className="h-4 w-4 text-muted-foreground" />
                       <p className="font-medium">
-                        {selectedReservation.airportShuttle?.trajetAeroport?.villeArrivee?.name || selectedReservation.totalPrice}
+                        {selectedReservation.airportShuttle?.trajetAeroport
+                          ?.villeArrivee?.name ||
+                          selectedReservation.totalPrice}
                       </p>
                     </div>
                   </div>
@@ -2193,8 +2216,7 @@ function ClientDashboard() {
                 variant="ghost"
                 size="sm"
                 className="text-pink-600 hover:text-pink-800 hover:bg-pink-50"
-                onClick={() => window.open("/")}
-                onClick={() => window.location.href = "/"}
+                onClick={() => (window.location.href = "/")}
               >
                 <Home className="h-4 w-4 mr-2" />
                 Retour au site

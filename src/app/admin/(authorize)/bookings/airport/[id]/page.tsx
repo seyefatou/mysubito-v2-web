@@ -19,7 +19,6 @@ import {
   Baby,
   PawPrint,
   Navigation,
-  FileText,
   AlertCircle,
   Route,
 } from "lucide-react";

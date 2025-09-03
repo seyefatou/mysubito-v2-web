@@ -15,7 +15,6 @@ import {
   Car,
   CreditCard,
   Key,
-  FileText,
   CarFront,
   Settings,
 } from "lucide-react";

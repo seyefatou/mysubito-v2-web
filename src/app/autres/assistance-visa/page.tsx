@@ -1,9 +1,20 @@
 "use client";
 
 import React, { useState } from "react";
-import { Camera, Plane, Hotel, Shield, ChevronDown, Calendar, FileText, User, Map, CheckCircle } from "lucide-react";
-import { PhoneInput } from 'react-international-phone';
-import 'react-international-phone/style.css';
+import {
+  Camera,
+  Plane,
+  Hotel,
+  Shield,
+  ChevronDown,
+  Calendar,
+  FileText,
+  User,
+  Map,
+  CheckCircle,
+} from "lucide-react";
+import { PhoneInput } from "react-international-phone";
+import "react-international-phone/style.css";
 import Header from "@/components/Header";
 import HeroSectionAssistanceVisa from "@/components/heroSection-assistance-visa";
 
@@ -14,9 +25,9 @@ export default function VisaAssistanceForm() {
     services: {
       billet: false,
       hotel: false,
-      assurance: false
+      assurance: false,
     },
-    
+
     prenom: "",
     nom: "",
     numeroPasseport: "",
@@ -35,41 +46,41 @@ export default function VisaAssistanceForm() {
     categorieHotel: "",
     nombrePersonnes: "",
     typeChambre: "",
-    precisionsHotel: ""
+    precisionsHotel: "",
   });
 
   // États pour gérer les erreurs de validation
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   // Téléphone avec indicatif (par défaut Sénégal +221)
-  const [phone, setPhone] = useState('+221 ');
- 
+  const [phone, setPhone] = useState("+221 ");
+
   const steps = [
     { id: "services", title: "Services", icon: FileText },
     { id: "informations", title: "Informations", icon: User },
     { id: "voyage", title: "Voyage", icon: Map },
-    { id: "resume", title: "Résumé", icon: CheckCircle }
+    { id: "resume", title: "Résumé", icon: CheckCircle },
   ];
 
   const handleServiceChange = (service: keyof typeof formData.services) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       services: {
         ...prev.services,
-        [service]: !prev.services[service]
-      }
+        [service]: !prev.services[service],
+      },
     }));
   };
 
   const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [field]: value
+      [field]: value,
     }));
-    
+
     // Effacer l'erreur quand l'utilisateur commence à remplir le champ
     if (errors[field]) {
-      setErrors(prev => {
+      setErrors((prev) => {
         const newErrors = { ...prev };
         delete newErrors[field];
         return newErrors;
@@ -84,31 +95,33 @@ export default function VisaAssistanceForm() {
 
   const isStep2Complete = () => {
     return (
-      
       formData.prenom.trim() !== "" &&
       formData.nom.trim() !== "" &&
       formData.numeroPasseport.trim() !== "" &&
       formData.nationalite.trim() !== "" &&
       formData.dateNaissance !== "" &&
-      phone.trim() !== "" && phone !== '+221 ' &&
-      formData.email.trim() !== "" && /\S+@\S+\.\S+/.test(formData.email)
+      phone.trim() !== "" &&
+      phone !== "+221 " &&
+      formData.email.trim() !== "" &&
+      /\S+@\S+\.\S+/.test(formData.email)
     );
   };
 
   const isStep3Complete = () => {
-    const baseFieldsComplete = (
+    const baseFieldsComplete =
       formData.paysDestination.trim() !== "" &&
       formData.villeDestination.trim() !== "" &&
       formData.dateDepart !== "" &&
       formData.dateRetour !== "" &&
-      formData.motifVoyage !== ""
-    );
+      formData.motifVoyage !== "";
 
     // Vérifier le champ motifAutre si "autre" est sélectionné
-    const motifAutreComplete = formData.motifVoyage !== "autre" || formData.motifAutre.trim() !== "";
+    const motifAutreComplete =
+      formData.motifVoyage !== "autre" || formData.motifAutre.trim() !== "";
 
     // Vérifier les champs hôtel si le service hôtel est sélectionné
-    const hotelFieldsComplete = !formData.services.hotel || formData.nombrePersonnes !== "";
+    const hotelFieldsComplete =
+      !formData.services.hotel || formData.nombrePersonnes !== "";
 
     return baseFieldsComplete && motifAutreComplete && hotelFieldsComplete;
   };
@@ -127,43 +140,52 @@ export default function VisaAssistanceForm() {
 
     if (!formData.prenom.trim()) newErrors.prenom = "Ce champ est obligatoire";
     if (!formData.nom.trim()) newErrors.nom = "Ce champ est obligatoire";
-    if (!formData.numeroPasseport.trim()) newErrors.numeroPasseport = "Ce champ est obligatoire";
-    if (!formData.nationalite.trim()) newErrors.nationalite = "Ce champ est obligatoire";
-    if (!formData.dateNaissance) newErrors.dateNaissance = "Ce champ est obligatoire";
-    if (!phone.trim() || phone === '+221 ') newErrors.telephoneWhatsApp = "Ce champ est obligatoire";
+    if (!formData.numeroPasseport.trim())
+      newErrors.numeroPasseport = "Ce champ est obligatoire";
+    if (!formData.nationalite.trim())
+      newErrors.nationalite = "Ce champ est obligatoire";
+    if (!formData.dateNaissance)
+      newErrors.dateNaissance = "Ce champ est obligatoire";
+    if (!phone.trim() || phone === "+221 ")
+      newErrors.telephoneWhatsApp = "Ce champ est obligatoire";
     if (!formData.email.trim()) newErrors.email = "Ce champ est obligatoire";
-    else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = "Email invalide";
-    
+    else if (!/\S+@\S+\.\S+/.test(formData.email))
+      newErrors.email = "Email invalide";
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const validateStep3 = () => {
     const newErrors: Record<string, string> = {};
-    
-    if (!formData.paysDestination.trim()) newErrors.paysDestination = "Ce champ est obligatoire";
-    if (!formData.villeDestination.trim()) newErrors.villeDestination = "Ce champ est obligatoire";
+
+    if (!formData.paysDestination.trim())
+      newErrors.paysDestination = "Ce champ est obligatoire";
+    if (!formData.villeDestination.trim())
+      newErrors.villeDestination = "Ce champ est obligatoire";
     if (!formData.dateDepart) newErrors.dateDepart = "Ce champ est obligatoire";
     if (!formData.dateRetour) newErrors.dateRetour = "Ce champ est obligatoire";
-    if (!formData.motifVoyage) newErrors.motifVoyage = "Ce champ est obligatoire";
-    
+    if (!formData.motifVoyage)
+      newErrors.motifVoyage = "Ce champ est obligatoire";
+
     if (formData.motifVoyage === "autre" && !formData.motifAutre.trim()) {
       newErrors.motifAutre = "Veuillez préciser le motif";
     }
-    
+
     // Validation des détails d'hôtel si le service hôtel est sélectionné
     if (formData.services.hotel) {
-      if (!formData.nombrePersonnes) newErrors.nombrePersonnes = "Ce champ est obligatoire";
+      if (!formData.nombrePersonnes)
+        newErrors.nombrePersonnes = "Ce champ est obligatoire";
     }
-    
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const nextStep = () => {
     let isValid = true;
-    
-    switch(currentStep) {
+
+    switch (currentStep) {
       case 1:
         isValid = validateStep1();
         break;
@@ -174,7 +196,7 @@ export default function VisaAssistanceForm() {
         isValid = validateStep3();
         break;
     }
-    
+
     if (isValid && currentStep < steps.length) {
       setCurrentStep(currentStep + 1);
     }
@@ -188,7 +210,9 @@ export default function VisaAssistanceForm() {
 
   const submitForm = () => {
     console.log("Formulaire soumis:", formData);
-    alert("Merci pour votre demande ! Notre équipe vous contactera sous 2h ouvrées via WhatsApp.");
+    alert(
+      "Merci pour votre demande ! Notre équipe vous contactera sous 2h ouvrées via WhatsApp."
+    );
   };
 
   const getStepClass = (index: number) => {
@@ -208,22 +232,21 @@ export default function VisaAssistanceForm() {
       weekday: "long",
       year: "numeric",
       month: "long",
-      day: "numeric"
+      day: "numeric",
     });
   };
 
   return (
     <div className="w-full max-w-full text-center bg-gradient-to-br from-gray-50 to-white min-h-screen">
-      
       <Header />
       <HeroSectionAssistanceVisa />
-      
+
       {/* Conteneur du formulaire qui chevauche le Hero */}
       <div className="relative px-3 -mt-32 md:-mt-40 z-20">
         <h5 className="font-normal text-gray-500 mb-8">
           Obtenez rapidement vos attestations de réservation et assurance voyage
         </h5>
-      
+
         <div className="mb-12">
           <div className="flex flex-wrap -mx-3">
             <div className="w-full max-w-full px-3 mx-auto my-12 lg:w-8/12">
@@ -246,20 +269,27 @@ export default function VisaAssistanceForm() {
               </div>
             </div>
           </div>
-          
+
           <div className="flex flex-wrap -mx-3">
             <div className="w-full max-w-full px-3 m-auto lg:w-8/12">
               <form className="relative mb-32">
                 {/* Étape 1: Services demandés */}
                 <div
                   className={`absolute top-0 left-0 flex flex-col w-full h-auto min-w-0 p-8 bg-white border-0 rounded-3xl shadow-xl ${
-                    currentStep === 1 ? "visible opacity-100 z-10" : "invisible h-0 opacity-0 z-0"
+                    currentStep === 1
+                      ? "visible opacity-100 z-10"
+                      : "invisible h-0 opacity-0 z-0"
                   }`}
                 >
                   <div className="flex flex-wrap -mx-3 text-center">
                     <div className="w-10/12 max-w-full px-3 mx-auto">
-                      <h5 className="font-semibold text-xl mb-2 text-gray-800">Quels services souhaitez-vous ?</h5>
-                      <p className="text-gray-600">Sélectionnez les services dont vous avez besoin pour votre dossier de visa</p>
+                      <h5 className="font-semibold text-xl mb-2 text-gray-800">
+                        Quels services souhaitez-vous ?
+                      </h5>
+                      <p className="text-gray-600">
+                        Sélectionnez les services dont vous avez besoin pour
+                        votre dossier de visa
+                      </p>
                     </div>
                   </div>
 
@@ -271,16 +301,45 @@ export default function VisaAssistanceForm() {
 
                   <div className="flex flex-wrap justify-center mt-8 -mx-3">
                     {[
-                      { id: "billet", label: "Billet d'avion", icon: Plane, color: "blue", description: "Attestation de réservation" },
-                      { id: "hotel", label: "Hôtel", icon: Hotel, color: "emerald", description: "Attestation de réservation" },
-                      { id: "assurance", label: "Assurance", icon: Shield, color: "purple", description: "Assurance voyage agréée" }
+                      {
+                        id: "billet",
+                        label: "Billet d'avion",
+                        icon: Plane,
+                        color: "blue",
+                        description: "Attestation de réservation",
+                      },
+                      {
+                        id: "hotel",
+                        label: "Hôtel",
+                        icon: Hotel,
+                        color: "emerald",
+                        description: "Attestation de réservation",
+                      },
+                      {
+                        id: "assurance",
+                        label: "Assurance",
+                        icon: Shield,
+                        color: "purple",
+                        description: "Assurance voyage agréée",
+                      },
                     ].map((service) => (
-                      <div key={service.id} className="w-full max-w-full px-3 sm:w-4/12 mb-6">
+                      <div
+                        key={service.id}
+                        className="w-full max-w-full px-3 sm:w-4/12 mb-6"
+                      >
                         <input
                           id={service.id}
                           type="checkbox"
-                          checked={formData.services[service.id as keyof typeof formData.services]}
-                          onChange={() => handleServiceChange(service.id as keyof typeof formData.services)}
+                          checked={
+                            formData.services[
+                              service.id as keyof typeof formData.services
+                            ]
+                          }
+                          onChange={() =>
+                            handleServiceChange(
+                              service.id as keyof typeof formData.services
+                            )
+                          }
                           className="absolute opacity-0 peer"
                         />
                         <label
@@ -290,7 +349,9 @@ export default function VisaAssistanceForm() {
                           <service.icon className="w-10 h-10 mx-auto mb-3" />
                           <span className="block text-sm">{service.label}</span>
                         </label>
-                        <h6 className="select-none text-gray-500 text-xs font-medium">{service.description}</h6>
+                        <h6 className="select-none text-gray-500 text-xs font-medium">
+                          {service.description}
+                        </h6>
                       </div>
                     ))}
                   </div>
@@ -310,70 +371,127 @@ export default function VisaAssistanceForm() {
                 {/* Étape 2: Informations personnelles */}
                 <div
                   className={`absolute top-0 left-0 flex flex-col w-full h-auto min-w-0 p-8 bg-white border-0 rounded-3xl shadow-xl ${
-                    currentStep === 2 ? "visible opacity-100 z-10" : "invisible h-0 opacity-0 z-0"
+                    currentStep === 2
+                      ? "visible opacity-100 z-10"
+                      : "invisible h-0 opacity-0 z-0"
                   }`}
                 >
                   <div className="flex flex-wrap -mx-3 text-center">
                     <div className="w-10/12 max-w-full px-3 mx-auto">
-                      <h5 className="font-semibold text-xl mb-2 text-gray-800">Informations personnelles</h5>
-                      <p className="text-gray-600">Renseignez vos informations telles qu'elles apparaissent sur votre passeport</p>
+                      <h5 className="font-semibold text-xl mb-2 text-gray-800">
+                        Informations personnelles
+                      </h5>
+                      <p className="text-gray-600">
+                        Renseignez vos informations telles qu&apos;elles
+                        apparaissent sur votre passeport
+                      </p>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
                     {[
-                      { id: "prenom", label: "Prénom(s)*", placeholder: "Conforme au passeport", type: "text" },
-                      { id: "nom", label: "Nom complet*", placeholder: "Conforme au passeport", type: "text" },
-                      { id: "numeroPasseport", label: "Numéro de passeport*", placeholder: "N° passeport", type: "text" },
-                      { id: "nationalite", label: "Nationalité*", placeholder: "Votre nationalité", type: "text" }
+                      {
+                        id: "prenom",
+                        label: "Prénom(s)*",
+                        placeholder: "Conforme au passeport",
+                        type: "text",
+                      },
+                      {
+                        id: "nom",
+                        label: "Nom complet*",
+                        placeholder: "Conforme au passeport",
+                        type: "text",
+                      },
+                      {
+                        id: "numeroPasseport",
+                        label: "Numéro de passeport*",
+                        placeholder: "N° passeport",
+                        type: "text",
+                      },
+                      {
+                        id: "nationalite",
+                        label: "Nationalité*",
+                        placeholder: "Votre nationalité",
+                        type: "text",
+                      },
                     ].map((field) => (
                       <div key={field.id}>
-                        <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">{field.label}</label>
+                        <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">
+                          {field.label}
+                        </label>
                         <input
                           type={field.type}
-                          value={formData[field.id as keyof typeof formData] as string}
-                          onChange={(e) => handleInputChange(field.id, e.target.value)}
+                          value={
+                            formData[
+                              field.id as keyof typeof formData
+                            ] as string
+                          }
+                          onChange={(e) =>
+                            handleInputChange(field.id, e.target.value)
+                          }
                           placeholder={field.placeholder}
                           className={`w-full px-4 py-3 text-sm border-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all ${
-                            errors[field.id] ? 'border-red-500' : 'border-gray-200'
+                            errors[field.id]
+                              ? "border-red-500"
+                              : "border-gray-200"
                           }`}
                           required
                         />
-                        {errors[field.id] && <p className="mt-1 text-xs text-red-500">{errors[field.id]}</p>}
+                        {errors[field.id] && (
+                          <p className="mt-1 text-xs text-red-500">
+                            {errors[field.id]}
+                          </p>
+                        )}
                       </div>
                     ))}
-                    
+
                     {/* Date de naissance personnalisée */}
                     <div>
-                      <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">Date de naissance*</label>
+                      <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">
+                        Date de naissance*
+                      </label>
                       <div className="relative">
                         <input
                           type="date"
                           value={formData.dateNaissance}
-                          onChange={(e) => handleInputChange("dateNaissance", e.target.value)}
+                          onChange={(e) =>
+                            handleInputChange("dateNaissance", e.target.value)
+                          }
                           className={`w-full px-4 py-3 text-sm border-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all ${
-                            errors.dateNaissance ? 'border-red-500' : 'border-gray-200'
+                            errors.dateNaissance
+                              ? "border-red-500"
+                              : "border-gray-200"
                           }`}
                           required
                         />
                       </div>
-                      {errors.dateNaissance && <p className="mt-1 text-xs text-red-500">{errors.dateNaissance}</p>}
+                      {errors.dateNaissance && (
+                        <p className="mt-1 text-xs text-red-500">
+                          {errors.dateNaissance}
+                        </p>
+                      )}
                       {formData.dateNaissance && !errors.dateNaissance && (
-                        <p className="mt-1 text-xs text-gray-500">{formatDate(formData.dateNaissance)}</p>
+                        <p className="mt-1 text-xs text-gray-500">
+                          {formatDate(formData.dateNaissance)}
+                        </p>
                       )}
                     </div>
 
                     {/* Téléphone avec indicatifs - Version corrigée */}
                     <div>
-                      <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">Téléphone WhatsApp*</label>
-                      <div className={`react-tel-input ${errors.telephoneWhatsApp ? 'error' : ''}`}>
+                      <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">
+                        Téléphone WhatsApp*
+                      </label>
+                      <div
+                        className={`react-tel-input ${errors.telephoneWhatsApp ? "error" : ""}`}
+                      >
                         <PhoneInput
                           defaultCountry="sn"
                           value={phone}
                           onChange={(phone) => {
                             setPhone(phone);
                             if (errors.telephoneWhatsApp) {
-                              setErrors(prev => {
+                              setErrors((prev) => {
                                 const newErrors = { ...prev };
                                 delete newErrors.telephoneWhatsApp;
                                 return newErrors;
@@ -382,26 +500,37 @@ export default function VisaAssistanceForm() {
                           }}
                           inputClassName="w-full px-4 py-3 text-sm border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all"
                           className="border-2 border-gray-200 rounded-l-xl"
-                          
                           placeholder="77 123 45 67"
                         />
                       </div>
-                      {errors.telephoneWhatsApp && <p className="mt-1 text-xs text-red-500">{errors.telephoneWhatsApp}</p>}
+                      {errors.telephoneWhatsApp && (
+                        <p className="mt-1 text-xs text-red-500">
+                          {errors.telephoneWhatsApp}
+                        </p>
+                      )}
                     </div>
-                    
+
                     <div className="md:col-span-2">
-                      <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">Adresse email*</label>
+                      <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">
+                        Adresse email*
+                      </label>
                       <input
                         type="email"
                         value={formData.email}
-                        onChange={(e) => handleInputChange("email", e.target.value)}
+                        onChange={(e) =>
+                          handleInputChange("email", e.target.value)
+                        }
                         placeholder="votre@email.com"
                         className={`w-full px-4 py-3 text-sm border-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all ${
-                          errors.email ? 'border-red-500' : 'border-gray-200'
+                          errors.email ? "border-red-500" : "border-gray-200"
                         }`}
                         required
                       />
-                      {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email}</p>}
+                      {errors.email && (
+                        <p className="mt-1 text-xs text-red-500">
+                          {errors.email}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -427,83 +556,143 @@ export default function VisaAssistanceForm() {
                 {/* Étape 3: Détails du voyage */}
                 <div
                   className={`absolute top-0 left-0 flex flex-col w-full h-auto min-w-0 p-8 bg-white border-0 rounded-3xl shadow-xl ${
-                    currentStep === 3 ? "visible opacity-100 z-10" : "invisible h-0 opacity-0 z-0"
+                    currentStep === 3
+                      ? "visible opacity-100 z-10"
+                      : "invisible h-0 opacity-0 z-0"
                   }`}
                 >
                   <div className="flex flex-wrap -mx-3 text-center">
                     <div className="w-10/12 max-w-full px-3 mx-auto">
-                      <h5 className="font-semibold text-xl mb-2 text-gray-800">Détails du voyage</h5>
-                      <p className="text-gray-600">Renseignez les informations concernant votre voyage</p>
+                      <h5 className="font-semibold text-xl mb-2 text-gray-800">
+                        Détails du voyage
+                      </h5>
+                      <p className="text-gray-600">
+                        Renseignez les informations concernant votre voyage
+                      </p>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
                     {[
-                      { id: "paysDestination", label: "Pays de destination*", placeholder: "Pays de destination", type: "text" },
-                      { id: "villeDestination", label: "Ville(s) de destination*", placeholder: "Villes visitées", type: "text" }
+                      {
+                        id: "paysDestination",
+                        label: "Pays de destination*",
+                        placeholder: "Pays de destination",
+                        type: "text",
+                      },
+                      {
+                        id: "villeDestination",
+                        label: "Ville(s) de destination*",
+                        placeholder: "Villes visitées",
+                        type: "text",
+                      },
                     ].map((field) => (
                       <div key={field.id}>
-                        <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">{field.label}</label>
+                        <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">
+                          {field.label}
+                        </label>
                         <input
                           type={field.type}
-                          value={formData[field.id as keyof typeof formData] as string}
-                          onChange={(e) => handleInputChange(field.id, e.target.value)}
+                          value={
+                            formData[
+                              field.id as keyof typeof formData
+                            ] as string
+                          }
+                          onChange={(e) =>
+                            handleInputChange(field.id, e.target.value)
+                          }
                           placeholder={field.placeholder}
                           className={`w-full px-4 py-3 text-sm border-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all ${
-                            errors[field.id] ? 'border-red-500' : 'border-gray-200'
+                            errors[field.id]
+                              ? "border-red-500"
+                              : "border-gray-200"
                           }`}
                           required
                         />
-                        {errors[field.id] && <p className="mt-1 text-xs text-red-500">{errors[field.id]}</p>}
+                        {errors[field.id] && (
+                          <p className="mt-1 text-xs text-red-500">
+                            {errors[field.id]}
+                          </p>
+                        )}
                       </div>
                     ))}
 
                     {/* Dates personnalisées */}
                     <div>
-                      <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">Date de départ*</label>
+                      <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">
+                        Date de départ*
+                      </label>
                       <div className="relative">
                         <input
                           type="date"
                           value={formData.dateDepart}
-                          onChange={(e) => handleInputChange("dateDepart", e.target.value)}
+                          onChange={(e) =>
+                            handleInputChange("dateDepart", e.target.value)
+                          }
                           className={`w-full px-4 py-3 text-sm border-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all ${
-                            errors.dateDepart ? 'border-red-500' : 'border-gray-200'
+                            errors.dateDepart
+                              ? "border-red-500"
+                              : "border-gray-200"
                           }`}
                           required
                         />
                       </div>
-                      {errors.dateDepart && <p className="mt-1 text-xs text-red-500">{errors.dateDepart}</p>}
+                      {errors.dateDepart && (
+                        <p className="mt-1 text-xs text-red-500">
+                          {errors.dateDepart}
+                        </p>
+                      )}
                       {formData.dateDepart && !errors.dateDepart && (
-                        <p className="mt-1 text-xs text-gray-500">{formatDate(formData.dateDepart)}</p>
+                        <p className="mt-1 text-xs text-gray-500">
+                          {formatDate(formData.dateDepart)}
+                        </p>
                       )}
                     </div>
 
                     <div>
-                      <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">Date de retour*</label>
+                      <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">
+                        Date de retour*
+                      </label>
                       <div className="relative">
                         <input
                           type="date"
                           value={formData.dateRetour}
-                          onChange={(e) => handleInputChange("dateRetour", e.target.value)}
+                          onChange={(e) =>
+                            handleInputChange("dateRetour", e.target.value)
+                          }
                           className={`w-full px-4 py-3 text-sm border-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all ${
-                            errors.dateRetour ? 'border-red-500' : 'border-gray-200'
+                            errors.dateRetour
+                              ? "border-red-500"
+                              : "border-gray-200"
                           }`}
                           required
                         />
                       </div>
-                      {errors.dateRetour && <p className="mt-1 text-xs text-red-500">{errors.dateRetour}</p>}
+                      {errors.dateRetour && (
+                        <p className="mt-1 text-xs text-red-500">
+                          {errors.dateRetour}
+                        </p>
+                      )}
                       {formData.dateRetour && !errors.dateRetour && (
-                        <p className="mt-1 text-xs text-gray-500">{formatDate(formData.dateRetour)}</p>
+                        <p className="mt-1 text-xs text-gray-500">
+                          {formatDate(formData.dateRetour)}
+                        </p>
                       )}
                     </div>
 
                     <div className="md:col-span-2">
-                      <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">Motif du voyage*</label>
+                      <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">
+                        Motif du voyage*
+                      </label>
                       <select
                         value={formData.motifVoyage}
-                        onChange={(e) => handleInputChange("motifVoyage", e.target.value)}
+                        onChange={(e) =>
+                          handleInputChange("motifVoyage", e.target.value)
+                        }
                         className={`w-full px-4 py-3 text-sm border-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all ${
-                          errors.motifVoyage ? 'border-red-500' : 'border-gray-200'
+                          errors.motifVoyage
+                            ? "border-red-500"
+                            : "border-gray-200"
                         }`}
                         required
                       >
@@ -511,102 +700,157 @@ export default function VisaAssistanceForm() {
                         <option value="tourisme">Tourisme</option>
                         <option value="affaires">Affaires</option>
                         <option value="etudes">Études</option>
-                        <option value="visite-familiale">Visite familiale</option>
+                        <option value="visite-familiale">
+                          Visite familiale
+                        </option>
                         <option value="autre">Autre</option>
                       </select>
-                      {errors.motifVoyage && <p className="mt-1 text-xs text-red-500">{errors.motifVoyage}</p>}
+                      {errors.motifVoyage && (
+                        <p className="mt-1 text-xs text-red-500">
+                          {errors.motifVoyage}
+                        </p>
+                      )}
                     </div>
 
                     {formData.motifVoyage === "autre" && (
                       <div className="md:col-span-2">
-                        <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">Précisez le motif*</label>
+                        <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">
+                          Précisez le motif*
+                        </label>
                         <input
                           type="text"
                           value={formData.motifAutre}
-                          onChange={(e) => handleInputChange("motifAutre", e.target.value)}
+                          onChange={(e) =>
+                            handleInputChange("motifAutre", e.target.value)
+                          }
                           placeholder="Précisez le motif de votre voyage"
                           className={`w-full px-4 py-3 text-sm border-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all ${
-                            errors.motifAutre ? 'border-red-500' : 'border-gray-200'
+                            errors.motifAutre
+                              ? "border-red-500"
+                              : "border-gray-200"
                           }`}
                           required
                         />
-                        {errors.motifAutre && <p className="mt-1 text-xs text-red-500">{errors.motifAutre}</p>}
+                        {errors.motifAutre && (
+                          <p className="mt-1 text-xs text-red-500">
+                            {errors.motifAutre}
+                          </p>
+                        )}
                       </div>
                     )}
 
                     {formData.services.hotel && (
                       <>
                         <div className="md:col-span-2 mt-6 pt-6 border-t border-gray-200">
-                          <h6 className="font-semibold text-lg text-gray-700 mb-4">Détails de l'hébergement</h6>
+                          <h6 className="font-semibold text-lg text-gray-700 mb-4">
+                            Détails de l&apos;hébergement
+                          </h6>
                         </div>
 
                         {[
-                          { 
-                            id: "categorieHotel", 
-                            label: "Catégorie d'hôtel", 
+                          {
+                            id: "categorieHotel",
+                            label: "Catégorie d'hôtel",
                             type: "select",
                             options: [
                               { value: "", label: "Sélectionnez" },
                               { value: "economique", label: "Économique" },
                               { value: "standard", label: "Standard" },
-                              { value: "haut-de-gamme", label: "Haut de gamme" }
-                            ]
+                              {
+                                value: "haut-de-gamme",
+                                label: "Haut de gamme",
+                              },
+                            ],
                           },
-                          { 
-                            id: "nombrePersonnes", 
-                            label: "Nombre de personnes*", 
+                          {
+                            id: "nombrePersonnes",
+                            label: "Nombre de personnes*",
                             type: "number",
                             placeholder: "Nombre",
-                            required: true
+                            required: true,
                           },
-                          { 
-                            id: "typeChambre", 
-                            label: "Type de chambre", 
+                          {
+                            id: "typeChambre",
+                            label: "Type de chambre",
                             type: "select",
                             options: [
                               { value: "", label: "Sélectionnez" },
                               { value: "single", label: "Single" },
                               { value: "double", label: "Double" },
-                              { value: "twin", label: "Twin" }
-                            ]
-                          }
+                              { value: "twin", label: "Twin" },
+                            ],
+                          },
                         ].map((field) => (
                           <div key={field.id}>
-                            <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">{field.label}</label>
+                            <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">
+                              {field.label}
+                            </label>
                             {field.type === "select" ? (
                               <select
-                                value={formData[field.id as keyof typeof formData] as string}
-                                onChange={(e) => handleInputChange(field.id, e.target.value)}
+                                value={
+                                  formData[
+                                    field.id as keyof typeof formData
+                                  ] as string
+                                }
+                                onChange={(e) =>
+                                  handleInputChange(field.id, e.target.value)
+                                }
                                 className={`w-full px-4 py-3 text-sm border-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all ${
-                                  errors[field.id] ? 'border-red-500' : 'border-gray-200'
+                                  errors[field.id]
+                                    ? "border-red-500"
+                                    : "border-gray-200"
                                 }`}
                                 required={field.required}
                               >
-                                {field.options?.map(option => (
-                                  <option key={option.value} value={option.value}>{option.label}</option>
+                                {field.options?.map((option) => (
+                                  <option
+                                    key={option.value}
+                                    value={option.value}
+                                  >
+                                    {option.label}
+                                  </option>
                                 ))}
                               </select>
                             ) : (
                               <input
                                 type={field.type}
-                                value={formData[field.id as keyof typeof formData] as string}
-                                onChange={(e) => handleInputChange(field.id, e.target.value)}
+                                value={
+                                  formData[
+                                    field.id as keyof typeof formData
+                                  ] as string
+                                }
+                                onChange={(e) =>
+                                  handleInputChange(field.id, e.target.value)
+                                }
                                 placeholder={field.placeholder}
                                 className={`w-full px-4 py-3 text-sm border-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all ${
-                                  errors[field.id] ? 'border-red-500' : 'border-gray-200'
+                                  errors[field.id]
+                                    ? "border-red-500"
+                                    : "border-gray-200"
                                 }`}
                                 required={field.required}
                               />
                             )}
-                            {errors[field.id] && <p className="mt-1 text-xs text-red-500">{errors[field.id]}</p>}
+                            {errors[field.id] && (
+                              <p className="mt-1 text-xs text-red-500">
+                                {errors[field.id]}
+                              </p>
+                            )}
                           </div>
                         ))}
 
                         <div className="md:col-span-2">
-                          <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">Précisions</label>
+                          <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">
+                            Précisions
+                          </label>
                           <textarea
                             value={formData.precisionsHotel}
-                            onChange={(e) => handleInputChange("precisionsHotel", e.target.value)}
+                            onChange={(e) =>
+                              handleInputChange(
+                                "precisionsHotel",
+                                e.target.value
+                              )
+                            }
                             placeholder="Régime alimentaire, accessibilité, etc."
                             rows={3}
                             className="w-full px-4 py-3 text-sm border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all"
@@ -638,52 +882,108 @@ export default function VisaAssistanceForm() {
                 {/* Étape 4: Résumé */}
                 <div
                   className={`absolute top-0 left-0 flex flex-col w-full h-auto min-w-0 p-6 bg-white border-0 rounded-2xl shadow-lg ${
-                    currentStep === 4 ? "visible opacity-100 z-10" : "invisible h-0 opacity-0 z-0"
+                    currentStep === 4
+                      ? "visible opacity-100 z-10"
+                      : "invisible h-0 opacity-0 z-0"
                   }`}
                 >
                   <div className="flex flex-wrap -mx-3 text-center">
                     <div className="w-10/12 max-w-full px-3 mx-auto">
-                      <h5 className="font-normal text-lg mb-2">Résumé de votre demande</h5>
-                      <p className="text-gray-600">Vérifiez les informations avant de soumettre votre demande</p>
+                      <h5 className="font-normal text-lg mb-2">
+                        Résumé de votre demande
+                      </h5>
+                      <p className="text-gray-600">
+                        Vérifiez les informations avant de soumettre votre
+                        demande
+                      </p>
                     </div>
                   </div>
 
                   <div className="mt-6 text-left space-y-4">
                     <div className="p-4 bg-gray-50 rounded-lg">
-                      <h6 className="font-bold mb-3 text-gray-700">Services demandés:</h6>
+                      <h6 className="font-bold mb-3 text-gray-700">
+                        Services demandés:
+                      </h6>
                       <ul className="list-disc list-inside text-sm text-gray-600">
-                        {formData.services.billet && <li>Attestation de réservation de billet d'avion</li>}
-                        {formData.services.hotel && <li>Attestation de réservation d'hôtel</li>}
-                        {formData.services.assurance && <li>Assurance voyage</li>}
+                        {formData.services.billet && (
+                          <li>
+                            Attestation de réservation de billet d&apos;avion
+                          </li>
+                        )}
+                        {formData.services.hotel && (
+                          <li>Attestation de réservation d&apos;hôtel</li>
+                        )}
+                        {formData.services.assurance && (
+                          <li>Assurance voyage</li>
+                        )}
                       </ul>
                     </div>
 
                     <div className="p-4 bg-gray-50 rounded-lg">
-                      <h6 className="font-bold mb-3 text-gray-700">Informations personnelles:</h6>
+                      <h6 className="font-bold mb-3 text-gray-700">
+                        Informations personnelles:
+                      </h6>
                       <div className="text-sm text-gray-600 space-y-1">
-                        
-                        <p><strong>Prénom:</strong> {formData.prenom}</p>
-                        <p><strong>Nom:</strong> {formData.nom}</p>
-                        <p><strong>Passeport:</strong> {formData.numeroPasseport}</p>
-                        <p><strong>Date de naissance:</strong> {formData.dateNaissance}</p>
-                        <p><strong>Nationalité:</strong> {formData.nationalite}</p>
-                        <p><strong>Téléphone:</strong> {phone}</p>
-                        <p><strong>Email:</strong> {formData.email}</p>
+                        <p>
+                          <strong>Prénom:</strong> {formData.prenom}
+                        </p>
+                        <p>
+                          <strong>Nom:</strong> {formData.nom}
+                        </p>
+                        <p>
+                          <strong>Passeport:</strong> {formData.numeroPasseport}
+                        </p>
+                        <p>
+                          <strong>Date de naissance:</strong>{" "}
+                          {formData.dateNaissance}
+                        </p>
+                        <p>
+                          <strong>Nationalité:</strong> {formData.nationalite}
+                        </p>
+                        <p>
+                          <strong>Téléphone:</strong> {phone}
+                        </p>
+                        <p>
+                          <strong>Email:</strong> {formData.email}
+                        </p>
                       </div>
                     </div>
 
                     <div className="p-4 bg-gray-50 rounded-lg">
-                      <h6 className="font-bold mb-3 text-gray-700">Détails du voyage:</h6>
+                      <h6 className="font-bold mb-3 text-gray-700">
+                        Détails du voyage:
+                      </h6>
                       <div className="text-sm text-gray-600 space-y-1">
-                        <p><strong>Destination:</strong> {formData.paysDestination} - {formData.villeDestination}</p>
-                        <p><strong>Dates:</strong> Du {formData.dateDepart} au {formData.dateRetour}</p>
-                        <p><strong>Motif:</strong> {formData.motifVoyage}{formData.motifAutre && ` - ${formData.motifAutre}`}</p>
-                        
+                        <p>
+                          <strong>Destination:</strong>{" "}
+                          {formData.paysDestination} -{" "}
+                          {formData.villeDestination}
+                        </p>
+                        <p>
+                          <strong>Dates:</strong> Du {formData.dateDepart} au{" "}
+                          {formData.dateRetour}
+                        </p>
+                        <p>
+                          <strong>Motif:</strong> {formData.motifVoyage}
+                          {formData.motifAutre && ` - ${formData.motifAutre}`}
+                        </p>
+
                         {formData.services.hotel && (
                           <>
-                            <p><strong>Hôtel:</strong> {formData.categorieHotel} - {formData.typeChambre}</p>
-                            <p><strong>Personnes:</strong> {formData.nombrePersonnes}</p>
-                            {formData.precisionsHotel && <p><strong>Précisions:</strong> {formData.precisionsHotel}</p>}
+                            <p>
+                              <strong>Hôtel:</strong> {formData.categorieHotel}{" "}
+                              - {formData.typeChambre}
+                            </p>
+                            <p>
+                              <strong>Personnes:</strong>{" "}
+                              {formData.nombrePersonnes}
+                            </p>
+                            {formData.precisionsHotel && (
+                              <p>
+                                <strong>Précisions:</strong>{" "}
+                                {formData.precisionsHotel}
+                              </p>
+                            )}
                           </>
                         )}
                       </div>
