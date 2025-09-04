@@ -15,8 +15,8 @@ import {
   X,
 } from "lucide-react";
 import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import VehicleList from "@/components/VehiclesList";
+import FooterV2 from "@/components/FooterV2";
 
 // Types
 type DropdownType = string | null;
@@ -490,7 +490,6 @@ function TrajetDetailContent() {
     if (trajetParam) {
       try {
         const parsed = JSON.parse(trajetParam);
-        console.log("Trajet reçu avec ID:", parsed.id); // ⚠️ AJOUT: Debug pour vérifier l'ID
         setTrajetData(parsed);
       } catch (error) {
         console.error("Erreur parsing trajet data:", error);
@@ -765,7 +764,7 @@ function TrajetDetailContent() {
         </div>
       )}
 
-      <Footer />
+      <FooterV2 />
     </div>
   );
 }

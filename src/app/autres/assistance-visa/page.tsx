@@ -2,12 +2,9 @@
 
 import React, { useState } from "react";
 import {
-  Camera,
   Plane,
   Hotel,
   Shield,
-  ChevronDown,
-  Calendar,
   FileText,
   User,
   Map,
@@ -20,7 +17,6 @@ import HeroSectionAssistanceVisa from "@/components/heroSection-assistance-visa"
 
 export default function VisaAssistanceForm() {
   const [currentStep, setCurrentStep] = useState(1);
-  const [showCountryDropdown, setShowCountryDropdown] = useState(false);
   const [formData, setFormData] = useState({
     services: {
       billet: false,
@@ -52,7 +48,6 @@ export default function VisaAssistanceForm() {
   // États pour gérer les erreurs de validation
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Téléphone avec indicatif (par défaut Sénégal +221)
   const [phone, setPhone] = useState("+221 ");
 
   const steps = [
@@ -78,7 +73,6 @@ export default function VisaAssistanceForm() {
       [field]: value,
     }));
 
-    // Effacer l'erreur quand l'utilisateur commence à remplir le champ
     if (errors[field]) {
       setErrors((prev) => {
         const newErrors = { ...prev };
@@ -288,7 +282,7 @@ export default function VisaAssistanceForm() {
                       </h5>
                       <p className="text-gray-600">
                         Sélectionnez les services dont vous avez besoin pour
-                        votre dossier de visa
+                        votre dossier de voyage
                       </p>
                     </div>
                   </div>

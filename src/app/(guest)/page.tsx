@@ -4,9 +4,9 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import HeroSection from "@/components/HeroSection";
 import Villes from "@/components/Villes";
-import Footer from "@/components/Footer";
 import VehiculeSection from "@/components/Vehicules";
 import LocationPermissionPopup from "@/components/LocationPermissionPopup";
+import FooterV2 from "@/components/FooterV2";
 
 export default function HomePage() {
   const router = useRouter();
@@ -48,7 +48,6 @@ export default function HomePage() {
 
     // Écouter l'événement pour forcer l'affichage du modal
     const handleShowModal = () => {
-      console.log("Événement showLocationModal reçu");
       setShowLocationPopup(true);
     };
 
@@ -77,9 +76,6 @@ export default function HomePage() {
         detail: { country },
       })
     );
-
-    // Vous pouvez utiliser ces informations pour améliorer l'expérience utilisateur
-    console.log("Pays sélectionné:", country);
   };
 
   const handleLocationPermissionDenied = () => {
@@ -97,7 +93,7 @@ export default function HomePage() {
       <HeroSection />
       <Villes />
       <VehiculeSection />
-      <Footer />
+      <FooterV2 />
 
       {/* Popup de sélection de pays */}
       <LocationPermissionPopup

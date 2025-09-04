@@ -1,14 +1,91 @@
 import { Icon } from "@iconify/react/dist/iconify.js";
 import Image from "next/image";
+import { useEffect, useState } from "react";
 
 export default function Footer() {
-  const destinations = [
-    { name: "AIBD", image: "/assets/images/AIBD.jpg" },
-    { name: "DAKAR", image: "/assets/images/monument.jpg" },
-    { name: "SAINT-LOUIS", image: "/assets/images/saint_louis.png" },
-    { name: "SALY", image: "/assets/images/saly.jpg" },
-    // { name: "TAMBACOUNDA", image: "/assets/images/tamba.jpg" },
-  ];
+  const [selectedCountry, setSelectedCountry] = useState("Sénégal");
+
+  // Charger le pays initial depuis localStorage
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("selectedCountry");
+      if (stored) {
+        if (stored.startsWith("{")) {
+          const data = JSON.parse(stored);
+          if (data?.name) setSelectedCountry(data.name);
+        } else if (stored.trim().length > 0) {
+          setSelectedCountry(stored.trim());
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  // Écouter les changements de pays
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === "selectedCountry") {
+        try {
+          if (e.newValue) {
+            if (e.newValue.startsWith("{")) {
+              const data = JSON.parse(e.newValue);
+              if (data?.name) setSelectedCountry(data.name);
+            } else if (e.newValue.trim().length > 0) {
+              setSelectedCountry(e.newValue.trim());
+            }
+          }
+        } catch {
+          // ignore
+        }
+      }
+    };
+
+    const handleCountryChange = () => {
+      try {
+        const stored = localStorage.getItem("selectedCountry");
+        if (stored) {
+          if (stored.startsWith("{")) {
+            const data = JSON.parse(stored);
+            if (data?.name) setSelectedCountry(data.name);
+          } else if (stored.trim().length > 0) {
+            setSelectedCountry(stored.trim());
+          }
+        }
+      } catch {
+        // ignore
+      }
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    window.addEventListener("countryChanged", handleCountryChange);
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("countryChanged", handleCountryChange);
+    };
+  }, []);
+
+  // Destinations par pays
+  const destinationsByCountry = {
+    Sénégal: [
+      { name: "AIBD", image: "/assets/images/AIBD.jpg" },
+      { name: "DAKAR", image: "/assets/images/monument.jpg" },
+      { name: "SAINT-LOUIS", image: "/assets/images/saint_louis.png" },
+      { name: "SALY", image: "/assets/images/saly.jpg" },
+    ],
+    "Côte d'Ivoire": [
+      { name: "ABIDJAN", image: "/assets/images/AIBD.jpg" }, // Placeholder
+      { name: "YAMOUSSOUKRO", image: "/assets/images/monument.jpg" }, // Placeholder
+      { name: "BOUAKÉ", image: "/assets/images/saint_louis.png" }, // Placeholder
+      { name: "SAN-PÉDRO", image: "/assets/images/saly.jpg" }, // Placeholder
+    ],
+  };
+
+  const destinations =
+    destinationsByCountry[
+      selectedCountry as keyof typeof destinationsByCountry
+    ] || destinationsByCountry["Sénégal"];
 
   const gallery = [
     "/assets/images/mosquee.jpg",
@@ -23,7 +100,7 @@ export default function Footer() {
   return (
     <footer className="bg-white relative text-white">
       <div className="bg-black">
-        {/* <svg
+        <svg
           width="1063"
           height="30"
           viewBox="0 0 1063 30"
@@ -39,7 +116,7 @@ export default function Footer() {
             d="M1060.49 1.3893e-05C1113.72 -1.52883e-05 303 1.05629e-05 303 1.05629e-05L303 30C303 30 807.992 30 893.259 30C978.525 30 950.904 7.39723e-05 1060.49 1.3893e-05Z"
             fill="#F0EFEF"
           />
-        </svg> */}
+        </svg>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 items-center justify-center">
           {/* Bloc gauche : Newsletter */}
           <div className="flex flex-col items-center">
@@ -65,7 +142,7 @@ export default function Footer() {
             </form>
             <p className="text-xs sm:text-sm text-gray-400 max-w-md text-center">
               Vous pouvez vous désinscrire à tout moment. Consultez notre{" "}
-              <a href="#" className="text-pink-400 underline">
+              <a href="/privacy" className="text-pink-400 underline">
                 politique de confidentialité
               </a>
               .
@@ -78,7 +155,10 @@ export default function Footer() {
             </h2>
             <p className="text-sm text-gray-300 mb-4 sm:mb-6 max-w-sm">
               Les destinations les plus populaires auprès des voyageurs depuis
-              le Sénégal.
+              {selectedCountry === "Sénégal"
+                ? " le Sénégal"
+                : ` la ${selectedCountry}`}
+              .
             </p>
             <div className="grid grid-cols-2 gap-2 sm:gap-3 w-full max-w-md">
               {destinations.map((dest, i) => (
@@ -171,11 +251,13 @@ export default function Footer() {
 
       {/* Bas de page */}
       <div className="border-t border-gray-700 mt-6 py-3 sm:py-4 px-4 sm:px-6  mx-auto text-black text-xs flex flex-col sm:flex-row justify-between items-center gap-2 sm:gap-0">
-        <span>© 2025 MySubito . Tout droits réservé</span>
+        <span>
+          © {new Date().getFullYear()} MySubito . Tout droits réservé
+        </span>
         <div className="font-semibold flex items-center  gap-2 ">
           Suivez nous
           <div className="flex gap-2">
-            <a href="">
+            <a href="https://www.linkedin.com/company/subitointernational">
               <Icon
                 icon="akar-icons:linkedin-v1-fill"
                 className=" "
@@ -183,7 +265,7 @@ export default function Footer() {
                 height="24"
               />
             </a>
-            <a href="">
+            <a href="https://instagram.com/subito_international">
               <Icon icon="simple-icons:instagram" width="24" height="24" />
             </a>
           </div>

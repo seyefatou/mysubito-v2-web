@@ -28,8 +28,8 @@ export default function HeroSection() {
         <div className="flex flex-col items-start px-4 sm:px-6 md:px-10 pt-20 sm:pt-20 md:pt-36">
           {/* Titre principal avec animation avion */}
           <div className="relative">
-            <h2 className="font-bold text-3xl sm:text-4xl md:text-6xl lg:text-7xl xl:text-8xl leading-tightflex flex-wrap items-center gap-2">
-              <span className="text-black">Découvrez votre</span>
+            <h2 className="font-bold text-2xl sm:text-3xl md:text-5xl lg:text-6xl xl:text-7xl leading-tightflex flex-wrap items-center gap-2">
+              <span className="text-black">Vos voyages simplifiés au</span>
               <Image
                 src="/assets/images/avion.png"
                 alt="avion"
@@ -41,18 +41,19 @@ export default function HeroSection() {
           </div>
 
           {/* Slogan en-dessous */}
-          <div className="text-[#F56D73] font-bold text-3xl sm:text-4xl md:text-6xl lg:text-7xl xl:text-8xl leading-tight">
-            destination{" "}
-            <span className="text-black drop-shadow-2xl">de confort</span>
+          <div className="text-[#F56D73] font-bold text-2xl sm:text-3xl md:text-5xl lg:text-6xl xl:text-7xl leading-tight">
+            Sénégal <span className="text-black drop-shadow-2xl">et en </span>
+            Côte d&apos;Ivoire.
           </div>
 
           {/* Texte d’intro */}
           <p className="mt-6  text-sm sm:text-lg font-light text-gray-700 max-w-3xl leading-relaxed">
-            Voyagez l’esprit tranquille vers la ville de votre choix. Nous
-            mettons à votre disposition un service de transfert haut de gamme,
-            alliant confort, sécurité et ponctualité. Que ce soit pour un trajet
-            court ou longue distance, laissez-vous conduire vers votre
-            destination en toute sérénité.
+            Bienvenue chez <span className="text-black font-bold">SUBITO</span>.
+            Fini le stress des transports ! Nous offrons des navettes aéroports,
+            des courses inter-villes, des visites découvertes et une assistance
+            voyage. <br />
+            Notre flotte moderne et nos chauffeurs professionnels garantissent
+            un service de qualité supérieure. Prêt à voyager sans souci ?
           </p>
 
           {/* SVG décoratifs (masqués sur sm) */}
@@ -93,7 +94,6 @@ export default function HeroSection() {
           <TestimonialsAndDownload />
         </div>
       </div>
-      
     </section>
   );
 }

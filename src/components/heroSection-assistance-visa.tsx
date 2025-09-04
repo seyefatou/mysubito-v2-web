@@ -3,7 +3,6 @@
 import React from "react";
 import Header from "./Header";
 import Image from "next/image";
-import Link from "next/link";
 
 export default function HeroSectionAssistanceVisa() {
   return (
@@ -40,15 +39,17 @@ export default function HeroSectionAssistanceVisa() {
 
           {/* Slogan en-dessous */}
           <div className="text-[#F56D73] font-bold text-3xl sm:text-4xl md:text-6xl lg:text-7xl xl:text-8xl leading-tight">
-            Assistance <span className="text-black drop-shadow-2xl">visa</span>
+            Assistance{" "}
+            <span className="text-black drop-shadow-2xl">voyage</span>
           </div>
 
           {/* Texte d'intro */}
           <div className="text-black text-start mb-6">
-            <p>Vous préparez un dossier de visa ? SUBITO vous accompagne pour obtenir rapidement :</p>
+            <p>
+              Vous préparez un dossier de voyage ? SUBITO vous accompagne pour
+              obtenir rapidement :
+            </p>
           </div>
-
-          
 
           {/* SVG décoratifs (masqués sur sm) */}
           <div className="hidden md:block absolute right-10 top-1/3 z-10 space-y-2">

@@ -11,6 +11,7 @@ import { Icon } from "@iconify/react";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
+import { useRouter } from "next/navigation";
 
 // Types pour l'API
 interface Ville {
@@ -44,6 +45,9 @@ interface Vehicule {
 
 interface TrajetAPI {
   id: number;
+  titre: string;
+  image: string;
+  type: string | null;
   villeDepartId: number;
   villeArriveeId: number;
   vehiculeId: number;
@@ -63,16 +67,14 @@ interface TrajetAPI {
 interface TrajetTransformed {
   id: number;
   image: string;
+  type: string | null;
   titre: string;
   prixAllerSimple: number;
   prixAllerRetour: number;
-  vehicule: {
-    marque: string;
-    model: string;
-    nombrePlace: number;
-    climatisation: boolean;
-    categorie: string;
-  };
+  prixAdresseSupplementaire: number;
+  prixSiegeBebe: number;
+  prixAnimalCompagnie: number;
+  vehicule: Vehicule;
   villeDepart: Ville;
   villeArrivee: Ville;
 }
@@ -83,6 +85,7 @@ export default function Villes() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [windowWidth, setWindowWidth] = useState(0);
+  const router = useRouter();
 
   useEffect(() => {
     fetchTrajets();
@@ -102,15 +105,59 @@ export default function Villes() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
+  // Recharger les trajets quand le pays change dans localStorage
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === "selectedCountry") {
+        fetchTrajets();
+      }
+    };
+
+    const handleCountryChange = () => {
+      fetchTrajets();
+    };
+
+    // Écouter les changements de localStorage
+    window.addEventListener("storage", handleStorageChange);
+
+    // Écouter l'événement personnalisé countryChanged
+    window.addEventListener("countryChanged", handleCountryChange);
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("countryChanged", handleCountryChange);
+    };
+  }, []);
+
   const fetchTrajets = async () => {
     try {
       setLoading(true);
       setError(null);
 
-      console.log("🚀 Appel API via proxy Next.js...");
+      // Récupérer le pays depuis localStorage
+      const selectedCountry = localStorage.getItem("selectedCountry");
+      let paysParam = "?pays=Sénégal"; // Pays par défaut
+
+      if (selectedCountry && selectedCountry !== "denied") {
+        try {
+          // Vérifier si c'est du JSON valide
+          if (selectedCountry.startsWith("{")) {
+            const countryData = JSON.parse(selectedCountry);
+            if (countryData.name) {
+              paysParam = `?pays=${encodeURIComponent(countryData.name)}`;
+            }
+          } else if (selectedCountry.trim().length > 0) {
+            // Si c'est une chaîne simple
+            paysParam = `?pays=${encodeURIComponent(selectedCountry.trim())}`;
+          }
+        } catch (error) {
+          console.error("Erreur lors du parsing du pays:", error);
+          // Garder le pays par défaut en cas d'erreur
+        }
+      }
 
       const response = await fetch(
-        "https://api.mysubito.net/v1/trajet-aeroport",
+        `https://api.mysubito.net/v1/trajets/with-vehicules${paysParam}`,
         {
           method: "GET",
           headers: {
@@ -119,8 +166,6 @@ export default function Villes() {
         }
       );
 
-      console.log("📡 Status de la réponse:", response.status);
-
       if (!response.ok) {
         const errorText = await response.text();
         console.error("❌ Erreur de réponse:", errorText);
@@ -128,15 +173,18 @@ export default function Villes() {
       }
 
       const result = await response.json();
-      console.log("✅ Données reçues:", result);
 
-      if (result.status === 200 && result.data && result.data.list) {
+      if (result.status === 200 && result.data && result.data.trajets) {
         // Transformer les données de l'API au format attendu par le composant
-        const transformedData: TrajetTransformed[] = result.data.list.map(
+        const transformedData: TrajetTransformed[] = result.data.trajets.map(
           (trajet: TrajetAPI) => {
             return {
               id: trajet.id,
-              image: trajet.villeDepart.image?.[0] || "",
+              type: trajet.type,
+              image:
+                trajet.villeDepart.image?.[0] ||
+                trajet.villeArrivee.image?.[0] ||
+                "",
               titre: `${trajet.villeDepart.name} - ${trajet.villeArrivee.name}`,
               prixAllerSimple: trajet.prixAllerSimple,
               prixAllerRetour: trajet.prixAllerRetour,
@@ -154,7 +202,6 @@ export default function Villes() {
         );
 
         setTrajets(transformedData);
-        console.log(`✅ ${transformedData.length} trajets chargés`);
       } else {
         throw new Error("Format de réponse invalide");
       }
@@ -175,24 +222,98 @@ export default function Villes() {
 
   // Fonction pour naviguer vers la page de détail
   const handleViewTrajet = (trajet: TrajetTransformed) => {
-    console.log("🔗 Navigation vers le trajet:", trajet.titre);
+    const trajetIdToUse = trajet.id;
+    if (trajet.type === "aeroport") {
+      const tripInfo = {
+        id: trajetIdToUse,
+        type: "one_way",
+        departure: trajet.villeDepart.name || "",
+        arrival: trajet.villeArrivee.name || "",
+        departureDate: new Date(
+          new Date().getTime() + 3 * 60 * 60 * 1000
+        ).toISOString(),
+        returnDate: "",
+        basePrice: trajet.prixAllerSimple,
+        roundTripPrice: trajet.prixAllerRetour,
+        fromAirport: trajet.villeDepart.isAeroport,
+        prixAdresseSupplementaire: trajet.prixAdresseSupplementaire,
+        prixSiegeBebe: trajet.prixSiegeBebe,
+        prixAnimalCompagnie: trajet.prixAnimalCompagnie,
+        trajetId: trajetIdToUse,
+        villeDepart: trajet.villeDepart,
+        villeArrivee: trajet.villeArrivee,
+      };
 
-    const trajetData = {
-      id: trajet.id,
-      titre: trajet.titre,
-      prixAllerSimple: trajet.prixAllerSimple,
-      prixAllerRetour: trajet.prixAllerRetour,
-      villeDepart: trajet.villeDepart,
-      villeArrivee: trajet.villeArrivee,
-      image: trajet.image,
-    };
+      const vehicleData = {
+        id: trajet.vehicule.id,
+        marque: trajet.vehicule.marque,
+        model: trajet.vehicule.model,
+        transmission: trajet.vehicule.transmission,
+        nombrePlace: trajet.vehicule.nombrePlace,
+        petitBagage: trajet.vehicule.petitBagage,
+        grandBagage: trajet.vehicule.grandBagage,
+        statut: trajet.vehicule.statut,
+        ordre: trajet.vehicule.ordre,
+        image: trajet.vehicule.image,
+        categorie: trajet.vehicule.categorie,
+        climatisation: trajet.vehicule.climatisation,
+      };
 
-    const queryParams = new URLSearchParams({
-      trajet: JSON.stringify(trajetData),
-    });
+      const queryParams = new URLSearchParams({
+        vehicle: JSON.stringify(vehicleData),
+        trip: JSON.stringify(tripInfo),
+      });
 
-    // Navigation directe vers la page aeroport
-    window.location.href = `/trajet-aeroport/trajet-detail${queryParams.toString()}`;
+      router.push(`/transfert-aeroport/reservation?${queryParams.toString()}`);
+    } else {
+      // Préparer les données du trajet
+      const tripInfo = {
+        id: trajetIdToUse, // ⚠ IMPORTANT: Inclure l'ID du trajet
+        type: "one_way",
+        departure: trajet.villeDepart.name || "",
+        arrival: trajet.villeArrivee.name || "",
+        departureDate: new Date(
+          new Date().getTime() + 3 * 60 * 60 * 1000
+        ).toISOString(),
+        returnDate: "",
+        basePrice: trajet.prixAllerSimple, // TOUJOURS le prix aller simple
+        roundTripPrice: trajet.prixAllerRetour, // Prix aller-retour spécifique
+        fromAirport: trajet.villeDepart.isAeroport,
+        // Ajouter les informations de prix supplémentaires
+        prixAdresseSupplementaire: trajet.prixAdresseSupplementaire,
+        prixSiegeBebe: trajet.prixSiegeBebe,
+        prixAnimalCompagnie: trajet.prixAnimalCompagnie,
+        trajetId: trajetIdToUse, // ⚠ REDONDANCE: pour compatibilité
+        // Ajouter les infos des villes
+        villeDepart: trajet.villeDepart,
+        villeArrivee: trajet.villeArrivee,
+      };
+
+      // Préparer les données du véhicule
+      const vehicleData = {
+        id: trajet.vehicule.id,
+        marque: trajet.vehicule.marque,
+        model: trajet.vehicule.model,
+        transmission: trajet.vehicule.transmission,
+        nombrePlace: trajet.vehicule.nombrePlace,
+        petitBagage: trajet.vehicule.petitBagage,
+        grandBagage: trajet.vehicule.grandBagage,
+        statut: trajet.vehicule.statut,
+        ordre: trajet.vehicule.ordre,
+        image: trajet.vehicule.image,
+        categorie: trajet.vehicule.categorie,
+        climatisation: trajet.vehicule.climatisation,
+      };
+
+      // Encoder les données pour l'URL
+      const queryParams = new URLSearchParams({
+        vehicle: JSON.stringify(vehicleData),
+        trip: JSON.stringify(tripInfo),
+      });
+
+      // Naviguer vers la page de finalisation
+      router.push(`/inter_villes/reservation?${queryParams.toString()}`);
+    }
   };
 
   // Déterminer le nombre maximum de cartes à afficher selon la largeur de l'écran
@@ -255,7 +376,7 @@ export default function Villes() {
       {/* Contenu de la carte */}
       <div className="p-3 sm:p-4">
         {/* Titre */}
-        <h3 className="text-sm sm:text-base font-bold text-gray-800 mb-2 line-clamp-2 leading-tight">
+        <h3 className="text-sm sm:text-base font-bold text-gray-800 mb-2 line-clamp-2 leading-tight truncate">
           {trajet.titre}
         </h3>
 

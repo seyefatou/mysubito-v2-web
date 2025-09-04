@@ -2,11 +2,11 @@
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import Footer from "@/components/Footer";
 import VillesDisponible from "@/components/Villes-disponible";
 import VehicleListe from "@/components/VehicleListe";
 import LocationPermissionPopup from "@/components/LocationPermissionPopup";
 import HeroSectionTransfertInterVilles from "@/components/HeroSection-transfert-inter-villes";
+import FooterV2 from "@/components/FooterV2";
 
 // Interface pour les trajets inter-villes
 interface TrajetInterVille {
@@ -124,7 +124,6 @@ export default function HomePage() {
 
     // Écouter l'événement pour forcer l'affichage du modal
     const handleShowModal = () => {
-      console.log("Événement showLocationModal reçu");
       setShowLocationPopup(true);
     };
 
@@ -153,9 +152,6 @@ export default function HomePage() {
         detail: { country },
       })
     );
-
-    // Vous pouvez utiliser ces informations pour améliorer l'expérience utilisateur
-    console.log("Pays sélectionné:", country);
   };
 
   const handleLocationPermissionDenied = () => {
@@ -181,40 +177,17 @@ export default function HomePage() {
       vehicle?: string;
       vehiclesList: TrajetInterVille[];
     }) => {
-      console.log("HomePage - handleSearch appelé avec:", data);
-
       // Vérifier les données reçues
       if (!data) {
         console.error("HomePage - Aucune donnée reçue dans handleSearch");
         return;
       }
 
-      // Afficher les détails des données
-      console.log("HomePage - Type de données:", typeof data);
-      console.log("HomePage - Clés des données:", Object.keys(data));
-      console.log("HomePage - vehiclesList:", data.vehiclesList);
-
       setSearchData({
         isValid: true,
         category: data.vehicle || "",
         categoryName: data.vehicle || "",
         vehiclesList: data.vehiclesList || [],
-        searchDetails: {
-          departure: data.departure,
-          arrival: data.arrival,
-          departureDate: data.departureDate,
-          returnDate: data.returnDate,
-          tripType: data.tripType,
-          tripDirection: data.tripDirection,
-          fromAirport: data.fromAirport,
-        },
-      });
-
-      console.log("HomePage - searchData mis à jour avec:", {
-        isValid: true,
-        category: data.vehicle || "",
-        categoryName: data.vehicle || "",
-        vehiclesListLength: (data.vehiclesList || []).length,
         searchDetails: {
           departure: data.departure,
           arrival: data.arrival,
@@ -251,15 +224,8 @@ export default function HomePage() {
         Date.now() - parseInt(searchTimestamp) < 5 * 60 * 1000; // 5 minutes
 
       if (storedSearchResults && storedSearchParams && isRecentSearch) {
-        console.log(
-          "📦 Chargement des données depuis localStorage (recherche récente)"
-        );
-
         const searchResults = JSON.parse(storedSearchResults);
         const searchParams = JSON.parse(storedSearchParams);
-
-        console.log("📋 Paramètres chargés:", searchParams);
-        console.log("🚗 Résultats chargés:", searchResults);
 
         // Filtrer les résultats selon les villes sélectionnées
         let filteredResults = searchResults || [];
@@ -270,12 +236,6 @@ export default function HomePage() {
               trajet.villeDepartId === searchParams.villeDepartId &&
               trajet.villeArriveeId === searchParams.villeArriveeId
           );
-          console.log("🔍 Filtrage des résultats:", {
-            total: searchResults.length,
-            filtrés: filteredResults.length,
-            villeDepartId: searchParams.villeDepartId,
-            villeArriveeId: searchParams.villeArriveeId,
-          });
         }
 
         // Mettre à jour searchData avec les données stockées
@@ -308,7 +268,6 @@ export default function HomePage() {
         localStorage.removeItem("searchResults");
         localStorage.removeItem("searchParams");
         localStorage.removeItem("searchTimestamp");
-        console.log("🧹 Nettoyage des anciennes données de recherche");
       }
     } catch (error) {
       console.error(
@@ -321,7 +280,6 @@ export default function HomePage() {
   // Scroll automatique quand searchData devient valide
   useEffect(() => {
     if (searchData.isValid && vehicleListRef.current) {
-      console.log("HomePage - Scroll vers les résultats");
       vehicleListRef.current.scrollIntoView({
         behavior: "smooth",
         block: "start",
@@ -391,7 +349,7 @@ export default function HomePage() {
       </div>
 
       {/* Footer */}
-      <Footer />
+      <FooterV2 />
 
       {/* Popup de sélection de pays */}
       <LocationPermissionPopup

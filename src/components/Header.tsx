@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { ChevronDown, Globe, X, User, MapPin } from "lucide-react";
+import { ChevronDown, X, User, MapPin } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
@@ -11,28 +11,14 @@ import { authService, User as UserType } from "@/lib/auth-service";
 export default function Header() {
   const router = useRouter();
   const pathname = usePathname();
-  // const [language] = useState("FR");
-  // const [currency] = useState("XOF");
   const [region, setRegion] = useState("Sénégal");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [showRegionDropdown, setShowRegionDropdown] = useState(false);
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [showOthersDropdown, setShowOthersDropdown] = useState(false);
-  const [_isLoadingLocation, setIsLoadingLocation] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserType | null>(null);
   const [isAuth, setIsAuth] = useState(false);
-
-  const regions = [
-    { code: "SN", name: "Sénégal", flag: "🇸🇳" },
-    { code: "CI", name: "Côte d'Ivoire", flag: "🇨🇮" },
-  ];
-
-  // Fonction pour obtenir la région par code pays
-  const _getRegionByCode = (countryCode: string) => {
-    const region = regions.find((reg) => reg.code === countryCode);
-    return region ? region.name : "Sénégal";
-  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -124,7 +110,6 @@ export default function Header() {
             const country = JSON.parse(selectedCountryData);
             if (country && country.name) {
               setRegion(country.name);
-              console.log("Pays sélectionné chargé:", country.name);
               return;
             }
           }
@@ -132,9 +117,6 @@ export default function Header() {
 
         // Si aucun pays n'est sélectionné ou si l'utilisateur a refusé, utiliser Sénégal par défaut
         setRegion("Sénégal");
-        console.log(
-          "Aucun pays sélectionné ou refusé, utilisation du défaut: Sénégal"
-        );
       } catch (error) {
         console.error("Erreur lors du chargement du pays sélectionné:", error);
         setRegion("Sénégal");
@@ -206,9 +188,7 @@ export default function Header() {
         />
       ),
       link: "/transfert-aeroport",
-      isActive:
-        pathname === "/transfert-aeroport" ||
-        pathname.startsWith("/transfert-aeroport"),
+      isActive: pathname.startsWith("/transfert-aeroport"),
     },
     {
       name: "Inter-Villes",
@@ -221,26 +201,26 @@ export default function Header() {
         />
       ),
       link: "/inter_villes",
-      isActive:
-        pathname === "/inter_villes" || pathname.startsWith("/inter_villes"),
+      isActive: pathname.startsWith("/inter_villes"),
     },
     {
       name: "Autres",
       link: "#",
-      isActive:
-        pathname === "/autres" || pathname.startsWith("/autres"),
+      isActive: pathname.startsWith("/autres"),
       hasDropdown: true,
     },
   ];
 
   const othersMenu = [
     {
-      name: "Demande d'assistance visa",
+      name: "Assistance voyage",
       icon: <Icon icon="mdi:passport" className="w-4 h-4 sm:w-5 sm:h-5" />,
       link: "/autres/assistance-visa",
-      description: "Aide pour vos démarches de visa"
-    }
+      description: "Assistance voyage",
+    },
   ];
+
+  console.log(pathname.startsWith("/autres"));
 
   return (
     <header
@@ -251,13 +231,15 @@ export default function Header() {
       <div className="flex items-center justify-between lg:pl-10 py-2 sm:py-0 h-16 sm:h-[64px] ">
         {/* Logo */}
         <div className="text-lg sm:text-xl font-semibold text-black flex items-center ">
-          <Image
-            src="/assets/logo/logo_subito.png"
-            alt="Mysubito"
-            width={42}
-            height={32}
-            className="ml-5"
-          />
+          <Link href="/">
+            <Image
+              src="/assets/logo/logo_subito.png"
+              alt="Mysubito"
+              width={42}
+              height={32}
+              className="ml-5"
+            />
+          </Link>
           <span className="hidden sm:inline min-sm:ml-5">Mysubito</span>
           <span className="text-xs sm:text-sm font-normal hidden sm:inline">
             .net
@@ -289,10 +271,18 @@ export default function Header() {
                   <div key={index} className="relative left-20">
                     {item.hasDropdown ? (
                       <div
-                        className="others-dropdown-trigger flex items-center gap-1 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm text-black hover:bg-gradient-to-r hover:from-[#f24c74] hover:to-[#f67773] hover:text-white cursor-pointer transition-all duration-200"
+                        className={`others-dropdown-trigger flex items-center gap-1 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm text-black hover:bg-gradient-to-r hover:from-[#f24c74] hover:to-[#f67773] hover:text-white cursor-pointer transition-all duration-200 
+                          ${
+                            item.isActive
+                              ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white font-medium"
+                              : "text-black hover:bg-gradient-to-r hover:from-[#f24c74] hover:to-[#f67773] hover:text-white"
+                          }
+                        `}
                         onMouseEnter={() => setShowOthersDropdown(true)}
                         onMouseLeave={() => setShowOthersDropdown(false)}
-                        onClick={() => setShowOthersDropdown(!showOthersDropdown)}
+                        onClick={() =>
+                          setShowOthersDropdown(!showOthersDropdown)
+                        }
                       >
                         {/* Pas d'icône, juste le texte */}
                         <span className="hidden sm:inline">{item.name}</span>
@@ -338,7 +328,9 @@ export default function Header() {
                               {otherItem.icon}
                             </span>
                             <div className="flex flex-col">
-                              <span className="font-medium">{otherItem.name}</span>
+                              <span className="font-medium">
+                                {otherItem.name}
+                              </span>
                               <span className="text-xs text-gray-500">
                                 {otherItem.description}
                               </span>
@@ -353,85 +345,6 @@ export default function Header() {
 
               {/* Zone droite - Déplacée vers la fin */}
               <div className="flex items-center gap-2 sm:gap-4">
-                {/* Sélecteur de région */}
-                <div className="relative">
-                  <div
-                    className="region-dropdown-trigger flex items-center gap-1 text-xs sm:text-sm text-black cursor-pointer hover:text-[#f24c74] transition-colors"
-                    onClick={() => setShowRegionDropdown(!showRegionDropdown)}
-                  >
-                    <MapPin className="w-3 h-3 sm:w-4 sm:h-4" />
-                    <span className="hidden sm:inline">{region}</span>
-                    <span className="sm:hidden">{region.substring(0, 3)}</span>
-                    <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4" />
-                  </div>
-
-                  {/* Dropdown des régions */}
-                  {showRegionDropdown && (
-                    <div className="region-dropdown-menu absolute top-full z-50 left-0 mt-2 bg-white rounded-lg shadow-lg border border-gray-200 rounded-t-xl min-w-[180px] sm:min-w-[200px]">
-                      {regions.map((reg) => (
-                        <button
-                          key={reg.code}
-                          onClick={() => {
-                            const selectedCountry = {
-                              id: reg.code === "SN" ? 1 : 2,
-                              name: reg.name,
-                              code: reg.code,
-                              flag: reg.flag,
-                              description:
-                                reg.code === "SN"
-                                  ? "Dakar et ses environs"
-                                  : "Abidjan et ses environs",
-                              isActive: true,
-                            };
-
-                            // Mettre à jour le localStorage
-                            localStorage.setItem(
-                              "selectedCountry",
-                              JSON.stringify(selectedCountry)
-                            );
-
-                            // Mettre à jour l'état local
-                            setRegion(reg.name);
-                            setShowRegionDropdown(false);
-
-                            // Déclencher un événement personnalisé pour notifier les autres composants
-                            window.dispatchEvent(
-                              new CustomEvent("countryChanged", {
-                                detail: { country: selectedCountry },
-                              })
-                            );
-
-                            console.log(
-                              "Pays changé dans le header:",
-                              selectedCountry
-                            );
-                          }}
-                          className={`w-full px-3 sm:px-4 py-2 rounded-xl text-left text-xs sm:text-sm hover:bg-gray-50 flex items-center gap-2 ${
-                            region === reg.name
-                              ? "bg-[#f24c74] text-white"
-                              : "text-gray-700"
-                          }`}
-                        >
-                          <span className="text-base sm:text-lg">
-                            {reg.flag}
-                          </span>
-                          <span>{reg.name}</span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {/* <div className="flex items-center gap-1 text-xs sm:text-sm text-black cursor-pointer">
-                  <Globe className="w-3 h-3 sm:w-4 sm:h-4" />
-                  <span className="hidden sm:inline">{language}</span>
-                  <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4" />
-                </div>
-                <div className="flex items-center gap-1 text-xs sm:text-sm text-black cursor-pointer">
-                  <span className="hidden sm:inline">{currency}</span>
-                  <span className="sm:hidden">XOF</span>
-                  <ChevronDown className="w-3 h-3 sm:w-4 sm:h-4" />
-                </div> */}
                 {isAuth && currentUser ? (
                   <div className="relative">
                     <div
@@ -554,7 +467,9 @@ export default function Header() {
                     >
                       {/* Pas d'icône pour mobile non plus */}
                       <span>{item.name}</span>
-                      <ChevronDown className={`w-4 h-4 transition-transform ${showOthersDropdown ? 'rotate-180' : ''}`} />
+                      <ChevronDown
+                        className={`w-4 h-4 transition-transform ${showOthersDropdown ? "rotate-180" : ""}`}
+                      />
                     </button>
 
                     {/* Sous-menu pour mobile */}
@@ -598,18 +513,6 @@ export default function Header() {
           </nav>
 
           <div className="border-t border-gray-200 pt-4">
-            {/* <div className="flex justify-between items-center mb-4">
-              <div className="flex items-center gap-1 text-sm">
-                <Globe className="w-4 h-4" />
-                <span>{language}</span>
-                <ChevronDown className="w-4 h-4" />
-              </div>
-              <div className="flex items-center gap-1 text-sm">
-                <span>{currency}</span>
-                <ChevronDown className="w-4 h-4" />
-              </div>
-            </div> */}
-
             {/* Sélecteur de région mobile */}
             <div className="mb-4">
               <div className="flex items-center gap-2 text-sm text-gray-700">

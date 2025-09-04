@@ -621,72 +621,11 @@ function BookingFinalizationContent() {
           }),
       };
 
-      // 🔍 CONSOLE LOGS DÉTAILLÉS
-      console.log("=== DONNÉES DE RÉSERVATION ===");
-      console.log("📋 Informations client:");
-      console.log({
-        clientName: bookingData.clientName,
-        clientEmail: bookingData.clientEmail,
-        clientPhone: bookingData.clientPhone,
-        clientAddress: bookingData.clientAddress,
-      });
-
-      console.log("🚗 Informations trajet:");
-      console.log({
-        serviceType: bookingData.serviceType,
-        paymentMethod: bookingData.paymentMethod,
-        isOneWay: bookingData.isOneWay,
-        trajetAeroportId: bookingData.trajetAeroportId,
-      });
-
-      console.log("📅 Dates et heures ALLER:");
-      console.log({
-        pickupDateAller: bookingData.pickupDateAller,
-        pickupTimeAller: bookingData.pickupTimeAller,
-        departureTime: bookingData.departureTime,
-        arrivalTime: bookingData.arrivalTime,
-      });
-
       if (tripInfo?.type === "round_trip") {
-        console.log("📅 Dates et heures RETOUR:");
-        console.log({
-          pickupDateRetour: bookingData.pickupDateRetour,
-          pickupTimeRetour: bookingData.pickupTimeRetour,
-          departureTimeRetour: bookingData.departureTimeRetour,
-          arrivalTimeRetour: bookingData.arrivalTimeRetour,
-        });
       }
 
-      console.log("✈️ Informations vol:");
-      console.log({
-        flightNumber: bookingData.flightNumber,
-      });
-
-      console.log("🎒 Options supplémentaires ALLER:");
-      console.log({
-        adresseSupplement: bookingData.adresseSupplement,
-        escalesAller: escalesAller.filter((e) => e.trim() !== ""),
-        siegeBebes: bookingData.siegeBebes,
-        animalDeCompagnie: bookingData.animalDeCompagnie,
-      });
-
       if (tripInfo?.type === "round_trip") {
-        console.log("🎒 Options supplémentaires RETOUR:");
-        console.log({
-          adresseSupplementRetour: bookingData.adresseSupplementRetour,
-          escalesRetour: escalesRetour.filter((e) => e.trim() !== ""),
-          siegeBebesRetour: bookingData.siegeBebesRetour,
-          animalDeCompagnieRetour: bookingData.animalDeCompagnieRetour,
-        });
       }
-
-      console.log("💬 Demandes spéciales:");
-      console.log({
-        specialRequests: bookingData.specialRequests,
-      });
-
-      console.log("📤 DONNÉES COMPLÈTES ENVOYÉES À L'API:");
-      console.log(JSON.stringify(bookingData, null, 2));
 
       // Appel API via proxy
       const response = await fetch(
@@ -701,9 +640,6 @@ function BookingFinalizationContent() {
       );
 
       const result = await response.json();
-      console.log("📥 RÉPONSE DE L'API:");
-      console.log("Status:", response.status);
-      console.log("Response:", JSON.stringify(result, null, 2));
 
       // Vérifier le succès selon la structure de réponse montrée
       if (response.ok && (result.status === 201 || result.status === 200)) {

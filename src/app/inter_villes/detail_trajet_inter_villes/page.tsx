@@ -15,8 +15,8 @@ import {
   X,
 } from "lucide-react";
 import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import VehicleListe from "@/components/VehicleListe";
+import FooterV2 from "@/components/FooterV2";
 
 // Types
 type DropdownType = string | null;
@@ -491,7 +491,6 @@ function InterVilleDetailContent() {
     if (trajetParam) {
       try {
         const parsed = JSON.parse(trajetParam);
-        console.log("Trajet inter-villes reçu avec ID:", parsed.id);
         setTrajetData(parsed);
       } catch (error) {
         console.error("Erreur parsing trajet data:", error);
@@ -518,7 +517,6 @@ function InterVilleDetailContent() {
       const selectedCategory = vehicleCategories.find(
         (cat) => cat.id === vehicleCategory
       );
-      const _categoryName = selectedCategory ? selectedCategory.name : "";
 
       // Mapper le type de véhicule avec la catégorie API (même mapping que InterCitySearchComponent)
       const categoryMap: { [key: string]: string } = {
@@ -531,11 +529,6 @@ function InterVilleDetailContent() {
 
       const vehiculeCategorie = categoryMap[vehicleCategory] || "";
 
-      //   console.log(🔍 Recherche de trajets inter-villes...);
-      //   console.log(Départ: ${trajetData.villeDepart.name} (ID: ${trajetData.villeDepart.id}));
-      //   console.log(Arrivée: ${trajetData.villeArrivee.name} (ID: ${trajetData.villeArrivee.id}));
-      //   console.log(Catégorie: ${vehiculeCategorie});
-
       // Construire l'URL avec les query parameters
       const params = new URLSearchParams({
         villeDepartId: trajetData.villeDepart.id.toString(),
@@ -545,8 +538,6 @@ function InterVilleDetailContent() {
 
       const url = `https://api.mysubito.net/v1/trajet-inter-ville?${params.toString()}`;
 
-      //   console.log('🔍 Requête API trajets:', url);
-
       // Utiliser GET au lieu de POST
       const response = await fetch(url, {
         method: "GET",
@@ -555,8 +546,6 @@ function InterVilleDetailContent() {
         },
       });
 
-      console.log("📡 Status de la réponse:", response.status);
-
       if (!response.ok) {
         const errorText = await response.text();
         console.error("❌ Erreur de réponse:", errorText);
@@ -564,25 +553,24 @@ function InterVilleDetailContent() {
       }
 
       const result = await response.json();
-      console.log("✅ Réponse API trajets:", result);
 
       if (result.status === 200 && result.data && result.data.list) {
         const vehiclesList = result.data.list;
         // console.log(✅ ${vehiclesList.length} trajets/véhicules trouvés);
 
         // Afficher les détails de chaque trajet
-        vehiclesList.forEach((trajet: TrajetInterVille, index: number) => {
-          console.log(`
-Trajet ${index + 1}:
-- ID: ${trajet.id}
-- Véhicule: ${trajet.vehicule.marque} ${trajet.vehicule.model}
-- Catégorie: ${trajet.vehicule.categorie}
-- Prix Aller Simple: ${trajet.prixAllerSimple} FCFA
-- Prix Aller-Retour: ${trajet.prixAllerRetour} FCFA
-- Places: ${trajet.vehicule.nombrePlace}
-- Bagages: ${trajet.vehicule.petitBagage} petits, ${trajet.vehicule.grandBagage} grands
-          `);
-        });
+        //         vehiclesList.forEach((trajet: TrajetInterVille, index: number) => {
+        //           console.log(`
+        // Trajet ${index + 1}:
+        // - ID: ${trajet.id}
+        // - Véhicule: ${trajet.vehicule.marque} ${trajet.vehicule.model}
+        // - Catégorie: ${trajet.vehicule.categorie}
+        // - Prix Aller Simple: ${trajet.prixAllerSimple} FCFA
+        // - Prix Aller-Retour: ${trajet.prixAllerRetour} FCFA
+        // - Places: ${trajet.vehicule.nombrePlace}
+        // - Bagages: ${trajet.vehicule.petitBagage} petits, ${trajet.vehicule.grandBagage} grands
+        //           `);
+        //         });
 
         setVehiclesList(vehiclesList);
         setShowResults(true);
@@ -595,7 +583,6 @@ Trajet ${index + 1}:
           });
         }, 100);
       } else {
-        console.log("⚠ Aucun trajet trouvé");
         setVehiclesList([]);
         setShowResults(true);
       }
@@ -815,7 +802,7 @@ Trajet ${index + 1}:
         </div>
       )}
 
-      <Footer />
+      <FooterV2 />
     </div>
   );
 }

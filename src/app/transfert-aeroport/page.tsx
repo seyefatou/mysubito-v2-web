@@ -2,11 +2,10 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-// import VillesDispo from "@/components/Villes-dispo";
 import VehicleList from "@/components/VehiclesList";
-import Footer from "@/components/Footer";
 import HeroSectionTransfertAeroport from "@/components/HeroSection-transfert-aeroport";
 import VillesDispo from "@/components/Villes-disponible";
+import FooterV2 from "@/components/FooterV2";
 
 // Interface pour les locations
 // Interface pour les trajets aéroport
@@ -121,7 +120,8 @@ export default function TransfertAeroport() {
               departureDate: params.departureDate
                 ? new Date(params.departureDate)
                 : null,
-              tripType: (params.tripType as "one_way" | "round_trip") || "one_way",
+              tripType:
+                (params.tripType as "one_way" | "round_trip") || "one_way",
               tripDirection: "aeroport" as const,
               fromAirport: params.airportDirection === "from_airport",
             },
@@ -255,7 +255,7 @@ export default function TransfertAeroport() {
       </div>
 
       {/* Footer */}
-      <Footer />
+      <FooterV2 />
     </div>
   );
 }

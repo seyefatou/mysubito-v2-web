@@ -78,13 +78,16 @@ export default function RegisterPage() {
                   throw new Error("Erreur API géocodage");
                 }
               } catch (geoError) {
-                console.log("Erreur géocodage, utilisation de l'IP", geoError);
+                console.error(
+                  "Erreur géocodage, utilisation de l'IP",
+                  geoError
+                );
                 await detectByIP();
               }
               setIsLoadingLocation(false);
             },
             async (error) => {
-              console.log(
+              console.error(
                 "Géolocalisation refusée, utilisation de l'IP",
                 error
               );
@@ -97,11 +100,10 @@ export default function RegisterPage() {
             }
           );
         } else {
-          console.log("Géolocalisation non supportée, utilisation de l'IP");
           await detectByIP();
         }
       } catch {
-        console.log("Erreur de détection de localisation");
+        console.error("Erreur de détection de localisation");
         setIsLoadingLocation(false);
       }
     };
@@ -131,7 +133,7 @@ export default function RegisterPage() {
           throw new Error("Erreur API IP");
         }
       } catch (error) {
-        console.log("Erreur détection par IP:", error);
+        console.error("Erreur détection par IP:", error);
       } finally {
         setIsLoadingLocation(false);
       }

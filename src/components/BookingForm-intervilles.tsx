@@ -827,7 +827,6 @@ function TripTypeToggle({
               Type de trajet
             </span>
             <div className="flex items-center gap-2 mt-1">
-              <span className="text-xs text-gray-600">Aller simple</span>
               <button
                 type="button"
                 onClick={(e) => {
@@ -845,7 +844,9 @@ function TripTypeToggle({
                   }`}
                 />
               </button>
-              <span className="text-xs text-gray-600">Aller retour</span>
+              <span className="text-xs text-gray-600">
+                {value === "one_way" ? "Aller simple" : "Aller retour"}
+              </span>
             </div>
           </div>
         </div>
@@ -924,6 +925,64 @@ export default function BookingFormIntervilles({
     [key: string]: boolean;
   }>({});
   const [showValidationPopup, setShowValidationPopup] = useState(false);
+
+  // Gestion du pays sélectionné (liée à localStorage.selectedCountry)
+  const [selectedCountryName, setSelectedCountryName] =
+    useState<string>("Sénégal");
+
+  const regions = [
+    {
+      id: 1,
+      name: "Sénégal",
+      code: "SN",
+      flag: "🇸🇳",
+      description: "Dakar et ses environs",
+      isActive: true,
+    },
+    {
+      id: 2,
+      name: "Côte d'Ivoire",
+      code: "CI",
+      flag: "🇨🇮",
+      description: "Abidjan et ses environs",
+      isActive: true,
+    },
+  ];
+
+  // Charger le pays initial depuis localStorage
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("selectedCountry");
+      if (stored) {
+        if (stored.startsWith("{")) {
+          const data = JSON.parse(stored);
+          if (data?.name) setSelectedCountryName(data.name);
+        } else if (stored.trim().length > 0) {
+          setSelectedCountryName(stored.trim());
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const updateSelectedCountry = (countryName: string) => {
+    setSelectedCountryName(countryName);
+    // Trouver l'objet région complet et le stocker tel quel
+    try {
+      const regionObj = (typeof regions !== "undefined" ? regions : []).find(
+        (r: { name: string }) => r.name === countryName
+      );
+      const valueToStore = regionObj || { name: countryName };
+      localStorage.setItem("selectedCountry", JSON.stringify(valueToStore));
+    } catch {
+      localStorage.setItem(
+        "selectedCountry",
+        JSON.stringify({ name: countryName })
+      );
+    }
+    window.dispatchEvent(new Event("countryChanged"));
+  };
 
   // Synchroniser automatiquement les villes de retour quand aller-retour est sélectionné
   useEffect(() => {
@@ -1299,7 +1358,9 @@ export default function BookingFormIntervilles({
       fieldIndex: number,
       isReturn: boolean = false
     ) => {
-      const isDateField = typeof fieldKey === "string" && fieldKey.toLowerCase().includes("datetime");
+      const isDateField =
+        typeof fieldKey === "string" &&
+        fieldKey.toLowerCase().includes("datetime");
       const _isReturnField = isReturn && roundTrip === "round_trip";
 
       if (isDateField) {
@@ -1401,13 +1462,38 @@ export default function BookingFormIntervilles({
         <div className="bg-white  bord rounded-t-4xl max-sm:rounded-t-2xl max-sm:pt-2 p-2 sm:p-3 w-full lg:w-auto">
           <div className="flex flex-col gap-3 sm:gap-4">
             {/* Type de trajet */}
-            <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 justify-start">
+            <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 justify-start items-center">
               <div className="px-3 sm:px-4 py-2 flex text-xs sm:text-sm items-center gap-1 sm:gap-2 whitespace-nowrap rounded-full font-semibold bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white">
                 <Icon
                   icon="lets-icons:road-fill"
                   className="w-4 h-4 sm:w-5 sm:h-5"
                 />
                 <span className=" ">Inter-Villes</span>
+              </div>
+
+              {/* Sélecteur de pays en radio */}
+              <div className="flex items-center gap-2">
+                {/* <span className="text-xs text-gray-600 hidden sm:block">
+                  Pays:
+                </span> */}
+                <div className="flex gap-1">
+                  {regions.map((r) => (
+                    <button
+                      key={r.code}
+                      type="button"
+                      onClick={() => updateSelectedCountry(r.name)}
+                      className={`px-2 py-1 text-xs sm:text-sm rounded-full border transition-all ${
+                        selectedCountryName === r.name
+                          ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white border-transparent"
+                          : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
+                      }`}
+                      title={r.name}
+                    >
+                      <span className="text-sm">{r.flag}</span>
+                      {/* <span className="hidden sm:inline ml-1">{r.name}</span> */}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
