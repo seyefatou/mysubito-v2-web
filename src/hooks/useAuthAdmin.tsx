@@ -84,8 +84,6 @@ export function AuthAdminProvider({ children }: { children: ReactNode }) {
 
       // Mettre à jour l'état local
       setUser(null);
-
-      console.log("Déconnexion via useAuthAdmin réussie");
     } catch (error) {
       console.error("Erreur lors de la déconnexion via useAuthAdmin:", error);
     }
@@ -96,7 +94,6 @@ export function AuthAdminProvider({ children }: { children: ReactNode }) {
     try {
       // Simulation de mise à jour du profil admin
       // Ici vous pourriez appeler une API pour mettre à jour le profil
-      console.log("Mise à jour du profil admin:", data);
 
       // Simuler une réponse de succès avec un objet ApiUser complet
       const updatedUser: Admin = {
@@ -130,7 +127,6 @@ export function AuthAdminProvider({ children }: { children: ReactNode }) {
     try {
       // Simulation de réinitialisation du mot de passe
       // Ici vous pourriez appeler une API pour réinitialiser le mot de passe
-      console.log("Demande de réinitialisation du mot de passe:", data);
 
       // Simuler une réponse de succès avec un objet User valide
       const response: ResetPasswordResponse = {

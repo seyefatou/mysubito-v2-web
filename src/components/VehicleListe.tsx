@@ -106,8 +106,6 @@ export default function VehicleListe({
     // ⚠ MODIFICATION: Utiliser l'ID du trajet original si disponible
     const trajetIdToUse = searchData?.trajetId || trajet.id;
 
-    console.log("Réservation avec trajetId:", trajetIdToUse); // Debug
-
     // Préparer les données du trajet
     const tripInfo = {
       id: trajetIdToUse, // ⚠ IMPORTANT: Inclure l'ID du trajet
@@ -158,19 +156,19 @@ export default function VehicleListe({
   // Fonction pour obtenir le label des bagages
   const getBaggageLabel = (petitBagage: number, grandBagage: number) => {
     const parts = [];
-    
+
     if (petitBagage > 0) {
       parts.push(`${petitBagage} petit${petitBagage > 1 ? "s" : ""} (10kg)`);
     }
-    
+
     if (grandBagage > 0) {
       parts.push(`${grandBagage} grand${grandBagage > 1 ? "s" : ""} (23kg)`);
     }
-    
+
     if (parts.length === 0) {
       return "Aucun bagage";
     }
-    
+
     return parts.join(", ");
   };
 

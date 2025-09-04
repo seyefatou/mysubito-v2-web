@@ -1096,16 +1096,12 @@ export default function TransferSearchComponent({
         setIsLoadingLocations(true);
         setLocationsError(null);
 
-        console.log("🚀 Chargement des villes depuis l'API...");
-
         const response = await fetch("https://api.mysubito.net/v1/villes", {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
           },
         });
-
-        console.log("📡 Status de la réponse:", response.status);
 
         if (!response.ok) {
           const errorText = await response.text();
@@ -1114,11 +1110,8 @@ export default function TransferSearchComponent({
         }
 
         const result: VillesAPIResponse = await response.json();
-        console.log("✅ Données reçues:", result);
-
         if (result.status === 200 && result.data && result.data.list) {
           setLocations(result.data.list);
-          console.log(`✅ ${result.data.list.length} villes chargées`);
         } else {
           throw new Error("Format de réponse invalide");
         }
@@ -1177,7 +1170,6 @@ export default function TransferSearchComponent({
         vehiclesList: [],
         searchDetails: undefined,
       });
-      console.log("🔍 Réinitialisation du formulaire", vehiculeliste);
     }
   };
 
@@ -1239,15 +1231,6 @@ export default function TransferSearchComponent({
 
       if (departLocation && arrivalLocation && categoryName) {
         try {
-          console.log("🔍 Recherche de trajets...");
-          console.log(
-            `Départ: ${departLocation.name} (ID: ${departLocation.id})`
-          );
-          console.log(
-            `Arrivée: ${arrivalLocation.name} (ID: ${arrivalLocation.id})`
-          );
-          console.log(`Catégorie: ${categoryName}`);
-
           // Construire l'URL avec les paramètres
           const params = new URLSearchParams({
             villeDepartId: departLocation.id.toString(),
@@ -1265,8 +1248,6 @@ export default function TransferSearchComponent({
             }
           );
 
-          console.log("📡 Status de la réponse:", response.status);
-
           if (!response.ok) {
             const errorText = await response.text();
             console.error("❌ Erreur de réponse:", errorText);
@@ -1274,32 +1255,14 @@ export default function TransferSearchComponent({
           }
 
           const result: TrajetsAPIResponse = await response.json();
-          console.log("✅ Trajets trouvés:", result);
 
           if (result.status === 200 && result.data && result.data.list) {
             foundVehicles = result.data.list;
             setVehiculeliste(foundVehicles);
-            console.log(`✅ ${foundVehicles.length} trajets/véhicules trouvés`);
 
             // Afficher les détails dans la console
-            foundVehicles.forEach((trajet, index) => {
-              console.log(`
-Trajet ${index + 1}:
-- ID: ${trajet.id}
-- Véhicule: ${trajet.vehicule.marque} ${trajet.vehicule.model}
-- Catégorie: ${trajet.vehicule.categorie}
-- Prix Aller Simple: ${trajet.prixAllerSimple}€
-- Prix Aller-Retour: ${trajet.prixAllerRetour}€
-- Places: ${trajet.vehicule.nombrePlace}
-- Bagages: ${trajet.vehicule.petitBagage} petits, ${trajet.vehicule.grandBagage} grands
-- Climatisation: ${trajet.vehicule.climatisation ? "Oui" : "Non"}
-- Prix siège bébé: ${trajet.prixSiegeBebe}€
-- Prix animal de compagnie: ${trajet.prixAnimalCompagnie}€
-              `);
-            });
           } else {
             setVehiculeliste([]);
-            console.log("⚠️ Aucun trajet trouvé");
           }
         } catch (error) {
           console.error("❌ Erreur lors de la recherche de trajets:", error);

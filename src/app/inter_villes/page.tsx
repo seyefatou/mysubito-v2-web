@@ -203,13 +203,7 @@ export default function HomePage() {
   ); // Tableau de dépendances vide car la fonction ne dépend d'aucune valeur externe
 
   // Vérifier que handleSearch est bien une fonction
-  useEffect(() => {
-    console.log(
-      "HomePage - handleSearch est-il une fonction?",
-      typeof handleSearch === "function"
-    );
-    console.log("HomePage - handleSearch:", handleSearch);
-  }, [handleSearch]);
+  useEffect(() => {}, [handleSearch]);
 
   // Charger les données de recherche depuis localStorage au montage
   useEffect(() => {

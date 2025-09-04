@@ -220,8 +220,6 @@ export default function Header() {
     },
   ];
 
-  console.log(pathname.startsWith("/autres"));
-
   return (
     <header
       className={`fixed top-0 left-0 w-full max-sm:bg-gradient-to-bl  max-sm:from-[#f24c74]  max-sm:to-[#f67773]  max-sm:shadow-lg sm:h-4 rounded-b-4xl  z-[9999] transition-all duration-300 ${

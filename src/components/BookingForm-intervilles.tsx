@@ -905,10 +905,6 @@ export default function BookingFormIntervilles({
       const defaultCity1 = cities[0] || "Dakar";
       const defaultCity2 = cities[1] || "Touba";
 
-      console.log("📍 Mise à jour des champs de départ/arrivée:");
-      console.log("🚀 Départ:", defaultCity1);
-      console.log("🎯 Arrivée:", defaultCity2);
-
       setFormData((prev) => {
         return {
           ...prev,
@@ -1013,7 +1009,6 @@ export default function BookingFormIntervilles({
             const countryData = JSON.parse(selectedCountry);
             if (countryData.name) {
               paysParam = `?pays=${encodeURIComponent(countryData.name)}`;
-              console.log("Pays récupéré du localStorage:", countryData.name);
             }
           }
         } catch (error) {
@@ -1024,11 +1019,12 @@ export default function BookingFormIntervilles({
       // Utiliser le pays par défaut si aucun pays n'est sélectionné
       if (!paysParam) {
         paysParam = "?pays=Sénégal";
-        console.log("Aucun pays sélectionné, utilisation du défaut: Sénégal");
       }
 
+      const API_BASE_URL =
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/v1";
       const response = await axios.get(
-        `https://api.mysubito.net/v1/villes${paysParam}`
+        `${API_BASE_URL}/villes${paysParam}&pageSize=40&page=1&trajet=inter-ville`
       );
 
       if (response.data.status === 200) {
@@ -1039,22 +1035,12 @@ export default function BookingFormIntervilles({
           .filter((city: City) => !city.isAeroport)
           .map((city: City) => city.name);
 
-        // const airportsList = allCities
-        //   .filter((city: City) => city.isAeroport)
-        //   .map((city: City) => city.name);
-
-        console.log("🏙️ Nouvelles villes chargées:", citiesList);
-        // console.log("✈️ Nouveaux aéroports chargés:", airportsList);
-
         setCities(citiesList);
         // setAirports(airportsList);
 
         // Forcer la mise à jour des champs après avoir défini les nouvelles villes
         if (citiesList.length > 1) {
           setTimeout(() => {
-            console.log(
-              "🔄 Forçage de la mise à jour des champs après changement de pays"
-            );
             updateFormDataForInterCity();
           }, 100);
         }
@@ -1094,17 +1080,11 @@ export default function BookingFormIntervilles({
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === "selectedCountry") {
-        console.log(
-          "🌍 Pays changé dans localStorage, rechargement des villes..."
-        );
         fetchCities();
       }
     };
 
     const handleCountryChange = () => {
-      console.log(
-        "🌍 Événement countryChanged détecté, rechargement des villes..."
-      );
       fetchCities();
     };
 
@@ -1123,17 +1103,12 @@ export default function BookingFormIntervilles({
   // Mettre à jour les valeurs quand les villes sont chargées ou quand le pays change
   useEffect(() => {
     if (!isLoadingCities && cities.length > 0) {
-      console.log("🔄 Mise à jour automatique des champs pour le nouveau pays");
-      console.log("🏙️ Villes disponibles:", cities);
       updateFormDataForInterCity();
     }
   }, [isLoadingCities, updateFormDataForInterCity, cities]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("🚀 BookingForm submit triggered");
-    console.log("📋 Form data:", formData);
-    console.log("🔄 Round trip:", roundTrip);
 
     // Validation des champs requis
     const requiredFields = ["departureCity", "arrivalCity", "dateTime"];
@@ -1183,11 +1158,6 @@ export default function BookingFormIntervilles({
       searchParams.append("page", "1");
       searchParams.append("pageSize", "10");
 
-      console.log(
-        "Paramètres de recherche avant API:",
-        searchParams.toString()
-      );
-
       // Ajouter le paramètre pays depuis localStorage
       const selectedCountry = localStorage.getItem("selectedCountry");
       if (selectedCountry && selectedCountry !== "denied") {
@@ -1197,7 +1167,6 @@ export default function BookingFormIntervilles({
             const countryData = JSON.parse(selectedCountry);
             if (countryData.name) {
               searchParams.append("pays", countryData.name);
-              console.log("Pays ajouté aux paramètres:", countryData.name);
             }
           }
         } catch (error) {
@@ -1208,28 +1177,12 @@ export default function BookingFormIntervilles({
       // URL de recherche pour les trajets inter-villes
       const searchUrl = `https://api.mysubito.net/v1/trajet-inter-ville?${searchParams.toString()}`;
 
-      console.log("URL de recherche:", searchUrl);
-      console.log("Paramètres:", {
-        formData,
-        roundTrip,
-        searchParams: searchParams.toString(),
-      });
-
       // Appel API pour la recherche
       setIsSearching(true);
       const response = await axios.get(searchUrl);
 
       if (response.data.status === 200) {
-        console.log("Résultats de recherche:", response.data);
-        console.log("Liste des trajets:", response.data.data.list);
-        console.log("Nombre de trajets:", response.data.data.list.length);
         const trajets = response.data.data.list;
-        console.log(
-          "Type de trajets:",
-          typeof trajets,
-          "Est un array:",
-          Array.isArray(trajets)
-        );
 
         // Convertir l'ID de catégorie en nom
         const vehicleCategories = [
@@ -1248,7 +1201,6 @@ export default function BookingFormIntervilles({
 
         // Si onSearchSubmit est fourni, l'appeler directement
         if (onSearchSubmit) {
-          console.log("📞 Appel de onSearchSubmit avec les résultats");
           onSearchSubmit({
             isValid: true,
             category: "sedan",
@@ -1265,9 +1217,6 @@ export default function BookingFormIntervilles({
             },
           });
         } else {
-          // Fallback : stocker dans localStorage et rediriger
-          console.log("📦 Fallback : stockage localStorage et redirection");
-
           // Stocker les résultats de recherche
           localStorage.setItem("searchResults", JSON.stringify(trajets));
 
@@ -1307,7 +1256,6 @@ export default function BookingFormIntervilles({
           localStorage.setItem("searchTimestamp", Date.now().toString());
 
           // Rediriger vers la page inter-villes
-          console.log("🚗 Redirection vers /inter_villes");
           router.push("/inter_villes");
         }
       }

@@ -87,15 +87,12 @@ const mockDrivers: Driver[] = [
 
 export async function GET(request: NextRequest) {
   try {
-    console.log("🚗 API /api/drivers appelée");
     const { searchParams } = new URL(request.url);
 
     // Paramètres de filtrage
     const isAvailable = searchParams.get("isAvailable");
     const vehicleType = searchParams.get("vehicleType");
     const location = searchParams.get("location");
-
-    console.log("📋 Paramètres reçus:", { isAvailable, vehicleType, location });
 
     // Filtrer les chauffeurs selon les critères
     let filteredDrivers = mockDrivers;
@@ -112,8 +109,6 @@ export async function GET(request: NextRequest) {
         driver.adresse.toLowerCase().includes(location.toLowerCase())
       );
     }
-
-    console.log("✅ Chauffeurs filtrés:", filteredDrivers.length);
 
     return NextResponse.json({
       success: true,

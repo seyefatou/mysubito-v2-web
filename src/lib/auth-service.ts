@@ -1,6 +1,7 @@
 import axios from "axios";
 
-const API_BASE_URL = "https://api.mysubito.net/v1";
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/v1";
 
 // Configuration axios avec intercepteurs
 const apiClient = axios.create({
@@ -179,7 +180,7 @@ export const authService = {
       // Déclencher un événement personnalisé pour notifier les autres composants
       window.dispatchEvent(new CustomEvent("auth:logout"));
 
-      console.log("Déconnexion réussie");
+      return true;
     } catch (error) {
       console.error("Erreur lors de la déconnexion:", error);
     }

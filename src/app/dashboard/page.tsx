@@ -48,6 +48,19 @@ import {
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@radix-ui/react-avatar";
 import { Separator } from "@radix-ui/react-separator";
+import { useRouter } from "next/navigation";
+
+// Interface étendue pour les réservations du dashboard
+interface DashboardBooking extends Omit<Booking, "totalPrice"> {
+  type?: string;
+  from?: string;
+  to?: string;
+  isOneWay?: boolean;
+  icon?: React.ReactNode;
+  totalPrice?: string | number;
+  villeDepart?: { name: string };
+  villeArrivee?: { name: string };
+}
 
 function ClientDashboard() {
   const [activeTab, setActiveTab] = useState("dashboard");
@@ -65,10 +78,16 @@ function ClientDashboard() {
   const [passwordSuccess, setPasswordSuccess] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
 
+  // États pour les réservations
+  const [reservations, setReservations] = useState<DashboardBooking[]>([]);
+  const [loadingReservations, setLoadingReservations] = useState(true);
+  const [reservationsError, setReservationsError] = useState<string | null>(
+    null
+  );
+
   useEffect(() => {
     // Vérifier si l'utilisateur est connecté
     if (!authService.isAuthenticated()) {
-      console.log("Utilisateur non connecté");
       return;
     }
 
@@ -77,13 +96,10 @@ function ClientDashboard() {
     if (currentUser) {
       setUser(currentUser as unknown as User);
     } else {
-      console.log("Aucun utilisateur trouvé");
     }
 
     // Écouter l'événement de déconnexion
-    const handleAuthLogout = () => {
-      console.log("Déconnexion détectée");
-    };
+    const handleAuthLogout = () => {};
 
     window.addEventListener("auth:logout", handleAuthLogout);
 
@@ -92,228 +108,97 @@ function ClientDashboard() {
     };
   }, []);
 
-  // Données mockées pour les réservations avec la vraie structure
-  const reservations = [
-    {
-      id: 1,
-      bookingCode: "BKG-AAD18625",
-      serviceType: "airport_shuttle",
-      type: "Navette Aéroport",
-      clientName: "Fatou Seye",
-      clientEmail: "fatou@example.com",
-      clientPhone: "+221771234567",
-      clientAddress: "Dakar, Sénégal",
-      pickupDate: "2025-08-25",
-      pickupTime: "14:30",
-      pickupLocation: "Dakar, Sénégal",
-      from: "Dakar",
-      to: "AIBD",
-      status: "pending",
-      totalPrice: "5035 FCFA",
-      isOneWay: true,
-      passengers: 1,
-      paymentMethod: "cash",
-      icon: <Plane className="h-5 w-5" />,
-      airportShuttle: {
-        siegeBebes: 1,
-        animalDeCompagnie: false,
-        adresseSupplement: "2",
-        isOneWay: true,
-        trajetAeroport: {
-          prixAllerSimple: 25,
-          prixAllerRetour: 50,
-          prixAdresseSupplementaire: 5,
-          prixSiegeBebe: 5000,
-          prixAnimalCompagnie: 5,
-          villeDepart: {
-            name: "Dakar",
-          },
-          villeArrivee: {
-            name: "AIBD",
-          },
-          vehicule: {
-            marque: "Renault",
-            model: "Googo",
-            nombrePlace: 4,
-            categorie: "Standard",
-          },
+  // Fonction pour récupérer les réservations depuis l'API
+  const fetchReservations = async () => {
+    try {
+      setLoadingReservations(true);
+      setReservationsError(null);
+
+      const token = localStorage.getItem("access_token");
+      if (!token) {
+        throw new Error("Token d'authentification manquant");
+      }
+      const API_BASE_URL =
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/v1";
+      const response = await fetch(`${API_BASE_URL}/bookings/customer`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
-      },
-    },
-    {
-      id: 2,
-      bookingCode: "BKG-BBD18626",
-      serviceType: "airport_shuttle",
-      type: "Navette Aéroport",
-      clientName: `${user?.prenom} ${user?.nom}`,
-      clientEmail: user?.email,
-      clientPhone: user?.telephone,
-      from: "Paris CDG",
-      to: "Paris Centre",
-      pickupDate: "2024-12-28",
-      pickupTime: "09:00",
-      status: "confirmed",
-      totalPrice: "12000 FCFA",
-      isOneWay: false,
-      passengers: 2,
-      paymentMethod: "card",
-      icon: <Plane className="h-5 w-5" />,
-      returnDate: "2024-12-30",
-      returnTime: "18:00",
-      airportShuttle: {
-        siegeBebes: 1,
-        animalDeCompagnie: true,
-        adresseSupplement: "1",
-        siegeBebesRetour: 2,
-        animalDeCompagnieRetour: true,
-        adresseSupplementRetour: "2",
-        isOneWay: false,
-        trajetAeroport: {
-          prixAllerSimple: 6000,
-          prixAllerRetour: 11000,
-          prixAdresseSupplementaire: 100,
-          prixSiegeBebe: 150,
-          prixAnimalCompagnie: 200,
-          villeDepart: {
-            name: "Paris CDG",
-          },
-          villeArrivee: {
-            name: "Paris Centre",
-          },
-          vehicule: {
-            marque: "Mercedes",
-            model: "Vito",
-            nombrePlace: 7,
-            categorie: "Premium",
-          },
-        },
-      },
-    },
-    {
-      id: 3,
-      bookingCode: "BKG-CCD18627",
-      serviceType: "inter_city",
-      type: "Transfert Inter-ville",
-      clientName: `${user?.prenom} ${user?.nom}`,
-      clientEmail: user?.email,
-      clientPhone: user?.telephone,
-      from: "Lyon",
-      to: "Marseille",
-      pickupDate: "2024-12-30",
-      pickupTime: "10:00",
-      status: "completed",
-      totalPrice: "8500 FCFA",
-      duration: "3 heures",
-      icon: <Navigation className="h-5 w-5" />,
-      passengers: 3,
-      paymentMethod: "cash",
-      isOneWay: true,
-      interCityBooking: {
-        villeDepart: "Lyon",
-        villeArrivee: "Marseille",
-        prix: 8500,
-        trajetInterVille: {
-          prixAllerSimple: 8500,
-          vehicule: {
-            marque: "Peugeot",
-            model: "5008",
-            nombrePlace: 5,
-            categorie: "Confort",
-          },
-        },
-        vehicule: {
-          marque: "Peugeot",
-          model: "5008",
-          nombrePlace: 5,
-          categorie: "Confort",
-        },
-      },
-    },
-    {
-      id: 4,
-      bookingCode: "BKG-DDD18628",
-      serviceType: "airport_shuttle",
-      type: "Navette Aéroport",
-      clientName: `${user?.prenom} ${user?.nom}`,
-      clientEmail: user?.email,
-      clientPhone: user?.telephone,
-      from: "Nice",
-      to: "Aéroport Nice",
-      pickupDate: "2024-11-15",
-      pickupTime: "08:00",
-      status: "completed",
-      totalPrice: "15000 FCFA",
-      isOneWay: true,
-      passengers: 1,
-      paymentMethod: "card",
-      icon: <Plane className="h-5 w-5" />,
-      airportShuttle: {
-        siegeBebes: 0,
-        animalDeCompagnie: false,
-        adresseSupplement: "0",
-        isOneWay: true,
-        trajetAeroport: {
-          prixAllerSimple: 15000,
-          prixAllerRetour: 25000,
-          prixAdresseSupplementaire: 100,
-          prixSiegeBebe: 150,
-          prixAnimalCompagnie: 200,
-          villeDepart: {
-            name: "Nice",
-          },
-          villeArrivee: {
-            name: "Aéroport Nice",
-          },
-          vehicule: {
-            marque: "Renault",
-            model: "Scenic",
-            nombrePlace: 5,
-            categorie: "Standard",
-          },
-        },
-      },
-    },
-    {
-      id: 5,
-      bookingCode: "BKG-EEE18629",
-      serviceType: "inter_city",
-      type: "Transfert Inter-ville",
-      clientName: `${user?.prenom} ${user?.nom}`,
-      clientEmail: user?.email,
-      clientPhone: user?.telephone,
-      from: "Toulouse",
-      to: "Bordeaux",
-      pickupDate: "2024-10-22",
-      pickupTime: "14:00",
-      status: "completed",
-      totalPrice: "9500 FCFA",
-      duration: "2.5 heures",
-      icon: <Navigation className="h-5 w-5" />,
-      passengers: 2,
-      paymentMethod: "cash",
-      isOneWay: true,
-      interCityBooking: {
-        villeDepart: "Toulouse",
-        villeArrivee: "Bordeaux",
-        prix: 9500,
-        trajetInterVille: {
-          prixAllerSimple: 9500,
-          vehicule: {
-            marque: "Citroën",
-            model: "C4 Picasso",
-            nombrePlace: 7,
-            categorie: "Confort",
-          },
-        },
-        vehicule: {
-          marque: "Citroën",
-          model: "C4 Picasso",
-          nombrePlace: 7,
-          categorie: "Confort",
-        },
-      },
-    },
-  ];
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || `Erreur ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      if (data.status === 200 && data.data && data.data.list) {
+        // Transformer les données pour correspondre à l'interface Booking
+        const transformedReservations = data.data.list.map(
+          (booking: DashboardBooking) => ({
+            id: booking.id,
+            bookingCode: booking.bookingCode,
+            serviceType: booking.serviceType,
+            type:
+              booking.serviceType === "airport_shuttle"
+                ? "Navette Aéroport"
+                : "Transfert Inter-ville",
+            clientName: booking.clientName,
+            clientEmail: booking.clientEmail,
+            clientPhone: booking.clientPhone,
+            pickupDate: booking.pickupDate,
+            pickupTime: booking.pickupTime,
+            status: booking.status,
+            totalPrice: `${booking.totalPrice || 0} FCFA`,
+            isOneWay:
+              booking.airportShuttle?.isOneWay ||
+              booking.interCityBooking?.isOneWay ||
+              true,
+            passengers: booking.passengers || 1,
+            paymentMethod: booking.paymentMethod || "cash",
+            from:
+              booking.airportShuttle?.trajetAeroport?.villeDepart?.name ||
+              booking.interCityBooking?.trajetInterVille?.villeDepart?.name,
+            to:
+              booking.airportShuttle?.trajetAeroport?.villeArrivee?.name ||
+              booking.interCityBooking?.trajetInterVille?.villeArrivee?.name,
+            airportShuttle: booking.airportShuttle,
+            interCityBooking: booking.interCityBooking,
+            // Ajouter des icônes selon le type de service
+            icon:
+              booking.serviceType === "airport_shuttle" ? (
+                <Plane className="h-5 w-5" />
+              ) : (
+                <Car className="h-5 w-5" />
+              ),
+          })
+        );
+
+        setReservations(transformedReservations);
+      } else {
+        throw new Error("Format de réponse invalide");
+      }
+    } catch (error) {
+      console.error("Erreur lors de la récupération des réservations:", error);
+      setReservationsError(
+        error instanceof Error ? error.message : "Une erreur est survenue"
+      );
+    } finally {
+      setLoadingReservations(false);
+    }
+  };
+
+  // Charger les réservations au montage du composant
+  useEffect(() => {
+    if (user) {
+      fetchReservations();
+    }
+  }, [user]);
+
+  // Calculer les statistiques réelles à partir des données des réservations
 
   // Calculer les statistiques réelles à partir des données des réservations
   const calculateStats = () => {
@@ -328,13 +213,16 @@ function ClientDashboard() {
     ).length;
 
     // Total des dépenses (extraire les nombres des prix)
-    // Total des dépenses (extraire les nombres des prix des réservations confirmées/complétées)
     const totalExpenses = reservations
       .filter((r) => r.status === "completed")
       .reduce((total, reservation) => {
-        const priceNumber = parseInt(
-          reservation.totalPrice.replace(/[^0-9]/g, "")
-        );
+        // Gérer le cas où totalPrice peut être un string ou un number
+        let priceNumber = 0;
+        if (typeof reservation.totalPrice === "string") {
+          priceNumber = parseInt(reservation.totalPrice.replace(/[^0-9]/g, ""));
+        } else if (typeof reservation.totalPrice === "number") {
+          priceNumber = reservation.totalPrice;
+        }
         return total + (isNaN(priceNumber) ? 0 : priceNumber);
       }, 0);
 
@@ -451,9 +339,11 @@ function ClientDashboard() {
     }
   };
 
+  const router = useRouter();
+
   const handleLogout = () => {
     authService.logout();
-    console.log("Utilisateur déconnecté");
+    router.push("/");
   };
 
   const handleEditProfile = () => {
@@ -464,6 +354,11 @@ function ClientDashboard() {
   const handleCancelEdit = () => {
     setIsEditingProfile(false);
     setEditedUser(null);
+  };
+
+  // Fonction pour formater la date
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString("fr-FR");
   };
 
   const handleSaveProfile = () => {
@@ -1258,7 +1153,7 @@ function ClientDashboard() {
                           </p>
                           <div className="flex items-center space-x-2 text-sm text-muted-foreground">
                             <Calendar className="h-3 w-3" />
-                            <span>{reservation.pickupDate}</span>
+                            <span>{formatDate(reservation.pickupDate)}</span>
                             <Clock className="h-3 w-3" />
                             <span>{reservation.pickupTime}</span>
                           </div>
@@ -1273,7 +1168,9 @@ function ClientDashboard() {
                         </div>
                       </div>
                       <div className="text-right">
-                        <span className={getStatusColor(reservation.status)}>
+                        <span
+                          className={`${getStatusColor(reservation.status)} px-2 rounded-md`}
+                        >
                           {getStatusLabel(reservation.status)}
                         </span>
                         <p className="text-sm font-medium mt-1">
@@ -2089,17 +1986,6 @@ function ClientDashboard() {
                 <CardTitle>Informations importantes</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                <p className="text-sm text-muted-foreground">
-                  • Veuillez vous présenter 15 minutes avant l&apos;heure prévue
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  • Une pièce d&apos;identité sera demandée lors de la prise en
-                  charge
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  • En cas de retard, veuillez nous contacter au +221 77 123 45
-                  67
-                </p>
                 {selectedReservation.status === "pending" && (
                   <p className="text-sm text-yellow-600 font-medium mt-4">
                     ⚠️ Cette réservation est en attente de confirmation. Vous

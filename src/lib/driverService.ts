@@ -178,7 +178,6 @@ export async function fetchDrivers(filters?: DriverFilters): Promise<{
     }
 
     const result = await response.json();
-    console.log("🚗 Réponse API:", result);
 
     // Adapter la réponse de l'API externe au format attendu
     if (result.status === 200 && result.data) {
@@ -225,7 +224,6 @@ export async function fetchDriverById(driverId: number): Promise<{
     }
 
     const result = await response.json();
-    console.log("🚗 Détails chauffeur:", result);
 
     if (result.status === 200 && result.data) {
       return {
@@ -275,10 +273,6 @@ export async function assignDriverToBooking(
         endpoint = `${API_BASE_URL}/bookings/${bookingId}/assign-driver`;
     }
 
-    console.log(
-      `🚗 Assignation chauffeur - Service: ${serviceType}, Endpoint: ${endpoint}`
-    );
-
     const response = await fetch(endpoint, {
       method: "POST",
       headers: {
@@ -293,7 +287,6 @@ export async function assignDriverToBooking(
     }
 
     const result = await response.json();
-    console.log("✅ Réponse assignation:", result);
 
     return result;
   } catch (error) {

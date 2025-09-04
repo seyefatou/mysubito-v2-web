@@ -159,7 +159,6 @@ export default function BookingsPage() {
       const response = await fetchBookings(filters);
 
       if (response.success) {
-        console.log(response.data.bookings);
         setBookings(response.data.bookings);
         setStats(response.data.stats);
         // Synchroniser avec les données de l'API

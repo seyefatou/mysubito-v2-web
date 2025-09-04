@@ -556,21 +556,6 @@ function InterVilleDetailContent() {
 
       if (result.status === 200 && result.data && result.data.list) {
         const vehiclesList = result.data.list;
-        // console.log(✅ ${vehiclesList.length} trajets/véhicules trouvés);
-
-        // Afficher les détails de chaque trajet
-        //         vehiclesList.forEach((trajet: TrajetInterVille, index: number) => {
-        //           console.log(`
-        // Trajet ${index + 1}:
-        // - ID: ${trajet.id}
-        // - Véhicule: ${trajet.vehicule.marque} ${trajet.vehicule.model}
-        // - Catégorie: ${trajet.vehicule.categorie}
-        // - Prix Aller Simple: ${trajet.prixAllerSimple} FCFA
-        // - Prix Aller-Retour: ${trajet.prixAllerRetour} FCFA
-        // - Places: ${trajet.vehicule.nombrePlace}
-        // - Bagages: ${trajet.vehicule.petitBagage} petits, ${trajet.vehicule.grandBagage} grands
-        //           `);
-        //         });
 
         setVehiclesList(vehiclesList);
         setShowResults(true);

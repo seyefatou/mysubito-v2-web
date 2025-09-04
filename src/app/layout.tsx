@@ -12,7 +12,19 @@ export const metadata: Metadata = {
   description:
     "Réservez vos navettes, VTC, vols et hôtels au Sénégal avec MySubito. Transport fiable, rapide et accessible, 24h/24.",
   icons: {
-    icon: "/assets/logo/favicon.png",
+    icon: [
+      { url: "/icon/favicon.ico" },
+      {
+        url: "/icon/android-chrome-192x192.png",
+        sizes: "192x192",
+        type: "image/png",
+      },
+      {
+        url: "/icon/android-chrome-512x512.png",
+        sizes: "512x512",
+        type: "image/png",
+      },
+    ],
   },
   authors: [{ name: "Ismaila Thiaka BADJI" }],
   creator: "Ismaila Thiaka BADJI",
@@ -29,7 +41,7 @@ export const metadata: Metadata = {
     siteName: "MySubito",
     images: [
       {
-        url: "https://mysubito.net/assets/logo/favicon.png",
+        url: "https://media.licdn.com/dms/image/v2/C560BAQGuhySlZ9WDew/company-logo_200_200/company-logo_200_200/0/1630594026936/subito_senegal_logo?e=1759968000&v=beta&t=-Pd2k4hlkvhpkU3YIkVuNXiwcZUXEllUq_F3cOVjd8g",
         width: 1200,
         height: 630,
         alt: "MySubito - Votre solution complète de transport et de voyage au Sénégal",
@@ -44,7 +56,9 @@ export const metadata: Metadata = {
     description:
       "Réservez vos navettes, VTC, vols et hôtels au Sénégal avec MySubito. Transport fiable, rapide et accessible, 24h/24.",
     creator: "@mysubito_net",
-    images: ["https://mysubito.net/assets/logo/favicon.png"],
+    images: [
+      "https://media.licdn.com/dms/image/v2/C560BAQGuhySlZ9WDew/company-logo_200_200/company-logo_200_200/0/1630594026936/subito_senegal_logo?e=1759968000&v=beta&t=-Pd2k4hlkvhpkU3YIkVuNXiwcZUXEllUq_F3cOVjd8g",
+    ],
   },
   robots: {
     index: true,

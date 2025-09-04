@@ -33,7 +33,6 @@ export default function ForgotPasswordForm() {
   });
   const onSubmit = (data: FormValues) => {
     setLoading(true);
-    console.log("data", data);
     toast.success("Code envoyé avec succès");
     setTimeout(() => {
       setLoading(false);

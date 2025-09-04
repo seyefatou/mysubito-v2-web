@@ -1072,7 +1072,6 @@ export default function BookingForm({
             const countryData = JSON.parse(selectedCountry);
             if (countryData.name) {
               paysParam = `?pays=${encodeURIComponent(countryData.name)}`;
-              console.log("Pays récupéré du localStorage:", countryData.name);
             }
           }
         } catch (error) {
@@ -1083,11 +1082,12 @@ export default function BookingForm({
       // Utiliser le pays par défaut si aucun pays n'est sélectionné
       if (!paysParam) {
         paysParam = "?pays=Sénégal";
-        console.log("Aucun pays sélectionné, utilisation du défaut: Sénégal");
       }
 
+      const API_BASE_URL =
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/v1";
       const response = await axios.get(
-        `https://api.mysubito.net/v1/villes${paysParam}`
+        `${API_BASE_URL}/villes${paysParam}&pageSize=40&page=1&trajet=aeroport`
       );
 
       if (response.data.status === 200) {
@@ -1140,17 +1140,11 @@ export default function BookingForm({
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === "selectedCountry") {
-        console.log(
-          "Pays changé dans localStorage, rechargement des villes..."
-        );
         fetchCities();
       }
     };
 
     const handleCountryChange = () => {
-      console.log(
-        "Événement countryChanged détecté, rechargement des villes..."
-      );
       fetchCities();
     };
 
@@ -1179,10 +1173,6 @@ export default function BookingForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("🚀 BookingForm submit triggered");
-    console.log("📋 Form data:", formData);
-    console.log("🎯 Trip type:", tripType);
-    console.log("🔄 Round trip:", roundTrip);
 
     // Validation des champs requis
     const requiredFields = ["departureCity", "arrivalCity", "dateTime"];
@@ -1227,11 +1217,6 @@ export default function BookingForm({
       searchParams.append("page", "1");
       searchParams.append("pageSize", "10");
 
-      console.log(
-        "Paramètres de recherche avant API:",
-        searchParams.toString()
-      );
-
       // Trouver les IDs des villes sélectionnés
       const departureCityData = citiesData.find(
         (city) => city.name === (formData.departureCity as string)
@@ -1257,7 +1242,6 @@ export default function BookingForm({
             const countryData = JSON.parse(selectedCountry);
             if (countryData.name) {
               searchParams.append("pays", countryData.name);
-              console.log("Pays ajouté aux paramètres:", countryData.name);
             }
           }
         } catch (error) {
@@ -1273,30 +1257,12 @@ export default function BookingForm({
         searchUrl = `https://api.mysubito.net/v1/trajet-inter-ville?${searchParams.toString()}`;
       }
 
-      console.log("URL de recherche:", searchUrl);
-      console.log("Paramètres:", {
-        formData,
-        tripType,
-        roundTrip,
-        airportDirection,
-        searchParams: searchParams.toString(),
-      });
-
       // Appel API pour la recherche
       setIsSearching(true);
       const response = await axios.get(searchUrl);
 
       if (response.data.status === 200) {
-        console.log("Résultats de recherche:", response.data);
-        console.log("Liste des trajets:", response.data.data.list);
-        console.log("Nombre de trajets:", response.data.data.list.length);
         const trajets = response.data.data.list;
-        console.log(
-          "Type de trajets:",
-          typeof trajets,
-          "Est un array:",
-          Array.isArray(trajets)
-        );
 
         // Convertir l'ID de catégorie en nom
         const vehicleCategories = [
@@ -1315,7 +1281,6 @@ export default function BookingForm({
 
         // Si onSearchSubmit est fourni, l'appeler directement
         if (onSearchSubmit) {
-          console.log("📞 Appel de onSearchSubmit avec les résultats");
           onSearchSubmit({
             isValid: true,
             category: "sedan",
@@ -1333,7 +1298,6 @@ export default function BookingForm({
           });
         } else {
           // Fallback : stocker dans localStorage et rediriger (pour les autres pages)
-          console.log("📦 Fallback : stockage localStorage et redirection");
           localStorage.setItem("searchResults", JSON.stringify(trajets));
           localStorage.setItem(
             "searchParams",
@@ -1363,10 +1327,8 @@ export default function BookingForm({
 
           // Rediriger vers la page appropriée selon le type de trajet
           if (tripType === "aeroport_shuttle") {
-            console.log("🛫 Redirection vers /transfert-aeroport");
             router.push("/transfert-aeroport");
           } else if (tripType === "inter_city") {
-            console.log("🚗 Redirection vers /inter_villes");
             router.push("/inter_villes");
           }
         }

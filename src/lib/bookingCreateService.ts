@@ -8,6 +8,7 @@ export interface CreateAirportBookingRequest {
   clientEmail?: string;
   clientPhone: string;
   clientAddress: string;
+  customerId?: number;
   pickupDateAller: string;
   pickupTimeAller: string;
   isOneWay: boolean;

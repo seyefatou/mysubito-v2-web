@@ -157,7 +157,6 @@ export default function TransfertAeroport() {
       fromAirport: boolean;
     };
   }) => {
-    console.log("🔍 Recherche soumise:", data);
     setSearchData({
       isValid: data.isValid,
       category: data.category,

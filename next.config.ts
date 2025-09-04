@@ -57,8 +57,6 @@ const nextConfig: NextConfig = {
       {
         source: "/api/proxy/:path*",
         destination: "http://api.mysubito.net/v1/:path*",
-        //destination: 'http://localhost:3000/v1/:path*',
-        // destination: 'https://api.mysubito.net/v1/:path*',
       },
     ];
   },

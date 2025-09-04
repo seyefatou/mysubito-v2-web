@@ -107,8 +107,6 @@ export default function VillesDispo() {
       setLoading(true);
       setError(null);
 
-      console.log("🚀 Appel API via proxy Next.js...");
-
       const response = await fetch(
         "https://api.mysubito.net/v1/trajet-aeroport",
         {
@@ -119,8 +117,6 @@ export default function VillesDispo() {
         }
       );
 
-      console.log("📡 Status de la réponse:", response.status);
-
       if (!response.ok) {
         const errorText = await response.text();
         console.error("❌ Erreur de réponse:", errorText);
@@ -128,8 +124,6 @@ export default function VillesDispo() {
       }
 
       const result = await response.json();
-      console.log("✅ Données reçues:", result);
-
       if (result.status === 200 && result.data && result.data.list) {
         // Transformer les données de l'API au format attendu par le composant
         const transformedData: TrajetTransformed[] = result.data.list.map(
@@ -154,7 +148,6 @@ export default function VillesDispo() {
         );
 
         setTrajets(transformedData);
-        console.log(`✅ ${transformedData.length} trajets chargés`);
       } else {
         throw new Error("Format de réponse invalide");
       }
@@ -175,8 +168,6 @@ export default function VillesDispo() {
 
   // Fonction pour naviguer vers la page de détail
   const handleViewTrajet = (trajet: TrajetTransformed) => {
-    console.log("🔗 Navigation vers le trajet:", trajet.titre);
-
     const trajetData = {
       id: trajet.id,
       titre: trajet.titre,

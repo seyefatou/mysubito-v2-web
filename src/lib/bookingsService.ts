@@ -71,6 +71,7 @@ interface InterCityBooking {
   animalCompagnie: boolean;
   adresseSupplement: boolean;
   specialRequests?: string;
+  isOneWay: boolean;
   trajetInterVille: TrajetInterVille;
 }
 

@@ -885,7 +885,6 @@ export default function InterCitySearchComponent({
     const fetchCities = async () => {
       try {
         setLoadingCities(true);
-        console.log("🚀 Chargement des villes depuis l'API...");
 
         const response = await fetch("https://api.mysubito.net/v1/villes", {
           method: "GET",
@@ -895,8 +894,6 @@ export default function InterCitySearchComponent({
           // PAS de body pour une requête GET !
         });
 
-        console.log("📡 Status de la réponse:", response.status);
-
         if (!response.ok) {
           const errorText = await response.text();
           console.error("❌ Erreur de réponse:", errorText);
@@ -904,7 +901,6 @@ export default function InterCitySearchComponent({
         }
 
         const data: VillesResponse = await response.json();
-        console.log("✅ Données reçues:", data);
 
         if (data.status === 200 && data.data && data.data.list) {
           // Filtrer pour ne garder que les villes qui ne sont pas des aéroports
@@ -913,14 +909,9 @@ export default function InterCitySearchComponent({
           );
 
           setCitiesData(filteredCities); // Stocker les données complètes avec les IDs
-          console.log(
-            `✅ ${filteredCities.length} villes (non-aéroports) chargées`
-          );
 
           // Afficher les villes avec leurs IDs dans la console
-          filteredCities.forEach((ville) => {
-            console.log(`Ville: ${ville.name} (ID: ${ville.id})`);
-          });
+          filteredCities.forEach((ville) => {});
 
           const citiesList = filteredCities
             .map((ville: VilleData) => ville.name)
@@ -981,19 +972,8 @@ export default function InterCitySearchComponent({
 
       if (!departureCityData || !arrivalCityData) {
         console.error("Villes non trouvées dans les données chargées");
-        console.log(
-          "Villes disponibles:",
-          citiesData.map((c) => `${c.name} (ID: ${c.id})`)
-        );
         return [];
       }
-
-      console.log(
-        `Départ: ${departureCityData.name} (ID: ${departureCityData.id})`
-      );
-      console.log(
-        `Arrivée: ${arrivalCityData.name} (ID: ${arrivalCityData.id})`
-      );
 
       // Mapper le type de véhicule sélectionné avec la catégorie API
       let vehiculeCategorie = "";
@@ -1005,7 +985,6 @@ export default function InterCitySearchComponent({
           minibus: "Minibus",
         };
         vehiculeCategorie = categoryMap[departureVehicle] || "";
-        console.log(`Catégorie de véhicule: ${vehiculeCategorie}`);
       }
 
       // Construire l'URL avec les query parameters
@@ -1017,8 +996,6 @@ export default function InterCitySearchComponent({
 
       const url = `https://api.mysubito.net/v1/trajet-inter-ville?${params.toString()}`;
 
-      console.log("🔍 Requête API trajets:", url);
-
       // Utiliser GET au lieu de POST
       const response = await fetch(url, {
         method: "GET",
@@ -1027,8 +1004,6 @@ export default function InterCitySearchComponent({
         },
       });
 
-      console.log("📡 Status de la réponse:", response.status);
-
       if (!response.ok) {
         const errorText = await response.text();
         console.error("❌ Erreur de réponse:", errorText);
@@ -1036,26 +1011,12 @@ export default function InterCitySearchComponent({
       }
 
       const data = await response.json();
-      console.log("✅ Réponse API trajets:", data);
 
       // Retourner la liste des trajets
       const vehiclesList = data.data?.list || [];
-      console.log(`✅ ${vehiclesList.length} trajets/véhicules trouvés`);
 
       // Afficher les détails de chaque trajet
-      vehiclesList.forEach((trajet: TrajetInterVilleData, index: number) => {
-        console.log(`
-Trajet ${index + 1}:
-- ID: ${trajet.id}
-- Véhicule: ${trajet.vehicule.marque} ${trajet.vehicule.model}
-- Catégorie: ${trajet.vehicule.categorie}
-- Prix Aller Simple: ${trajet.prixAllerSimple} FCFA
-- Prix Aller-Retour: ${trajet.prixAllerRetour} FCFA
-- Places: ${trajet.vehicule.nombrePlace}
-- Bagages: ${trajet.vehicule.petitBagage} petits, ${trajet.vehicule.grandBagage} grands
-- Climatisation: ${trajet.vehicule.climatisation ? "Oui" : "Non"}
-        `);
-      });
+      vehiclesList.forEach((trajet: TrajetInterVilleData, index: number) => {});
 
       return vehiclesList;
     } catch (error) {
@@ -1319,14 +1280,8 @@ Trajet ${index + 1}:
 
                   setShowErrors(false);
 
-                  console.log("🚀 Début de la recherche de véhicules...");
-
                   // Récupérer les véhicules disponibles
                   const vehiclesList = await fetchVehicles();
-
-                  console.log(
-                    `📊 Résultat: ${vehiclesList.length} véhicules trouvés`
-                  );
 
                   const searchDataObj: SearchData = {
                     tripType: roundTrip,
@@ -1340,11 +1295,6 @@ Trajet ${index + 1}:
                     vehiclesList: vehiclesList, // Ajouter la liste des véhicules
                   };
 
-                  console.log(
-                    "📤 Envoi des données au composant parent:",
-                    searchDataObj
-                  );
-
                   // Remonter les données de recherche au composant parent
                   if (onSearch && typeof onSearch === "function") {
                     onSearch(searchDataObj);
@@ -1352,7 +1302,6 @@ Trajet ${index + 1}:
                     console.error(
                       "onSearch prop is not defined or is not a function"
                     );
-                    console.log("Search data:", searchDataObj);
                   }
                 }}
                 className={`font-medium px-8 py-3 rounded-full transition-opacity text-base ${

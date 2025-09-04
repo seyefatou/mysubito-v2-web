@@ -24,6 +24,7 @@ import {
 import Image from "next/image";
 import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
+import { authService, User as UserType } from "@/lib/auth-service";
 
 interface Vehicle {
   id: number;
@@ -78,6 +79,8 @@ function BookingFinalizationContent() {
   const [loading, setLoading] = useState(true);
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [currentUser, setCurrentUser] = useState<UserType | null>(null);
+  const [isAuth, setIsAuth] = useState(false);
 
   // Téléphone avec indicatif (par défaut Sénégal +221)
   const [phone, setPhone] = useState("+221 ");
@@ -115,6 +118,7 @@ function BookingFinalizationContent() {
   const [escalesAller, setEscalesAller] = useState([""]);
   const [escalesRetour, setEscalesRetour] = useState([""]);
 
+  // État pour les détails du passager avec initialisation correcte
   const [passengerDetails, setPassengerDetails] = useState({
     firstName: "",
     lastName: "",
@@ -127,6 +131,35 @@ function BookingFinalizationContent() {
     addressRetour: "",
     specialRequests: "",
   });
+
+  useEffect(() => {
+    if (currentUser) {
+      setPassengerDetails((prev) => ({
+        ...prev,
+        firstName: currentUser.prenom || "",
+        lastName: currentUser.nom || "",
+        email: currentUser.email || "",
+        phone: currentUser.telephone || "",
+        address: currentUser.adresse || "",
+      }));
+
+      // Mettre à jour le téléphone avec l'indicatif
+      if (currentUser.telephone) {
+        setPhone(currentUser.telephone);
+      }
+    }
+  }, [currentUser]);
+
+  useEffect(() => {
+    const checkAuth = () => {
+      const user = authService.getCurrentUser();
+      const authenticated = authService.isAuthenticated();
+      setCurrentUser(user);
+      setIsAuth(authenticated);
+    };
+
+    checkAuth();
+  }, []);
 
   useEffect(() => {
     try {
@@ -200,6 +233,24 @@ function BookingFinalizationContent() {
     setPhone(client.phone || "");
     setClientSuggestions([]);
     setShowSuggestions(false);
+  };
+
+  // Fonction pour réinitialiser avec les informations utilisateur connecté
+  const resetToUserInfo = () => {
+    if (currentUser) {
+      setPassengerDetails((prev) => ({
+        ...prev,
+        firstName: currentUser.prenom || "",
+        lastName: currentUser.nom || "",
+        email: currentUser.email || "",
+        phone: currentUser.telephone || "",
+        address: currentUser.adresse || "",
+      }));
+
+      if (currentUser.telephone) {
+        setPhone(currentUser.telephone);
+      }
+    }
   };
 
   // Vérifier si la différence entre aller et retour dépasse 3h
@@ -568,6 +619,7 @@ function BookingFinalizationContent() {
         // Informations de base du trajet
         serviceType: "airport_shuttle",
         paymentMethod: "cash",
+        customerId: currentUser?.id || null,
 
         // Type de trajet
         isOneWay: tripInfo?.type === "one_way",
@@ -627,17 +679,16 @@ function BookingFinalizationContent() {
       if (tripInfo?.type === "round_trip") {
       }
 
-      // Appel API via proxy
-      const response = await fetch(
-        "https://api.mysubito.net/v1/bookings/airport-shuttle",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(bookingData),
-        }
-      );
+      // Appel API via proxyconst API_BASE_URL =
+      const API_BASE_URL =
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/v1";
+      const response = await fetch(`${API_BASE_URL}/bookings/airport-shuttle`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(bookingData),
+      });
 
       const result = await response.json();
 
@@ -927,9 +978,57 @@ function BookingFinalizationContent() {
               <form onSubmit={handleSubmit}>
                 {/* Passenger Details */}
                 <div className="mb-8">
-                  <h3 className="text-xl font-semibold mb-6">
-                    Informations du passager
-                  </h3>
+                  <div className="flex items-center justify-between mb-6">
+                    <h3 className="text-xl font-semibold">
+                      Informations du passager
+                    </h3>
+                    {currentUser && (
+                      <button
+                        type="button"
+                        onClick={resetToUserInfo}
+                        className="flex items-center gap-2 px-3 py-2 text-sm text-[#f24c74] hover:text-[#f67773] border border-[#f24c74] rounded-lg hover:bg-[#f24c74] hover:text-white transition-colors"
+                      >
+                        <svg
+                          className="w-4 h-4"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="2"
+                            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                          />
+                        </svg>
+                        Utiliser mes informations
+                      </button>
+                    )}
+                  </div>
+
+                  {currentUser && (
+                    <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                      <div className="flex items-center gap-2 text-blue-800 text-sm">
+                        <svg
+                          className="w-4 h-4"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="2"
+                            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                          />
+                        </svg>
+                        <span>
+                          Connecté en tant que {currentUser.prenom}{" "}
+                          {currentUser.nom}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                   <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div className="relative">
@@ -1024,7 +1123,13 @@ function BookingFinalizationContent() {
                         <PhoneInput
                           defaultCountry="SN"
                           value={phone}
-                          onChange={(phone) => setPhone(phone)}
+                          onChange={(phone) => {
+                            setPhone(phone);
+                            setPassengerDetails((prev) => ({
+                              ...prev,
+                              phone: phone,
+                            }));
+                          }}
                           className="flex-1 px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-600 text-gray-700"
                           placeholder="77 123 45 67"
                         />
@@ -1367,7 +1472,7 @@ function BookingFinalizationContent() {
                     disabled={
                       !passengerDetails.firstName ||
                       !passengerDetails.lastName ||
-                      !phone ||
+                      !passengerDetails.phone ||
                       !passengerDetails.email ||
                       !passengerDetails.address ||
                       !isAtLeastFourHoursFromNow(tripInfo?.departureDate) ||
