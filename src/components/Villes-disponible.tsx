@@ -71,6 +71,7 @@ interface TrajetTransformed {
     model: string;
     nombrePlace: number;
     climatisation: boolean;
+    categorie: string;
   };
   villeDepart: Ville;
   villeArrivee: Ville;
@@ -142,6 +143,7 @@ export default function VillesDispo() {
               vehicule: {
                 marque: trajet.vehicule.marque,
                 model: trajet.vehicule.model,
+                categorie: trajet.vehicule.categorie,
                 nombrePlace: trajet.vehicule.nombrePlace,
                 climatisation: trajet.vehicule.climatisation,
               },
@@ -244,7 +246,7 @@ export default function VillesDispo() {
           <div className="flex items-center gap-1">
             <Icon icon="mdi:car" className="w-3 h-3 text-white" />
             <span className="text-xs text-white font-medium">
-              {trajet.vehicule.marque}
+              {trajet.vehicule.categorie}
             </span>
           </div>
         </div>
