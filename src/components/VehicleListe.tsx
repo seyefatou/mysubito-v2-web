@@ -88,10 +88,11 @@ export default function VehicleListe({
   // Fonction pour gérer le pluriel des catégories
   const getPluralCategory = (category: string) => {
     const pluralMap: { [key: string]: string } = {
-      Berline: "Berlines",
+      Standard: "Standards",
       Monospace: "Monospace",
+      MonospacePlus: "Monospace +",
+      Minivan: "Minivans",
       Van: "Vans",
-      Minibus: "Minibus",
     };
 
     return pluralMap[category] || `${category}s`; // ✅ interpolation corrigée
@@ -106,17 +107,19 @@ export default function VehicleListe({
     // ⚠ MODIFICATION: Utiliser l'ID du trajet original si disponible
     const trajetIdToUse = searchData?.trajetId || trajet.id;
 
-    // Préparer les données du trajet
+    // Préparer les données du véhicule
     const tripInfo = {
       id: trajetIdToUse, // ⚠ IMPORTANT: Inclure l'ID du trajet
-      type: searchData?.tripType || "one_way",
-      departure: searchData?.departure || "",
-      arrival: searchData?.arrival || "",
-      departureDate: searchData?.departureDate?.toISOString() || "",
-      returnDate: searchData?.returnDate?.toISOString() || "",
+      type: "one_way",
+      departure: trajet.villeDepart.name || "",
+      arrival: trajet.villeArrivee.name || "",
+      departureDate: new Date(
+        new Date().getTime() + 3 * 60 * 60 * 1000
+      ).toISOString(),
+      returnDate: "",
       basePrice: trajet.prixAllerSimple, // TOUJOURS le prix aller simple
       roundTripPrice: trajet.prixAllerRetour, // Prix aller-retour spécifique
-      fromAirport: searchData?.fromAirport || false,
+      fromAirport: trajet.villeDepart.isAeroport,
       // Ajouter les informations de prix supplémentaires
       prixAdresseSupplementaire: trajet.prixAdresseSupplementaire,
       prixSiegeBebe: trajet.prixSiegeBebe,
@@ -126,6 +129,8 @@ export default function VehicleListe({
       villeDepart: trajet.villeDepart,
       villeArrivee: trajet.villeArrivee,
     };
+
+    console.log("tripInfo", tripInfo);
 
     // Préparer les données du véhicule
     const vehicleData = {
@@ -142,13 +147,14 @@ export default function VehicleListe({
       categorie: trajet.vehicule.categorie,
       climatisation: trajet.vehicule.climatisation,
     };
+    console.log("vehicleData", vehicleData);
 
     // Encoder les données pour l'URL
     const queryParams = new URLSearchParams({
       vehicle: JSON.stringify(vehicleData),
       trip: JSON.stringify(tripInfo),
     });
-
+    console.log("queryParams", queryParams);
     // Naviguer vers la page de finalisation
     router.push(`/inter_villes/reservation?${queryParams.toString()}`);
   };

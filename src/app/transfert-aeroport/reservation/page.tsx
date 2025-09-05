@@ -1033,7 +1033,7 @@ function BookingFinalizationContent() {
                     <div className="grid grid-cols-2 gap-4">
                       <div className="relative">
                         <label className="text-sm text-gray-600 mb-1 block">
-                          Prénom *
+                          Prénom <span className="text-red-500">*</span>
                         </label>
                         <input
                           type="text"
@@ -1077,7 +1077,7 @@ function BookingFinalizationContent() {
                       </div>
                       <div>
                         <label className="text-sm text-gray-600 mb-1 block">
-                          Nom *
+                          Nom <span className="text-red-500">*</span>
                         </label>
                         <input
                           type="text"
@@ -1097,7 +1097,7 @@ function BookingFinalizationContent() {
 
                     <div>
                       <label className="text-sm text-gray-600 mb-1 block">
-                        Adresse email *
+                        Adresse email <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="email"
@@ -1116,24 +1116,23 @@ function BookingFinalizationContent() {
 
                     <div>
                       <label className="text-sm text-gray-600 mb-1 block">
-                        Numéro de téléphone *
+                        Numéro de téléphone{" "}
+                        <span className="text-red-500">*</span>
                       </label>
 
-                      <div className="flex">
-                        <PhoneInput
-                          defaultCountry="SN"
-                          value={phone}
-                          onChange={(phone) => {
-                            setPhone(phone);
-                            setPassengerDetails((prev) => ({
-                              ...prev,
-                              phone: phone,
-                            }));
-                          }}
-                          className="flex-1 px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-600 text-gray-700"
-                          placeholder="77 123 45 67"
-                        />
-                      </div>
+                      <PhoneInput
+                        defaultCountry="SN"
+                        value={phone}
+                        onChange={(phone) => {
+                          setPhone(phone);
+                          setPassengerDetails((prev) => ({
+                            ...prev,
+                            phone: phone,
+                          }));
+                        }}
+                        className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f24c74] text-gray-700"
+                        placeholder="77 123 45 67"
+                      />
 
                       <p className="text-xs text-gray-500 mt-1">
                         Format : drapeau + indicatif suivi de votre numéro sans
@@ -1144,7 +1143,7 @@ function BookingFinalizationContent() {
                     {tripInfo && tripInfo.fromAirport === true && (
                       <div>
                         <label className="text-sm text-gray-600 mb-1 block">
-                          Numéro de vol *
+                          Numéro de vol <span className="text-red-500">*</span>
                         </label>
                         <input
                           type="text"
@@ -1164,9 +1163,10 @@ function BookingFinalizationContent() {
 
                     <div>
                       <label className="text-sm text-gray-600 mb-1 block">
-                        Adresse *
+                        Adresse <span className="text-red-500">*</span>
                       </label>
-                      <textarea
+                      <input
+                        type="text"
                         placeholder="Votre adresse complète"
                         value={passengerDetails.address}
                         onChange={(e) =>
@@ -1175,8 +1175,7 @@ function BookingFinalizationContent() {
                             address: e.target.value,
                           }))
                         }
-                        className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f24c74] resize-none"
-                        rows={3}
+                        className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f24c74]"
                         required
                       />
                     </div>
@@ -1192,7 +1191,8 @@ function BookingFinalizationContent() {
                               <label className="text-sm text-gray-600 mb-1 block">
                                 Adresse retour
                               </label>
-                              <textarea
+                              <input
+                                type="text"
                                 placeholder="Adresse de prise en charge pour le retour"
                                 value={passengerDetails.addressRetour}
                                 onChange={(e) =>
@@ -1201,8 +1201,7 @@ function BookingFinalizationContent() {
                                     addressRetour: e.target.value,
                                   }))
                                 }
-                                className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f24c74] resize-none"
-                                rows={3}
+                                className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f24c74]"
                               />
                             </div>
 
@@ -1210,7 +1209,8 @@ function BookingFinalizationContent() {
                             {!tripInfo.fromAirport && (
                               <div>
                                 <label className="text-sm text-gray-600 mb-1 block">
-                                  Numéro de vol (retour) *
+                                  Numéro de vol (retour){" "}
+                                  <span className="text-red-500">*</span>
                                 </label>
                                 <input
                                   type="text"

@@ -7,6 +7,7 @@ import VehicleListe from "@/components/VehicleListe";
 import LocationPermissionPopup from "@/components/LocationPermissionPopup";
 import HeroSectionTransfertInterVilles from "@/components/HeroSection-transfert-inter-villes";
 import FooterV2 from "@/components/FooterV2";
+import VillesDispoInterVille from "@/components/Villes-disponible-inter-ville";
 
 // Interface pour les trajets inter-villes
 interface TrajetInterVille {
@@ -339,7 +340,7 @@ export default function HomePage() {
             ></path>
           </svg>
         </div>
-        <VillesDisponible />
+        <VillesDispoInterVille />
       </div>
 
       {/* Footer */}

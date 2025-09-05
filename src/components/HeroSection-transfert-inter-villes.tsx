@@ -12,8 +12,8 @@ export default function HeroSectionTransfertInterVilles({
 }: {
   onSearchSubmit?: (data: {
     isValid: boolean;
-    category: string;
-    categoryName: string;
+    // category: string;
+    // categoryName: string;
     vehiclesList: unknown[];
     searchDetails: {
       departure: string;

@@ -3,8 +3,8 @@
 import React, { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Header from "@/components/Header";
-import { PhoneInput } from 'react-international-phone';
-import 'react-international-phone/style.css';
+import { PhoneInput } from "react-international-phone";
+import "react-international-phone/style.css";
 import {
   Car,
   MapPin,
@@ -66,8 +66,8 @@ function BookingFinalizationContent() {
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-// les indicatifs globale (par défaut Sénégal +221)
-  const [phone, setPhone] = useState('+221 ');
+  // les indicatifs globale (par défaut Sénégal +221)
+  const [phone, setPhone] = useState("+221 ");
   // Prix des suppléments
   const prices = {
     prixAdresseSupplementaire: 10000,
@@ -426,11 +426,19 @@ function BookingFinalizationContent() {
 
     // Règle: l'heure de prise en charge doit être >= maintenant + 4h
     if (!isAtLeastFourHoursFromNow(tripInfo?.departureDate)) {
-      alert("L'heure de prise en charge doit être au moins 4 heures après l'heure actuelle.");
+      alert(
+        "L'heure de prise en charge doit être au moins 4 heures après l'heure actuelle."
+      );
       return;
     }
-    if (tripInfo?.type === "round_trip" && tripInfo.returnDate && !isAtLeastFourHoursFromNow(tripInfo.returnDate)) {
-      alert("L'heure de prise en charge (retour) doit être au moins 4 heures après l'heure actuelle.");
+    if (
+      tripInfo?.type === "round_trip" &&
+      tripInfo.returnDate &&
+      !isAtLeastFourHoursFromNow(tripInfo.returnDate)
+    ) {
+      alert(
+        "L'heure de prise en charge (retour) doit être au moins 4 heures après l'heure actuelle."
+      );
       return;
     }
 
@@ -447,7 +455,8 @@ function BookingFinalizationContent() {
         if (!tripInfo) throw new Error("Informations du trajet manquantes");
 
         const payload = {
-          clientName: `${passengerDetails.firstName} ${passengerDetails.lastName}`.trim(),
+          clientName:
+            `${passengerDetails.firstName} ${passengerDetails.lastName}`.trim(),
           clientEmail: passengerDetails.email,
           clientPhone: phone,
           clientAddress: passengerDetails.address,
@@ -459,7 +468,9 @@ function BookingFinalizationContent() {
           paymentMethod: "cash",
 
           serviceType: tripInfo.type,
-          adresseSupplement: extrasAller.adresseSupplementaire && escalesAller.filter((e) => e.trim() !== "").length > 0,
+          adresseSupplement:
+            extrasAller.adresseSupplementaire &&
+            escalesAller.filter((e) => e.trim() !== "").length > 0,
           siegeBebes: extrasAller.siegeBebe ? extrasAller.nombreSiegesBebe : 0,
           animalDeCompagnie: extrasAller.animalCompagnie,
           smallBags: vehicle?.petitBagage ?? 0,
@@ -469,16 +480,23 @@ function BookingFinalizationContent() {
           trajetInterVilleId: tripInfo.id as number,
         };
 
-        const response = await fetch(`https://api.mysubito.net/v1/bookings/inter-city`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
+        const response = await fetch(
+          `https://api.mysubito.net/v1/bookings/inter-city`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          }
+        );
 
         const result = await response.json();
 
         if (!response.ok || !(result.status === 201 || result.status === 200)) {
-          throw new Error(result.message || result.error || "Erreur lors de la réservation inter-villes");
+          throw new Error(
+            result.message ||
+              result.error ||
+              "Erreur lors de la réservation inter-villes"
+          );
         }
 
         setShowConfirmationModal(false);
@@ -487,7 +505,8 @@ function BookingFinalizationContent() {
         console.error("Erreur réservation inter-villes:", error);
         const msg = error instanceof Error ? error.message : "Erreur inconnue";
         const errorModal = document.createElement("div");
-        errorModal.className = "fixed inset-0 z-50 flex items-center justify-center bg-[#0000006B] bg-opacity-50";
+        errorModal.className =
+          "fixed inset-0 z-50 flex items-center justify-center bg-[#0000006B] bg-opacity-50";
         errorModal.innerHTML = `
           <div class="bg-white rounded-lg p-8 max-w-md mx-4 text-center">
             <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -606,11 +625,19 @@ function BookingFinalizationContent() {
                     </div>
                     <div className="flex items-center gap-2">
                       <Briefcase size={16} />
-                      <span>{vehicle.petitBagage > 0 ? `${vehicle.petitBagage} petit(s) (10kg)` : "0"}</span>
+                      <span>
+                        {vehicle.petitBagage > 0
+                          ? `${vehicle.petitBagage} petit(s) (10kg)`
+                          : "0"}
+                      </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Luggage size={16} />
-                      <span>{vehicle.grandBagage > 0 ? `${vehicle.grandBagage} grand(s) (23kg)` : "0"}</span>
+                      <span>
+                        {vehicle.grandBagage > 0
+                          ? `${vehicle.grandBagage} grand(s) (23kg)`
+                          : "0"}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -717,7 +744,7 @@ function BookingFinalizationContent() {
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <label className="text-sm text-gray-600 mb-1 block">
-                          Prénom *
+                          Prénom <span className="text-red-500">*</span>
                         </label>
                         <input
                           type="text"
@@ -735,7 +762,7 @@ function BookingFinalizationContent() {
                       </div>
                       <div>
                         <label className="text-sm text-gray-600 mb-1 block">
-                          Nom *
+                          Nom <span className="text-red-500">*</span>
                         </label>
                         <input
                           type="text"
@@ -755,7 +782,7 @@ function BookingFinalizationContent() {
 
                     <div>
                       <label className="text-sm text-gray-600 mb-1 block">
-                        Adresse email *
+                        Adresse email <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="email"
@@ -772,31 +799,32 @@ function BookingFinalizationContent() {
                       />
                     </div>
 
-                     <div>
-                        <label className="text-sm text-gray-600 mb-1 block">
-                          Numéro de téléphone *
-                        </label>
+                    <div>
+                      <label className="text-sm text-gray-600 mb-1 block">
+                        Numéro de téléphone{" "}
+                        <span className="text-red-500">*</span>
+                      </label>
 
-                        <div className="flex">
-                          <PhoneInput
-                            defaultCountry="SN"                 // Pays par défaut
-                            value={phone}                       // Valeur actuelle
-                            onChange={(phone) => setPhone(phone)} // Met à jour le state
-                            className="flex-1 px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-600 text-gray-700"
-                            placeholder="77 123 45 67"
-                          />
-                        </div>
+                      <PhoneInput
+                        defaultCountry="SN"
+                        value={phone}
+                        onChange={(phone) => setPhone(phone)}
+                        className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f24c74] text-gray-700"
+                        placeholder="77 123 45 67"
+                      />
 
-                        <p className="text-xs text-gray-500 mt-1">
-                          Format : drapeau + indicatif suivi de votre numéro sans le 0 initial
-                        </p>
-                      </div>
+                      <p className="text-xs text-gray-500 mt-1">
+                        Format : drapeau + indicatif suivi de votre numéro sans
+                        le 0 initial
+                      </p>
+                    </div>
 
                     <div>
                       <label className="text-sm text-gray-600 mb-1 block">
-                        Adresse *
+                        Adresse <span className="text-red-500">*</span>
                       </label>
-                      <textarea
+                      <input
+                        type="text"
                         placeholder="Votre adresse complète"
                         value={passengerDetails.address}
                         onChange={(e) =>
@@ -805,14 +833,13 @@ function BookingFinalizationContent() {
                             address: e.target.value,
                           }))
                         }
-                        className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f24c74] resize-none"
-                        rows={2}
+                        className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f24c74]"
                         required
                       />
                     </div>
 
                     <div>
-                      <label className="text-sm text-gray-600 mb-1 block flex items-center gap-2">
+                      <label className="text-sm text-gray-600 mb-1 flex items-center gap-2">
                         <MessageSquare size={16} />
                         Demandes spéciales (optionnel)
                       </label>
@@ -1014,12 +1041,17 @@ function BookingFinalizationContent() {
                       !passengerDetails.lastName ||
                       !phone ||
                       !passengerDetails.email ||
-                      !passengerDetails.address || isSubmitting ||
+                      !passengerDetails.address ||
+                      isSubmitting ||
                       !isAtLeastFourHoursFromNow(tripInfo?.departureDate) ||
-                      (tripInfo?.type === 'round_trip' && !!tripInfo.returnDate && !isAtLeastFourHoursFromNow(tripInfo.returnDate))
+                      (tripInfo?.type === "round_trip" &&
+                        !!tripInfo.returnDate &&
+                        !isAtLeastFourHoursFromNow(tripInfo.returnDate))
                     }
                   >
-                    {isSubmitting ? "Confirmation en cours..." : "CONFIRMER LA RÉSERVATION"}
+                    {isSubmitting
+                      ? "Confirmation en cours..."
+                      : "CONFIRMER LA RÉSERVATION"}
                   </button>
 
                   <p className="text-xs text-gray-500 text-center mt-3">

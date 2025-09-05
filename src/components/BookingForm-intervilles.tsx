@@ -242,6 +242,7 @@ function DateTimePicker({
   setActiveDropdown,
   value,
   onChange,
+  onApply,
   required = false,
   error = false,
   minDate = null,
@@ -253,6 +254,7 @@ function DateTimePicker({
   setActiveDropdown: (id: DropdownType) => void;
   value: Date | null;
   onChange: (date: Date) => void;
+  onApply?: () => void;
   required?: boolean;
   error?: boolean;
   minDate?: Date | null;
@@ -544,16 +546,31 @@ function DateTimePicker({
   };
 
   const formatSelectedDateTime = () => {
-    if (!value || !(value instanceof Date)) return "Choisir une date";
+    // Utiliser tempSelectedDate si disponible, sinon value
+    const dateToUse = tempSelectedDay
+      ? new Date(
+          currentMonth.getFullYear(),
+          currentMonth.getMonth(),
+          tempSelectedDay,
+          parseInt(selectedHour),
+          parseInt(selectedMinute),
+          0,
+          0
+        )
+      : value && value instanceof Date
+        ? value
+        : null;
 
-    const day = value.getDate();
-    const month = monthNames[value.getMonth()];
-    const year = value.getFullYear();
-    const hours = value.getHours().toString().padStart(2, "0");
-    const minutes = value.getMinutes().toString().padStart(2, "0");
+    if (!dateToUse) return "Choisir une date";
+
+    const day = dateToUse.getDate();
+    const month = monthNames[dateToUse.getMonth()];
+    const year = dateToUse.getFullYear();
+    const hours = dateToUse.getHours().toString().padStart(2, "0");
+    const minutes = dateToUse.getMinutes().toString().padStart(2, "0");
 
     return isMobile
-      ? `${day.toString().padStart(2, "0")}/${(value.getMonth() + 1).toString().padStart(2, "0")}/${year} ${hours}:${minutes}`
+      ? `${day.toString().padStart(2, "0")}/${(dateToUse.getMonth() + 1).toString().padStart(2, "0")}/${year} ${hours}:${minutes}`
       : `${day} ${month} ${year} à ${hours}:${minutes}`;
   };
 
@@ -643,6 +660,7 @@ function DateTimePicker({
                 Sélectionner la date & heure
                 {isMobile && (
                   <button
+                    type="button"
                     onClick={() => setActiveDropdown(null)}
                     className="p-1"
                   >
@@ -654,6 +672,7 @@ function DateTimePicker({
               <div className="p-4 overflow-y-auto max-h-[calc(85vh-60px)] sm:max-h-[500px]">
                 <div className="flex items-center justify-between mb-4">
                   <button
+                    type="button"
                     onClick={() => handleMonthChange("prev")}
                     className="p-2 sm:p-1 hover:bg-gray-100 rounded-full"
                   >
@@ -664,6 +683,7 @@ function DateTimePicker({
                     {currentMonth.getFullYear()}
                   </span>
                   <button
+                    type="button"
                     onClick={() => handleMonthChange("next")}
                     className="p-2 sm:p-1 hover:bg-gray-100 rounded-full"
                   >
@@ -686,6 +706,7 @@ function DateTimePicker({
                   {days.map((day, index) => (
                     <button
                       key={index}
+                      type="button"
                       onClick={() => day && handleDateSelect(day)}
                       disabled={!day || isDateDisabled(day)}
                       className={`
@@ -774,6 +795,7 @@ function DateTimePicker({
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => {
                     // Créer la date finale avec les heures et minutes sélectionnées
                     const dayToUse =
@@ -791,6 +813,9 @@ function DateTimePicker({
                       0
                     );
                     onChange(finalDate);
+                    if (onApply) {
+                      onApply();
+                    }
                     setActiveDropdown(null);
                   }}
                   className="mt-4 w-full bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white py-3 rounded-full font-medium hover:opacity-90 transition-opacity"
@@ -801,6 +826,41 @@ function DateTimePicker({
             </div>
           </>
         )}
+      </div>
+    </div>
+  );
+}
+
+// ------------------- CityDisplay Component (lecture seule) -------------------
+function CityDisplay({
+  label,
+  city,
+  required = false,
+}: {
+  label: string;
+  city: string;
+  required?: boolean;
+}) {
+  return (
+    <div className="flex items-center flex-1">
+      <div className="field-container w-full relative">
+        <div className="flex items-center gap-1.5 px-3 py-2 w-full rounded-lg bg-gray-50 border border-gray-200">
+          <MapPin className="w-4 h-4 text-gray-400 flex-shrink-0" />
+          <div className="flex flex-col flex-1 min-w-0">
+            <span className="text-xs font-semibold text-gray-400 truncate">
+              {label}
+              {required && <span className="text-red-500 ml-0.5">*</span>}
+            </span>
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className="text-sm font-semibold truncate text-gray-600"
+                title={city}
+              >
+                {city}
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -860,8 +920,8 @@ export default function BookingFormIntervilles({
 }: {
   onSearchSubmit?: (data: {
     isValid: boolean;
-    category: string;
-    categoryName: string;
+    // category: string;
+    // categoryName: string;
     vehiclesList: unknown[];
     searchDetails: {
       departure: string;
@@ -880,12 +940,13 @@ export default function BookingFormIntervilles({
 
   // États pour la gestion des popups et suggestions
   const [activeDropdown, setActiveDropdown] = useState<DropdownType>(null);
+  const [tempSelectedDate, setTempSelectedDate] = useState<Date | null>(null);
   const [formData, setFormData] = useState<{
     [key: string]: string | Date | null;
   }>({
     departureCity: "",
     arrivalCity: "",
-    dateTime: new Date(), // Date d'aujourd'hui
+    dateTime: null, // Pas de date par défaut
     // Champs pour le retour
     returnDepartureCity: "",
     returnArrivalCity: "",
@@ -1113,13 +1174,14 @@ export default function BookingFormIntervilles({
     // Validation des champs requis
     const requiredFields = ["departureCity", "arrivalCity", "dateTime"];
 
-    // Ajouter les champs de retour si c'est un aller-retour
-    if (roundTrip === "round_trip") {
-      requiredFields.push(
-        "returnDepartureCity",
-        "returnArrivalCity",
-        "returnDateTime"
-      );
+    // Pour l'aller-retour, on ne vérifie plus les champs de retour car ils sont automatiques
+    // Les champs returnDepartureCity et returnArrivalCity sont automatiquement remplis
+    // et returnDateTime n'est plus nécessaire
+
+    // Créer une copie des données avec la date temporaire si elle existe
+    const dataToValidate = { ...formData };
+    if (tempSelectedDate) {
+      dataToValidate.dateTime = tempSelectedDate;
     }
 
     // Vérifier si tous les champs requis sont remplis
@@ -1127,9 +1189,13 @@ export default function BookingFormIntervilles({
       // Ignorer le champ tripType car c'est un toggle, pas un champ de saisie
       if (field === "tripType") return false;
 
-      const value = formData[field];
+      const value = dataToValidate[field];
       if (field.includes("dateTime")) {
-        return !value || !(value instanceof Date);
+        // Pour les champs de date, vérifier aussi tempSelectedDate
+        const hasDate =
+          (value && value instanceof Date) ||
+          (field === "dateTime" && tempSelectedDate);
+        return !hasDate;
       }
       return !value || value === "";
     });
@@ -1151,6 +1217,12 @@ export default function BookingFormIntervilles({
 
     // Réinitialiser les erreurs si la validation passe
     setValidationErrors({});
+
+    // Appliquer la date temporaire au formData après validation réussie
+    if (tempSelectedDate) {
+      setFormData((prev) => ({ ...prev, dateTime: tempSelectedDate }));
+      setTempSelectedDate(null);
+    }
 
     try {
       // Préparer les paramètres de recherche selon l'API /trajet-inter-ville
@@ -1175,7 +1247,9 @@ export default function BookingFormIntervilles({
       }
 
       // URL de recherche pour les trajets inter-villes
-      const searchUrl = `https://api.mysubito.net/v1/trajet-inter-ville?${searchParams.toString()}`;
+      const API_BASE_URL =
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/v1";
+      const searchUrl = `${API_BASE_URL}/trajet-inter-ville?${searchParams.toString()}`;
 
       // Appel API pour la recherche
       setIsSearching(true);
@@ -1185,32 +1259,34 @@ export default function BookingFormIntervilles({
         const trajets = response.data.data.list;
 
         // Convertir l'ID de catégorie en nom
-        const vehicleCategories = [
-          { id: "sedan", name: "Berline" },
-          { id: "monospace", name: "Monospace" },
-          { id: "minivan", name: "Minivan" },
-          { id: "van", name: "Van" },
-        ];
+        // const vehicleCategories = [
+        //   { id: "sedan", name: "Berline" },
+        //   { id: "monospace", name: "Monospace" },
+        //   { id: "minivan", name: "Minivan" },
+        //   { id: "van", name: "Van" },
+        // ];
 
-        const selectedCategory = vehicleCategories.find(
-          (cat) => cat.id === "sedan"
-        );
-        const categoryName = selectedCategory
-          ? selectedCategory.name
-          : "Berline";
+        // const selectedCategory = vehicleCategories.find(
+        //   (cat) => cat.id === "sedan"
+        // );
+        // const categoryName = selectedCategory
+        //   ? selectedCategory.name
+        //   : "Berline";
 
         // Si onSearchSubmit est fourni, l'appeler directement
         if (onSearchSubmit) {
           onSearchSubmit({
             isValid: true,
-            category: "sedan",
-            categoryName: categoryName,
+            // category: "sedan",
+            // categoryName: categoryName,
             vehiclesList: trajets,
             searchDetails: {
-              departure: formData.departureCity as string,
-              arrival: formData.arrivalCity as string,
+              departure: dataToValidate.departureCity as string,
+              arrival: dataToValidate.arrivalCity as string,
               departureDate:
-                formData.dateTime instanceof Date ? formData.dateTime : null,
+                dataToValidate.dateTime instanceof Date
+                  ? dataToValidate.dateTime
+                  : null,
               tripType: roundTrip,
               tripDirection: "inter_city" as const,
               fromAirport: false,
@@ -1222,10 +1298,12 @@ export default function BookingFormIntervilles({
 
           // Stocker les paramètres de recherche dans le format attendu par la page inter_villes
           const searchParams = {
-            departure: formData.departureCity as string,
-            arrival: formData.arrivalCity as string,
+            departure: dataToValidate.departureCity as string,
+            arrival: dataToValidate.arrivalCity as string,
             departureDate:
-              formData.dateTime instanceof Date ? formData.dateTime : null,
+              dataToValidate.dateTime instanceof Date
+                ? dataToValidate.dateTime
+                : null,
             returnDate:
               formData.returnDateTime instanceof Date
                 ? formData.returnDateTime
@@ -1243,10 +1321,10 @@ export default function BookingFormIntervilles({
                 : null,
             // Ajouter les IDs des villes pour le filtrage côté client
             villeDepartId: citiesData.find(
-              (city) => city.name === (formData.departureCity as string)
+              (city) => city.name === (dataToValidate.departureCity as string)
             )?.id,
             villeArriveeId: citiesData.find(
-              (city) => city.name === (formData.arrivalCity as string)
+              (city) => city.name === (dataToValidate.arrivalCity as string)
             )?.id,
           };
 
@@ -1270,13 +1348,35 @@ export default function BookingFormIntervilles({
     (fieldName: string, value: string | Date | null) => {
       setFormData((prev) => ({ ...prev, [fieldName]: value }));
 
-      // Effacer l'erreur de validation pour ce champ
-      if (validationErrors[fieldName]) {
+      // Effacer l'erreur de validation pour ce champ seulement si ce n'est pas un champ de date
+      // Les champs de date seront validés seulement lors du clic sur Rechercher
+      if (
+        !fieldName.toLowerCase().includes("datetime") &&
+        validationErrors[fieldName]
+      ) {
         setValidationErrors((prev) => ({ ...prev, [fieldName]: false }));
       }
     },
     [validationErrors]
   );
+
+  // Fonction spéciale pour la sélection de date qui ne met pas à jour formData immédiatement
+  const handleDateSelection = useCallback(
+    (fieldName: string, value: Date | null) => {
+      // Stocker la date temporairement sans mettre à jour formData
+      setTempSelectedDate(value);
+
+      // Ne pas effacer les erreurs de validation ici - seulement lors du clic sur Rechercher
+    },
+    []
+  );
+
+  // Fonction pour appliquer la date sélectionnée au formData
+  const applyDateSelection = useCallback((_fieldName: string) => {
+    // Ne pas mettre à jour formData immédiatement
+    // La date temporaire sera appliquée seulement lors du clic sur "Rechercher"
+    // Ne pas effacer les erreurs de validation ici - seulement lors du clic sur Rechercher
+  }, []);
 
   const fieldLabels = [
     "Point de départ",
@@ -1327,9 +1427,11 @@ export default function BookingFormIntervilles({
                     ? (formData[fieldKey] as Date)
                     : null
                 }
-                onChange={(date) =>
-                  fieldKey && handleInputChange(fieldKey, date)
+                onChange={
+                  (date) => fieldKey && handleDateSelection(fieldKey, date)
+                  // fieldKey && handleInputChange(fieldKey, date)
                 }
+                onApply={() => fieldKey && applyDateSelection(fieldKey)}
                 required
                 error={fieldKey ? validationErrors[fieldKey] || false : false}
                 minDate={
@@ -1355,10 +1457,28 @@ export default function BookingFormIntervilles({
         );
       }
 
-      // Pour les champs de ville (toujours des villes pour les trajets inter-villes)
-      const _isAirportField = Boolean(fieldKey && fieldKey.includes("City"));
+      // Pour les champs de ville/aéroport
+      const isAirportField = Boolean(fieldKey && fieldKey.includes("City"));
+
+      // Si c'est un champ de retour, utiliser CityDisplay (lecture seule)
+      if (isReturn && isAirportField) {
+        const returnCity =
+          fieldKey === "returnDepartureCity"
+            ? (formData.arrivalCity as string)
+            : (formData.departureCity as string);
+
+        return (
+          <div className="flex-1">
+            <CityDisplay
+              label={label}
+              city={returnCity || "Sélectionnez d'abord l'aller"}
+              required={true}
+            />
+          </div>
+        );
+      }
+
       const isAirport = false; // Toujours false pour les trajets inter-villes
-      const shouldDisable = _isReturnField && _isAirportField; // Ville retour auto (non éditable)
 
       return (
         <div className="flex-1">
@@ -1384,7 +1504,7 @@ export default function BookingFormIntervilles({
               showDivider={fieldIndex !== 0}
               locations={citiesData}
               isLoading={isLoadingCities}
-              disabled={shouldDisable}
+              disabled={false} // Ne jamais désactiver les champs, laisser l'utilisateur choisir
             />
           </div>
         </div>
@@ -1395,6 +1515,8 @@ export default function BookingFormIntervilles({
       setActiveDropdown,
       formData,
       handleInputChange,
+      handleDateSelection,
+      applyDateSelection,
       citiesData,
       isLoadingCities,
       roundTrip,
@@ -1451,15 +1573,10 @@ export default function BookingFormIntervilles({
       {/* Bloc 3 : Formulaire modernisé */}
       <div className="bg-white rounded-b-lg p-3 sm:p-4 py-4 sm:py-6 shadow-md">
         <form
-          onSubmit={handleSubmit}
           className="flex relative justify-between flex-col gap-y-3 items-stretch px-2 w-full rounded-lg border-gray-200 transition-colors duration-300 bg-white/90"
           onKeyDown={(e) => {
-            // Empêcher la soumission du formulaire avec Enter sauf si on est sur le bouton de recherche
-            if (
-              e.key === "Enter" &&
-              e.target !==
-                e.currentTarget.querySelector('button[type="submit"]')
-            ) {
+            // Empêcher complètement la soumission du formulaire avec Enter
+            if (e.key === "Enter") {
               e.preventDefault();
             }
           }}
@@ -1474,7 +1591,8 @@ export default function BookingFormIntervilles({
             {/* Bouton de recherche */}
             <div className="flex justify-center lg:justify-end mt-4 lg:mt-0">
               <button
-                type="submit"
+                type="button"
+                onClick={(e) => handleSubmit(e as React.FormEvent)}
                 disabled={isSearching}
                 className="bg-gradient-to-r flex items-center gap-2 from-[#f24c74] to-[#f67773] text-white font-medium px-4 sm:px-6 py-2 sm:py-3 rounded-full hover:from-[#e03e5c] hover:to-[#e55a59] transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base w-full sm:w-auto"
               >
@@ -1499,12 +1617,23 @@ export default function BookingFormIntervilles({
           </div>
           {/* Deuxième ligne - Retour (si Aller-Retour sélectionné) */}
           {roundTrip === "round_trip" && (
-            <div className="flex flex-col border-t border-gray-200 pt-4 lg:flex-row gap-y-3 lg:gap-y-0 lg:gap-x-4 xl:gap-x-6">
-              {returnFieldLabels.map((label, idx) => (
-                <div key={`return-field-${idx}`} className="flex-1">
-                  {renderField(label, returnFieldKeys[idx], idx, true)}
-                </div>
-              ))}
+            <div className="border-t border-gray-200 pt-4">
+              <div className="mb-3">
+                <h3 className="text-sm font-semibold text-gray-700 mb-1">
+                  Trajet de retour
+                </h3>
+                <p className="text-xs text-gray-500">
+                  Les villes sont automatiquement inversées par rapport à
+                  l&apos;aller
+                </p>
+              </div>
+              <div className="flex flex-col lg:flex-row gap-y-3 lg:gap-y-0 lg:gap-x-4 xl:gap-x-6">
+                {returnFieldLabels.map((label, idx) => (
+                  <div key={`return-field-${idx}`} className="flex-1">
+                    {renderField(label, returnFieldKeys[idx], idx, true)}
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </form>

@@ -242,6 +242,7 @@ function DateTimePicker({
   setActiveDropdown,
   value,
   onChange,
+  onApply,
   required = false,
   error = false,
   minDate = null,
@@ -253,6 +254,7 @@ function DateTimePicker({
   setActiveDropdown: (id: DropdownType) => void;
   value: Date | null;
   onChange: (date: Date) => void;
+  onApply?: () => void;
   required?: boolean;
   error?: boolean;
   minDate?: Date | null;
@@ -654,6 +656,7 @@ function DateTimePicker({
               <div className="p-4 overflow-y-auto max-h-[calc(85vh-60px)] sm:max-h-[500px]">
                 <div className="flex items-center justify-between mb-4">
                   <button
+                    type="button"
                     onClick={() => handleMonthChange("prev")}
                     className="p-2 sm:p-1 hover:bg-gray-100 rounded-full"
                   >
@@ -664,6 +667,7 @@ function DateTimePicker({
                     {currentMonth.getFullYear()}
                   </span>
                   <button
+                    type="button"
                     onClick={() => handleMonthChange("next")}
                     className="p-2 sm:p-1 hover:bg-gray-100 rounded-full"
                   >
@@ -686,6 +690,7 @@ function DateTimePicker({
                   {days.map((day, index) => (
                     <button
                       key={index}
+                      type="button"
                       onClick={() => day && handleDateSelect(day)}
                       disabled={!day || isDateDisabled(day)}
                       className={`
@@ -774,6 +779,7 @@ function DateTimePicker({
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => {
                     // Créer la date finale avec les heures et minutes sélectionnées
                     const dayToUse =
@@ -791,6 +797,9 @@ function DateTimePicker({
                       0
                     );
                     onChange(finalDate);
+                    if (onApply) {
+                      onApply();
+                    }
                     setActiveDropdown(null);
                   }}
                   className="mt-4 w-full bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white py-3 rounded-full font-medium hover:opacity-90 transition-opacity"
@@ -922,12 +931,13 @@ export default function BookingForm({
 
   // États pour la gestion des popups et suggestions
   const [activeDropdown, setActiveDropdown] = useState<DropdownType>(null);
+  const [tempSelectedDate, setTempSelectedDate] = useState<Date | null>(null);
   const [formData, setFormData] = useState<{
     [key: string]: string | Date | null;
   }>({
     departureCity: "",
     arrivalCity: "",
-    dateTime: new Date(), // Date d'aujourd'hui
+    dateTime: null, // Pas de date par défaut
     // Champs pour le retour
     returnDepartureCity: "",
     returnArrivalCity: "",
@@ -1251,10 +1261,12 @@ export default function BookingForm({
 
       // Construire l'URL de recherche selon le type de trajet
       let searchUrl = "";
+      const API_BASE_URL =
+        process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/v1";
       if (tripType === "aeroport_shuttle") {
-        searchUrl = `https://api.mysubito.net/v1/trajet-aeroport?${searchParams.toString()}`;
+        searchUrl = `${API_BASE_URL}/trajet-aeroport?${searchParams.toString()}`;
       } else if (tripType === "inter_city") {
-        searchUrl = `https://api.mysubito.net/v1/trajet-inter-ville?${searchParams.toString()}`;
+        searchUrl = `${API_BASE_URL}/trajet-inter-ville?${searchParams.toString()}`;
       }
 
       // Appel API pour la recherche
@@ -1344,12 +1356,41 @@ export default function BookingForm({
     (fieldName: string, value: string | Date | null) => {
       setFormData((prev) => ({ ...prev, [fieldName]: value }));
 
-      // Effacer l'erreur de validation pour ce champ
-      if (validationErrors[fieldName]) {
+      // Effacer l'erreur de validation pour ce champ seulement si ce n'est pas un champ de date
+      // Les champs de date seront validés seulement lors du clic sur Rechercher
+      if (
+        !fieldName.toLowerCase().includes("datetime") &&
+        validationErrors[fieldName]
+      ) {
         setValidationErrors((prev) => ({ ...prev, [fieldName]: false }));
       }
     },
     [validationErrors]
+  );
+
+  // Fonction spéciale pour la sélection de date qui ne met pas à jour formData immédiatement
+  const handleDateSelection = useCallback(
+    (fieldName: string, value: Date | null) => {
+      // Stocker la date temporairement sans mettre à jour formData
+      setTempSelectedDate(value);
+
+      // Ne pas effacer les erreurs de validation ici - seulement lors du clic sur Rechercher
+    },
+    []
+  );
+
+  // Fonction pour appliquer la date sélectionnée au formData
+  const applyDateSelection = useCallback(
+    (fieldName: string) => {
+      // Appliquer la date temporaire au formData
+      if (tempSelectedDate) {
+        setFormData((prev) => ({ ...prev, [fieldName]: tempSelectedDate }));
+        setTempSelectedDate(null); // Réinitialiser la date temporaire
+      }
+
+      // Ne pas effacer les erreurs de validation ici - seulement lors du clic sur Rechercher
+    },
+    [tempSelectedDate]
   );
 
   const fieldLabels = [
@@ -1412,8 +1453,10 @@ export default function BookingForm({
                     : null
                 }
                 onChange={(date) =>
+                  // fieldKey && handleDateSelection(fieldKey, date)
                   fieldKey && handleInputChange(fieldKey, date)
                 }
+                onApply={() => fieldKey && applyDateSelection(fieldKey)}
                 required
                 error={fieldKey ? validationErrors[fieldKey] || false : false}
                 minDate={
@@ -1511,6 +1554,8 @@ export default function BookingForm({
       setActiveDropdown,
       formData,
       handleInputChange,
+      handleDateSelection,
+      applyDateSelection,
       tripType,
       airportDirection,
       citiesData,
