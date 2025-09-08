@@ -461,7 +461,7 @@ function DateTimePicker({
         }
       }
 
-      // Si aucune minute n'est disponible dans cette heure, retourner un tableau vide
+      // Si aucune minute n'est disponible dans cette heure, retourner un tableau empty
       return availableMinutes.length > 0 ? availableMinutes : ["00"];
     }
 
@@ -862,16 +862,11 @@ function TripTypeToggle({
     <div className="flex items-center flex-1">
       <div className="field-container w-full relative">
         <div className="flex items-center gap-1.5 px-3 py-2 w-full rounded-lg bg-white">
-          {/* <Icon
-            icon="mdi:calendar-clock"
-            className="w-4 h-4 text-gray-400 flex-shrink-0"
-          /> */}
           <div className="flex flex-col flex-1 min-w-0">
             <span className="text-xs font-semibold text-gray-400 truncate">
               Type de trajet
             </span>
             <div className="flex items-center gap-2 mt-1">
-              {/* <span className="text-xs text-gray-600">Aller simple</span> */}
               <button
                 type="button"
                 onClick={(e) => {
@@ -1112,7 +1107,7 @@ export default function BookingForm({
           .filter((city: City) => city.isAeroport)
           .map((city: City) => city.name);
 
-        setCities(citiesList);
+        setCities( citiesList);
         setAirports(airportsList);
       }
     } catch (error) {
@@ -1685,8 +1680,8 @@ export default function BookingForm({
                 {renderField(label, fieldKeys[idx], idx)}
               </div>
             ))}
-            {/* Bouton de recherche */}
-            <div className="flex justify-center lg:justify-end mt-4 lg:mt-0">
+            {/* Bouton de recherche - CACHÉ EN MODE MOBILE POUR ALLER-RETOUR */}
+            <div className="hidden lg:flex justify-center lg:justify-end mt-4 lg:mt-0">
               <button
                 type="submit"
                 disabled={isSearching}
@@ -1732,6 +1727,62 @@ export default function BookingForm({
               </div>
             </div>
           )}
+          
+          {/* Bouton de recherche - VISIBLE EN BAS EN MODE MOBILE POUR ALLER-RETOUR */}
+          {roundTrip === "round_trip" && (
+            <div className="lg:hidden flex justify-center mt-4">
+              <button
+                type="submit"
+                disabled={isSearching}
+                className="bg-gradient-to-r flex items-center gap-2 from-[#f24c74] to-[#f67773] text-white font-medium px-4 sm:px-6 py-2 sm:py-3 rounded-full hover:from-[#e03e5c] hover:to-[#e55a59] transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base w-full sm:w-auto"
+              >
+                {isSearching ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span className="hidden sm:inline">Recherche...</span>
+                    <span className="sm:hidden">...</span>
+                  </>
+                ) : (
+                  <>
+                    <Icon
+                      icon="si:search-line"
+                      className="w-4 h-4 sm:w-5 sm:h-5"
+                    />
+                    <span className="hidden sm:inline">Rechercher</span>
+                    <span className="sm:hidden">Recherche</span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+
+          {/* Bouton de recherche - Mobile pour aller-simple */}
+{roundTrip === "one_way" && (
+  <div className="lg:hidden flex justify-center mt-4">
+    <button
+      type="submit"
+      disabled={isSearching}
+      className="bg-gradient-to-r flex items-center gap-2 from-[#f24c74] to-[#f67773] text-white font-medium px-4 sm:px-6 py-2 sm:py-3 rounded-full hover:from-[#e03e5c] hover:to-[#e55a59] transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base w-full sm:w-auto"
+    >
+      {isSearching ? (
+        <>
+          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+          <span className="hidden sm:inline">Recherche...</span>
+          <span className="sm:hidden">...</span>
+        </>
+      ) : (
+        <>
+          <Icon
+            icon="si:search-line"
+            className="w-4 h-4 sm:w-5 sm:h-5"
+          />
+          <span className="hidden sm:inline">Rechercher</span>
+          <span className="sm:hidden">Recherche</span>
+        </>
+      )}
+    </button>
+  </div>
+)}
         </form>
       </div>
 

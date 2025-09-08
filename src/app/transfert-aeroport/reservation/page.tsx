@@ -367,23 +367,39 @@ function BookingFinalizationContent() {
   };
 
   const formatDate = (dateString: string) => {
-    if (!dateString) return "";
+  if (!dateString) return "Date non spécifiée";
+  
+  try {
     const date = new Date(dateString);
+    if (isNaN(date.getTime())) return "Date invalide";
+    
     return new Intl.DateTimeFormat("fr-FR", {
       day: "numeric",
       month: "long",
       year: "numeric",
     }).format(date);
-  };
+  } catch (error) {
+    console.error("Erreur de formatage de date:", error);
+    return "Date invalide";
+  }
+};
 
-  const formatTime = (dateString: string) => {
-    if (!dateString) return "";
+const formatTime = (dateString: string) => {
+  if (!dateString) return "Heure non spécifiée";
+  
+  try {
     const date = new Date(dateString);
+    if (isNaN(date.getTime())) return "Heure invalide";
+    
     return new Intl.DateTimeFormat("fr-FR", {
       hour: "2-digit",
       minute: "2-digit",
     }).format(date);
-  };
+  } catch (error) {
+    console.error("Erreur de formatage d'heure:", error);
+    return "Heure invalide";
+  }
+};
 
   // Vérifie si une date est au moins 4h à partir de maintenant
   const isAtLeastFourHoursFromNow = (dateString?: string) => {
@@ -625,13 +641,10 @@ function BookingFinalizationContent() {
         isOneWay: tripInfo?.type === "one_way",
 
         // Dates et heures - ALLER
-        pickupDateAller: tripInfo?.departureDate?.split("T")[0] || "",
-        pickupTimeAller: formatTime(tripInfo?.departureDate || ""),
-        departureTime: tripInfo?.departureDate || "",
-        arrivalTime: calculateEstimatedArrival(
-          tripInfo?.departureDate || "",
-          60
-        ),
+        pickupDateAller: tripInfo?.departureDate ? new Date(tripInfo.departureDate).toISOString().split('T')[0] : "",
+        pickupTimeAller: tripInfo?.departureDate ? new Date(tripInfo.departureDate).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : "",
+
+        
 
         // Informations spécifiques aéroport
         flightNumber: passengerDetails.flightNumber || null,
@@ -1261,164 +1274,166 @@ function BookingFinalizationContent() {
 
                 {/* Final Calculations */}
                 <div className="border-t pt-6">
-                  <h3 className="text-xl font-semibold mb-4">
-                    Récapitulatif de paiement
-                  </h3>
+  <h3 className="text-xl font-semibold mb-4">
+    Récapitulatif de paiement
+  </h3>
 
-                  <div className="space-y-2 mb-4">
-                    <div className="flex justify-between text-gray-600">
-                      <span>
-                        {tripInfo.type === "round_trip"
-                          ? shouldChargeDoubleFare()
-                            ? "Aller-retour (2 × tarif aller)"
-                            : "Aller-retour"
-                          : "Aller simple"}
-                      </span>
-                      <span>
-                        {formatPrice(
-                          tripInfo.type === "one_way"
-                            ? tripInfo.basePrice
-                            : shouldChargeDoubleFare()
-                              ? tripInfo.basePrice * 2
-                              : tripInfo.roundTripPrice || tripInfo.basePrice
-                        )}{" "}
-                        XOF
-                      </span>
-                    </div>
+  {/* Détails du trajet */}
+<div className="mb-4 p-4 bg-gray-50 rounded-lg">
+  <h4 className="font-medium text-gray-800 mb-2">Détails du trajet</h4>
+  
+  {/* Aller */}
+  <div className="mb-3">
+    <p className="text-sm font-medium text-gray-700">Aller</p>
+    <div className="flex justify-between text-sm text-gray-600">
+      <span>{tripInfo.departure} → {tripInfo.arrival}</span>
+      <span>{formatDate(tripInfo.departureDate)} à {formatTime(tripInfo.departureDate)}</span>
+    </div>
+    {passengerDetails.flightNumber && (
+      <p className="text-sm text-gray-600 mt-1">
+        Vol: {passengerDetails.flightNumber}
+      </p>
+    )}
+  </div>
 
-                    {tripInfo.type === "round_trip" && (
-                      <div className="text-xs text-gray-500">
-                        Retour: {tripInfo.arrival} → {tripInfo.departure} le{" "}
-                        {formatDate(tripInfo.returnDate || "")} à{" "}
-                        {formatTime(tripInfo.returnDate || "")}
-                      </div>
-                    )}
+  {/* Retour (si applicable) */}
+  {tripInfo.type === "round_trip" && tripInfo.returnDate && (
+    <div className="mt-3">
+      <p className="text-sm font-medium text-gray-700">Retour</p>
+      <div className="flex justify-between text-sm text-gray-600">
+        <span>{tripInfo.arrival} → {tripInfo.departure}</span>
+        <span>{formatDate(tripInfo.returnDate)} à {formatTime(tripInfo.returnDate)}</span>
+      </div>
+      {passengerDetails.flightNumberRetour && (
+        <p className="text-sm text-gray-600 mt-1">
+          Vol retour: {passengerDetails.flightNumberRetour}
+        </p>
+      )}
+    </div>
+  )}
+</div>
 
-                    {/* Extras Aller */}
-                    {(extrasAller.adresseSupplementaire ||
-                      extrasAller.siegeBebe ||
-                      extrasAller.animalCompagnie) && (
-                      <div className="mt-3">
-                        <p className="text-sm font-medium text-gray-700 mb-1">
-                          Options aller :
-                        </p>
-                        {extrasAller.adresseSupplementaire &&
-                          escalesAller.filter((e) => e.trim() !== "").length >
-                            0 && (
-                            <div className="flex justify-between text-gray-600 ml-4">
-                              <span>
-                                {
-                                  escalesAller.filter((e) => e.trim() !== "")
-                                    .length
-                                }{" "}
-                                escale(s)
-                              </span>
-                              <span>
-                                +
-                                {formatPrice(
-                                  prices.prixAdresseSupplementaire *
-                                    escalesAller.filter((e) => e.trim() !== "")
-                                      .length
-                                )}{" "}
-                                XOF
-                              </span>
-                            </div>
-                          )}
-                        {extrasAller.siegeBebe && (
-                          <div className="flex justify-between text-gray-600 ml-4">
-                            <span>
-                              {extrasAller.nombreSiegesBebe} siège(s) bébé
-                            </span>
-                            <span>
-                              +
-                              {formatPrice(
-                                prices.prixSiegeBebe *
-                                  extrasAller.nombreSiegesBebe
-                              )}{" "}
-                              XOF
-                            </span>
-                          </div>
-                        )}
-                        {extrasAller.animalCompagnie && (
-                          <div className="flex justify-between text-gray-600 ml-4">
-                            <span>Animal de compagnie</span>
-                            <span>
-                              +{formatPrice(prices.prixAnimalCompagnie)} XOF
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    )}
+  <div className="space-y-2 mb-4">
+    <div className="flex justify-between text-gray-600">
+      <span>
+        {tripInfo.type === "round_trip"
+          ? shouldChargeDoubleFare()
+            ? "Aller-retour (2 × tarif aller)"
+            : "Aller-retour"
+          : "Aller simple"}
+      </span>
+      <span>
+        {formatPrice(
+          tripInfo.type === "one_way"
+            ? tripInfo.basePrice
+            : shouldChargeDoubleFare()
+              ? tripInfo.basePrice * 2
+              : tripInfo.roundTripPrice || tripInfo.basePrice
+        )}{" "}
+        XOF
+      </span>
+    </div>
 
-                    {/* Extras Retour */}
-                    {tripInfo.type === "round_trip" &&
-                      (extrasRetour.adresseSupplementaire ||
-                        extrasRetour.siegeBebe ||
-                        extrasRetour.animalCompagnie) && (
-                        <div className="mt-3">
-                          <p className="text-sm font-medium text-gray-700 mb-1">
-                            Options retour :
-                          </p>
-                          {extrasRetour.adresseSupplementaire &&
-                            escalesRetour.filter((e) => e.trim() !== "")
-                              .length > 0 && (
-                              <div className="flex justify-between text-gray-600 ml-4">
-                                <span>
-                                  {
-                                    escalesRetour.filter((e) => e.trim() !== "")
-                                      .length
-                                  }{" "}
-                                  escale(s)
-                                </span>
-                                <span>
-                                  +
-                                  {formatPrice(
-                                    prices.prixAdresseSupplementaire *
-                                      escalesRetour.filter(
-                                        (e) => e.trim() !== ""
-                                      ).length
-                                  )}{" "}
-                                  XOF
-                                </span>
-                              </div>
-                            )}
-                          {extrasRetour.siegeBebe && (
-                            <div className="flex justify-between text-gray-600 ml-4">
-                              <span>
-                                {extrasRetour.nombreSiegesBebe} siège(s) bébé
-                              </span>
-                              <span>
-                                +
-                                {formatPrice(
-                                  prices.prixSiegeBebe *
-                                    extrasRetour.nombreSiegesBebe
-                                )}{" "}
-                                XOF
-                              </span>
-                            </div>
-                          )}
-                          {extrasRetour.animalCompagnie && (
-                            <div className="flex justify-between text-gray-600 ml-4">
-                              <span>Animal de compagnie</span>
-                              <span>
-                                +{formatPrice(prices.prixAnimalCompagnie)} XOF
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                      )}
+    {/* Extras Aller */}
+    {(extrasAller.adresseSupplementaire ||
+      extrasAller.siegeBebe ||
+      extrasAller.animalCompagnie) && (
+      <div className="mt-3">
+        <p className="text-sm font-medium text-gray-700 mb-1">
+          Options aller :
+        </p>
+        {extrasAller.adresseSupplementaire &&
+          escalesAller.filter((e) => e.trim() !== "").length > 0 && (
+            <div className="flex justify-between text-gray-600 ml-4">
+              <span>
+                {escalesAller.filter((e) => e.trim() !== "").length} escale(s)
+              </span>
+              <span>
+                +
+                {formatPrice(
+                  prices.prixAdresseSupplementaire *
+                    escalesAller.filter((e) => e.trim() !== "").length
+                )}{" "}
+                XOF
+              </span>
+            </div>
+          )}
+        {extrasAller.siegeBebe && (
+          <div className="flex justify-between text-gray-600 ml-4">
+            <span>{extrasAller.nombreSiegesBebe} siège(s) bébé</span>
+            <span>
+              +
+              {formatPrice(
+                prices.prixSiegeBebe * extrasAller.nombreSiegesBebe
+              )}{" "}
+              XOF
+            </span>
+          </div>
+        )}
+        {extrasAller.animalCompagnie && (
+          <div className="flex justify-between text-gray-600 ml-4">
+            <span>Animal de compagnie</span>
+            <span>+{formatPrice(prices.prixAnimalCompagnie)} XOF</span>
+          </div>
+        )}
+      </div>
+    )}
 
-                    <div className="border-t pt-3 mt-4">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xl font-semibold">
-                          Total à payer
-                        </span>
-                        <span className="text-3xl font-bold text-[#f24c74]">
-                          {formatPrice(calculateTotal())} XOF
-                        </span>
-                      </div>
-                    </div>
-                  </div>
+    {/* Extras Retour */}
+    {tripInfo.type === "round_trip" &&
+      (extrasRetour.adresseSupplementaire ||
+        extrasRetour.siegeBebe ||
+        extrasRetour.animalCompagnie) && (
+        <div className="mt-3">
+          <p className="text-sm font-medium text-gray-700 mb-1">
+            Options retour :
+          </p>
+          {extrasRetour.adresseSupplementaire &&
+            escalesRetour.filter((e) => e.trim() !== "").length > 0 && (
+              <div className="flex justify-between text-gray-600 ml-4">
+                <span>
+                  {escalesRetour.filter((e) => e.trim() !== "").length} escale(s)
+                </span>
+                <span>
+                  +
+                  {formatPrice(
+                    prices.prixAdresseSupplementaire *
+                      escalesRetour.filter((e) => e.trim() !== "").length
+                  )}{" "}
+                  XOF
+                </span>
+              </div>
+            )}
+          {extrasRetour.siegeBebe && (
+            <div className="flex justify-between text-gray-600 ml-4">
+              <span>{extrasRetour.nombreSiegesBebe} siège(s) bébé</span>
+              <span>
+                +
+                {formatPrice(
+                  prices.prixSiegeBebe * extrasRetour.nombreSiegesBebe
+                )}{" "}
+                XOF
+              </span>
+            </div>
+          )}
+          {extrasRetour.animalCompagnie && (
+            <div className="flex justify-between text-gray-600 ml-4">
+              <span>Animal de compagnie</span>
+              <span>+{formatPrice(prices.prixAnimalCompagnie)} XOF</span>
+            </div>
+          )}
+        </div>
+      )}
+
+    <div className="border-t pt-3 mt-4">
+      <div className="flex items-center justify-between">
+        <span className="text-xl font-semibold">Total à payer</span>
+        <span className="text-3xl font-bold text-[#f24c74]">
+          {formatPrice(calculateTotal())} XOF
+        </span>
+      </div>
+    </div>
+  </div>
 
                   {/* AJOUTER LA SECTION DES CONDITIONS ICI */}
                   <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
@@ -1520,33 +1535,32 @@ function BookingFinalizationContent() {
               </div>
 
               {/* Résumé du trajet */}
-              <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-                <h3 className="font-semibold text-lg mb-2">Trajet</h3>
-                <div className="space-y-2">
-                  <div>
-                    <p className="text-sm text-gray-600">Aller</p>
-                    <p className="text-gray-700">
-                      {tripInfo?.departure} → {tripInfo?.arrival}
-                    </p>
-                    <p className="text-sm text-gray-600">
-                      {formatDate(tripInfo?.departureDate || "")} à{" "}
-                      {formatTime(tripInfo?.departureDate || "")}
-                    </p>
-                  </div>
-                  {tripInfo?.type === "round_trip" && (
-                    <div className="mt-3">
-                      <p className="text-sm text-gray-600">Retour</p>
-                      <p className="text-gray-700">
-                        {tripInfo?.arrival} → {tripInfo?.departure}
-                      </p>
-                      <p className="text-sm text-gray-600">
-                        {formatDate(tripInfo?.returnDate || "")} à{" "}
-                        {formatTime(tripInfo?.returnDate || "")}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
+<div className="mb-6 p-4 bg-gray-50 rounded-lg">
+  <h3 className="font-semibold text-lg mb-2">Trajet</h3>
+  <div className="space-y-2">
+    <div>
+      <p className="text-sm text-gray-600">Aller</p>
+      <p className="text-gray-700">
+        {tripInfo?.departure} → {tripInfo?.arrival}
+      </p>
+      <p className="text-sm text-gray-600">
+        {formatDate(tripInfo?.departureDate || "")} à{" "}
+        {formatTime(tripInfo?.departureDate || "")}
+      </p>
+    </div>
+    {tripInfo?.type === "round_trip" && tripInfo?.returnDate && (
+      <div className="mt-3">
+        <p className="text-sm text-gray-600">Retour</p>
+        <p className="text-gray-700">
+          {tripInfo?.arrival} → {tripInfo?.departure}
+        </p>
+        <p className="text-sm text-gray-600">
+          {formatDate(tripInfo.returnDate)} à {formatTime(tripInfo.returnDate)}
+        </p>
+      </div>
+    )}
+  </div>
+</div>
 
               {/* Résumé des informations passager */}
               <div className="mb-6 p-4 bg-gray-50 rounded-lg">
