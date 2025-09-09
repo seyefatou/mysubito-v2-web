@@ -78,6 +78,9 @@ export default function TransfertAeroport() {
           tripType: "one_way" | "round_trip";
           tripDirection: "aeroport";
           fromAirport: boolean;
+          returnDeparture?: string;
+          returnArrival?: string;
+          returnDate?: Date;
         }
       | undefined,
   });
@@ -124,6 +127,9 @@ export default function TransfertAeroport() {
                 (params.tripType as "one_way" | "round_trip") || "one_way",
               tripDirection: "aeroport" as const,
               fromAirport: params.airportDirection === "from_airport",
+              returnDeparture: params.returnDeparture,
+              returnArrival: params.returnArrival,
+              returnDate: params.returnDate ? new Date(params.returnDate) : undefined,
             },
           });
 
@@ -155,6 +161,10 @@ export default function TransfertAeroport() {
       tripType: "one_way" | "round_trip";
       tripDirection: "aeroport";
       fromAirport: boolean;
+      // Informations de retour pour les aller-retour
+      returnDeparture?: string;
+      returnArrival?: string;
+      returnDate?: Date;
     };
   }) => {
     setSearchData({
@@ -169,6 +179,9 @@ export default function TransfertAeroport() {
         tripType: data.searchDetails.tripType,
         tripDirection: "aeroport" as const,
         fromAirport: data.searchDetails.fromAirport,
+        returnDeparture: data.searchDetails.returnDeparture,
+        returnArrival: data.searchDetails.returnArrival,
+        returnDate: data.searchDetails.returnDate,
       },
     });
   };

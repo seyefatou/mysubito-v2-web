@@ -885,7 +885,7 @@ function TripTypeToggle({
                 />
               </button>
               <span className="text-xs text-gray-600">
-                {value === "one_way" ? "Aller simple" : "Aller retour"}
+                {value === "one_way" ? "Aller simple" : "Aller-retour"}
               </span>
             </div>
           </div>
@@ -897,7 +897,7 @@ function TripTypeToggle({
 
 export default function BookingForm({
   onSearchSubmit,
-}: {
+  }: {
   onSearchSubmit?: (data: {
     isValid: boolean;
     category: string;
@@ -910,9 +910,13 @@ export default function BookingForm({
       tripType: "one_way" | "round_trip";
       tripDirection: "aeroport";
       fromAirport: boolean;
+      // Informations de retour pour les aller-retour
+      returnDeparture?: string;
+      returnArrival?: string;
+      returnDate?: Date;
     };
   }) => void;
-} = {}) {
+  } = {}) {
   const router = useRouter();
   const [tripType, setTripType] = useState<"aeroport_shuttle" | "inter_city">(
     "aeroport_shuttle"
@@ -945,16 +949,29 @@ export default function BookingForm({
   const [citiesData, setCitiesData] = useState<City[]>([]);
   const [isLoadingCities, setIsLoadingCities] = useState(true);
 
+  // Gestion du pays sélectionné (liée à localStorage.selectedCountry)
+  const [selectedCountryName, setSelectedCountryName] =
+    useState<string>("Sénégal");
+
+  // Fonction pour obtenir l'aéroport par défaut selon le pays
+  const getDefaultAirport = useCallback(() => {
+    if (selectedCountryName === "Sénégal") {
+      return "AIBD (Aéroport Blaise Diagne)";
+    } else if (selectedCountryName === "Côte d'Ivoire") {
+      return "Aéroport Félix-Houphouët-Boigny";
+    }
+    return airports.length > 0 ? airports[0] : "Aéroport";
+  }, [selectedCountryName, airports]);
+
   // Fonction pour mettre à jour les valeurs selon la direction
   const updateFormDataForDirection = useCallback(
     (direction: "to_airport" | "from_airport") => {
       if (
         tripType === "aeroport_shuttle" &&
-        cities.length > 0 &&
-        airports.length > 0
+        cities.length > 0
       ) {
         const defaultCity = cities[0] || "Dakar";
-        const defaultAirport = airports[0] || "AIBD (Aéroport Blaise Diagne)";
+        const defaultAirport = getDefaultAirport();
 
         if (direction === "to_airport") {
           // Vers l'aéroport : Ville → Aéroport
@@ -963,10 +980,6 @@ export default function BookingForm({
               ...prev,
               departureCity: defaultCity,
               arrivalCity: defaultAirport,
-              // Ne pas remplir automatiquement les champs de retour
-              // returnDepartureCity: defaultAirport,
-              // returnArrivalCity: defaultCity,
-              // returnDateTime: null,
             };
           });
         } else {
@@ -993,7 +1006,7 @@ export default function BookingForm({
         });
       }
     },
-    [tripType, cities, airports]
+    [tripType, cities, getDefaultAirport]
   );
 
   // États pour les résultats de recherche
@@ -1002,10 +1015,6 @@ export default function BookingForm({
     [key: string]: boolean;
   }>({});
   const [showValidationPopup, setShowValidationPopup] = useState(false);
-
-  // Gestion du pays sélectionné (liée à localStorage.selectedCountry)
-  const [selectedCountryName, setSelectedCountryName] =
-    useState<string>("Sénégal");
 
   const regions = [
     {
@@ -1107,7 +1116,7 @@ export default function BookingForm({
           .filter((city: City) => city.isAeroport)
           .map((city: City) => city.name);
 
-        setCities( citiesList);
+        setCities(citiesList);
         setAirports(airportsList);
       }
     } catch (error) {
@@ -1230,6 +1239,16 @@ export default function BookingForm({
         (city) => city.name === (formData.arrivalCity as string)
       );
 
+      // Ajouter les dates
+      if (formData.dateTime instanceof Date) {
+        searchParams.append("departureDate", formData.dateTime.toISOString());
+      }
+      
+      // Ajouter la date de retour si elle existe
+      if (roundTrip === "round_trip" && formData.returnDateTime instanceof Date) {
+        searchParams.append("returnDate", formData.returnDateTime.toISOString());
+      }
+
       // Ajouter les paramètres communs
       if (departureCityData) {
         searchParams.append("villeDepartId", departureCityData.id.toString());
@@ -1301,6 +1320,9 @@ export default function BookingForm({
               tripType: roundTrip,
               tripDirection: "aeroport" as const,
               fromAirport: airportDirection === "from_airport",
+              returnDeparture: roundTrip === "round_trip" ? (formData.returnDepartureCity as string) : undefined,
+              returnArrival: roundTrip === "round_trip" ? (formData.returnArrivalCity as string) : undefined,
+              returnDate: roundTrip === "round_trip" && formData.returnDateTime instanceof Date ? formData.returnDateTime : undefined,
             },
           });
         } else {
@@ -1514,6 +1536,20 @@ export default function BookingForm({
             airportDirection === "from_airport" &&
             fieldKey === "returnArrivalCity")); // Point d'arrivée retour = aéroport
 
+      // Si c'est un champ aéroport, afficher directement l'aéroport sans sélection
+      if (isAirport) {
+        const airportName = getDefaultAirport();
+        return (
+          <div className="flex-1">
+            <CityDisplay
+              label={label}
+              city={airportName}
+              required={true}
+            />
+          </div>
+        );
+      }
+
       return (
         <div className="flex-1">
           <div
@@ -1524,7 +1560,7 @@ export default function BookingForm({
               dropdownId={`${fieldKey || "unknown"}-${fieldIndex}`}
               activeDropdown={activeDropdown}
               setActiveDropdown={setActiveDropdown}
-              isAirport={!!isAirport}
+              isAirport={false} // Toujours false maintenant car on affiche les aéroports directement
               value={
                 fieldKey && typeof formData[fieldKey] === "string"
                   ? (formData[fieldKey] as string)
@@ -1536,9 +1572,9 @@ export default function BookingForm({
               required
               error={fieldKey ? validationErrors[fieldKey] || false : false}
               showDivider={fieldIndex !== 0}
-              locations={citiesData}
+              locations={citiesData.filter(city => !city.isAeroport)} // Filtrer les aéroports
               isLoading={isLoadingCities}
-              disabled={false} // Ne jamais désactiver les champs, laisser l'utilisateur choisir
+              disabled={false}
             />
           </div>
         </div>
@@ -1557,6 +1593,7 @@ export default function BookingForm({
       isLoadingCities,
       roundTrip,
       validationErrors,
+      getDefaultAirport,
     ]
   );
 
@@ -1757,7 +1794,7 @@ export default function BookingForm({
           )}
 
           {/* Bouton de recherche - Mobile pour aller-simple */}
-{roundTrip === "one_way" && (
+  {roundTrip === "one_way" && (
   <div className="lg:hidden flex justify-center mt-4">
     <button
       type="submit"
@@ -1782,7 +1819,8 @@ export default function BookingForm({
       )}
     </button>
   </div>
-)}
+ )
+ }
         </form>
       </div>
 

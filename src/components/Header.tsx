@@ -206,7 +206,8 @@ export default function Header() {
     {
       name: "Autres",
       link: "#",
-      isActive: pathname.startsWith("/autres"),
+      // Utiliser directement la logique d'activation
+      isActive: pathname.startsWith("/autres") || showOthersDropdown,
       hasDropdown: true,
     },
   ];
@@ -460,10 +461,17 @@ export default function Header() {
                 {item.hasDropdown ? (
                   <div className="flex flex-col">
                     <button
-                      onClick={() => setShowOthersDropdown(!showOthersDropdown)}
-                      className="flex items-center gap-2 px-4 py-3 rounded-lg text-base font-medium text-black hover:bg-gray-100 transition-colors"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setShowOthersDropdown(!showOthersDropdown);
+                      }}
+                      className={`flex items-center gap-2 px-4 py-3 rounded-lg text-base font-medium transition-all duration-200 ${
+                        item.isActive
+                          ? "bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white"
+                          : "text-black hover:bg-gray-100"
+                      }`}
                     >
-                      {/* Pas d'icône pour mobile non plus */}
                       <span>{item.name}</span>
                       <ChevronDown
                         className={`w-4 h-4 transition-transform ${showOthersDropdown ? "rotate-180" : ""}`}

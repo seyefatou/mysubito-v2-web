@@ -64,6 +64,8 @@ interface VehicleListProps {
     tripDirection: "aeroport" | "inter_city";
     fromAirport: boolean;
     trajetId?: number;
+    returnDeparture?: string;
+    returnArrival?: string;
   };
 }
 
@@ -102,6 +104,8 @@ export default function VehicleList({
       arrival: searchData?.arrival || "",
       departureDate: searchData?.departureDate?.toISOString() || "",
       returnDate: searchData?.returnDate?.toISOString() || "",
+      returnDeparture: searchData?.returnDeparture,
+      returnArrival: searchData?.returnArrival,
       basePrice: trajet.prixAllerSimple,
       roundTripPrice: trajet.prixAllerRetour,
       fromAirport: searchData?.fromAirport || false,

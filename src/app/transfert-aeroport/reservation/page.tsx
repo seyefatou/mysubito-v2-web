@@ -926,32 +926,28 @@ const formatTime = (dateString: string) => {
                     </div>
                   </div>
 
-                  {/* Retour (si aller-retour) */}
-                  {tripInfo.type === "round_trip" && tripInfo.returnDate && (
-                    <div className="border-l-4 border-[#f67773] pl-4">
-                      <p className="text-sm text-gray-600 mb-1">
-                        Trajet retour
-                      </p>
-                      <div className="flex items-center gap-2 mb-2">
-                        <MapPin size={16} className="text-gray-400" />
-                        <span className="font-medium">{tripInfo.arrival}</span>
-                        <ArrowRight size={16} className="text-gray-400" />
-                        <span className="font-medium">
-                          {tripInfo.departure}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-4 text-sm text-gray-600">
-                        <div className="flex items-center gap-1">
-                          <Calendar size={14} />
-                          <span>{formatDate(tripInfo.returnDate)}</span>
+                    {/* Retour (si aller-retour) */}
+                    {tripInfo.type === "round_trip" && tripInfo.returnDate && (
+                      <div className="border-l-4 border-[#f67773] pl-4">
+                        <p className="text-sm text-gray-600 mb-1">Trajet retour</p>
+                        <div className="flex items-center gap-2 mb-2">
+                          <MapPin size={16} className="text-gray-400" />
+                          <span className="font-medium">{tripInfo.arrival}</span>
+                          <ArrowRight size={16} className="text-gray-400" />
+                          <span className="font-medium">{tripInfo.departure}</span>
                         </div>
-                        <div className="flex items-center gap-1">
-                          <Clock size={14} />
-                          <span>{formatTime(tripInfo.returnDate)}</span>
+                        <div className="flex items-center gap-4 text-sm text-gray-600">
+                          <div className="flex items-center gap-1">
+                            <Calendar size={14} />
+                            <span>{formatDate(tripInfo.returnDate)}</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <Clock size={14} />
+                            <span>{formatTime(tripInfo.returnDate)}</span>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
                   <div className="pt-4 border-t">
                     <div className="flex justify-between items-center">
