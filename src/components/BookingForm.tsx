@@ -1550,6 +1550,39 @@ export default function BookingForm({
         );
       }
 
+      // Pour les trajets inter-villes, simplifier aussi la sélection
+      if (tripType === "inter_city") {
+        return (
+          <div className="flex-1">
+            <div
+              className={fieldKey && validationErrors[fieldKey] ? "error" : ""}
+            >
+              <AirportSelect
+                label={label}
+                dropdownId={`${fieldKey || "unknown"}-${fieldIndex}`}
+                activeDropdown={activeDropdown}
+                setActiveDropdown={setActiveDropdown}
+                isAirport={false}
+                value={
+                  fieldKey && typeof formData[fieldKey] === "string"
+                    ? (formData[fieldKey] as string)
+                    : ""
+                }
+                onChange={(value) =>
+                  fieldKey && handleInputChange(fieldKey, value)
+                }
+                required
+                error={fieldKey ? validationErrors[fieldKey] || false : false}
+                showDivider={fieldIndex !== 0}
+                locations={citiesData.filter(city => !city.isAeroport)} // Filtrer les aéroports pour inter-villes aussi
+                isLoading={isLoadingCities}
+                disabled={false}
+              />
+            </div>
+          </div>
+        );
+      }
+
       return (
         <div className="flex-1">
           <div

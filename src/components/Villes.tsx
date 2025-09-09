@@ -230,7 +230,7 @@ export default function Villes() {
         departure: trajet.villeDepart.name || "",
         arrival: trajet.villeArrivee.name || "",
         departureDate: new Date(
-          new Date().getTime() + 3 * 60 * 60 * 1000
+          new Date().getTime() + 6 * 60 * 60 * 1000
         ).toISOString(),
         returnDate: "",
         basePrice: trajet.prixAllerSimple,
@@ -273,7 +273,7 @@ export default function Villes() {
         departure: trajet.villeDepart.name || "",
         arrival: trajet.villeArrivee.name || "",
         departureDate: new Date(
-          new Date().getTime() + 3 * 60 * 60 * 1000
+          new Date().getTime() + 6 * 60 * 60 * 1000
         ).toISOString(),
         returnDate: "",
         basePrice: trajet.prixAllerSimple, // TOUJOURS le prix aller simple

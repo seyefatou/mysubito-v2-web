@@ -123,7 +123,7 @@ function BookingFinalizationContent() {
     }
   }, [searchParams]);
 
-  // Vérifier si la différence entre aller et retour dépasse 3h
+  // Vérifier si la différence entre aller et retour dépasse 6h
   const shouldChargeDoubleFare = () => {
     if (!tripInfo || tripInfo.type !== "round_trip" || !tripInfo.returnDate)
       return false;
@@ -132,7 +132,7 @@ function BookingFinalizationContent() {
     const returnTime = new Date(tripInfo.returnDate).getTime();
     const diffHours = Math.abs(returnTime - departureTime) / (1000 * 60 * 60);
 
-    return diffHours > 3;
+    return diffHours > 6;
   };
 
   const handleExtraToggle = (
@@ -191,10 +191,10 @@ function BookingFinalizationContent() {
     // Pour aller-retour, déterminer le prix selon la différence de temps
     if (tripInfo.type === "round_trip") {
       if (shouldChargeDoubleFare()) {
-        // Plus de 3h de différence : 2 × prix aller simple
+        // Plus de 6h de différence : 2 × prix aller simple
         basePrice = tripInfo.basePrice * 2;
       } else {
-        // 3h ou moins : prix aller-retour
+        // 6h ou moins : prix aller-retour
         basePrice = tripInfo.roundTripPrice || tripInfo.basePrice;
       }
     }
@@ -723,7 +723,7 @@ function BookingFinalizationContent() {
                       <div className="text-sm text-amber-600 mt-2">
                         <p>
                           * Facturation : 2 × tarif aller simple (écart {">"}{" "}
-                          3h)
+                          6h)
                         </p>
                       </div>
                     )}
