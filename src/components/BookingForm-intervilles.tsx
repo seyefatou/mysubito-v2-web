@@ -878,10 +878,6 @@ function TripTypeToggle({
     <div className="flex items-center flex-1">
       <div className="field-container w-full relative">
         <div className="flex items-center gap-1.5 px-3 py-2 w-full rounded-lg bg-white">
-          {/* <Icon
-            icon="mdi:calendar-clock"
-            className="w-4 h-4 text-gray-400 flex-shrink-0"
-          /> */}
           <div className="flex flex-col flex-1 min-w-0">
             <span className="text-xs font-semibold text-gray-400 truncate">
               Type de trajet
@@ -908,7 +904,7 @@ function TripTypeToggle({
                 {value === "one_way" ? "Aller simple" : "Aller retour"}
               </span>
             </div>
-          </div>
+            </div>
         </div>
       </div>
     </div>
@@ -920,8 +916,6 @@ export default function BookingFormIntervilles({
 }: {
   onSearchSubmit?: (data: {
     isValid: boolean;
-    // category: string;
-    // categoryName: string;
     vehiclesList: unknown[];
     searchDetails: {
       departure: string;
@@ -933,6 +927,9 @@ export default function BookingFormIntervilles({
       tripType: "one_way" | "round_trip";
       tripDirection: "inter_city";
       fromAirport: boolean;
+      // Ajouter les informations de retour
+      returnDeparture?: string;
+      returnArrival?: string;
     };
   }) => void;
 } = {}) {
@@ -958,26 +955,8 @@ export default function BookingFormIntervilles({
 
   // États pour les données dynamiques
   const [cities, setCities] = useState<string[]>([]);
-  // const [airports, setAirports] = useState<string[]>([]);
   const [citiesData, setCitiesData] = useState<City[]>([]);
   const [isLoadingCities, setIsLoadingCities] = useState(true);
-
-  // Fonction pour mettre à jour les valeurs par défaut pour les trajets inter-villes
-  const updateFormDataForInterCity = useCallback(() => {
-    if (cities.length > 1) {
-      // Pour les trajets inter-villes, utiliser les deux premières villes
-      const defaultCity1 = cities[0] || "Dakar";
-      const defaultCity2 = cities[1] || "Touba";
-
-      setFormData((prev) => {
-        return {
-          ...prev,
-          departureCity: defaultCity1,
-          arrivalCity: defaultCity2,
-        };
-      });
-    }
-  }, [cities]);
 
   // États pour les résultats de recherche
   const [isSearching, setIsSearching] = useState(false);
@@ -1100,7 +1079,6 @@ export default function BookingFormIntervilles({
           .map((city: City) => city.name);
 
         setCities(citiesList);
-        // setAirports(airportsList);
 
         // Forcer la mise à jour des champs après avoir défini les nouvelles villes
         if (citiesList.length > 1) {
@@ -1124,16 +1102,27 @@ export default function BookingFormIntervilles({
         "Diourbel",
         "Saly Portudal",
       ]);
-      // setAirports([
-      //   "AIBD (Aéroport Blaise Diagne)",
-      //   "Casa",
-      //   "Saint-Louis",
-      //   "Ziguinchor",
-      // ]);
     } finally {
       setIsLoadingCities(false);
     }
   }, []);
+
+  // Fonction pour mettre à jour les valeurs par défaut pour les trajets inter-villes
+  const updateFormDataForInterCity = useCallback(() => {
+    if (cities.length > 1) {
+      // Pour les trajets inter-villes, utiliser les deux premières villes
+      const defaultCity1 = cities[0] || "Dakar";
+      const defaultCity2 = cities[1] || "Touba";
+
+      setFormData((prev) => {
+        return {
+          ...prev,
+          departureCity: defaultCity1,
+          arrivalCity: defaultCity2,
+        };
+      });
+    }
+  }, [cities]);
 
   // Charger les villes et aéroports depuis l'API au montage
   useEffect(() => {
@@ -1177,9 +1166,10 @@ export default function BookingFormIntervilles({
     // Validation des champs requis
     const requiredFields = ["departureCity", "arrivalCity", "dateTime"];
 
-    // Pour l'aller-retour, on ne vérifie plus les champs de retour car ils sont automatiques
-    // Les champs returnDepartureCity et returnArrivalCity sont automatiquement remplis
-    // et returnDateTime n'est plus nécessaire
+    // Pour l'aller-retour, ajouter la validation de la date de retour
+    if (roundTrip === "round_trip") {
+      requiredFields.push("returnDateTime");
+    }
 
     // Créer une copie des données avec la date temporaire si elle existe
     const dataToValidate = { ...formData };
@@ -1261,27 +1251,10 @@ export default function BookingFormIntervilles({
       if (response.data.status === 200) {
         const trajets = response.data.data.list;
 
-        // Convertir l'ID de catégorie en nom
-        // const vehicleCategories = [
-        //   { id: "sedan", name: "Berline" },
-        //   { id: "monospace", name: "Monospace" },
-        //   { id: "minivan", name: "Minivan" },
-        //   { id: "van", name: "Van" },
-        // ];
-
-        // const selectedCategory = vehicleCategories.find(
-        //   (cat) => cat.id === "sedan"
-        // );
-        // const categoryName = selectedCategory
-        //   ? selectedCategory.name
-        //   : "Berline";
-
         // Si onSearchSubmit est fourni, l'appeler directement
         if (onSearchSubmit) {
           onSearchSubmit({
             isValid: true,
-            // category: "sedan",
-            // categoryName: categoryName,
             vehiclesList: trajets,
             searchDetails: {
               departure: dataToValidate.departureCity as string,
@@ -1290,15 +1263,21 @@ export default function BookingFormIntervilles({
                 dataToValidate.dateTime instanceof Date
                   ? dataToValidate.dateTime
                   : null,
-              departureTime: dataToValidate.departureTime as string,
-              returnDate:
-                dataToValidate.returnDateTime instanceof Date
-                  ? dataToValidate.returnDateTime
-                  : null,
-              returnTime: dataToValidate.returnTime as string,
+              departureTime: dataToValidate.dateTime instanceof Date 
+                ? `${dataToValidate.dateTime.getHours().toString().padStart(2, '0')}:${dataToValidate.dateTime.getMinutes().toString().padStart(2, '0')}`
+                : undefined,
+              returnDate: roundTrip === "round_trip" && formData.returnDateTime instanceof Date 
+                ? formData.returnDateTime
+                : undefined,
+              returnTime: roundTrip === "round_trip" && formData.returnDateTime instanceof Date 
+                ? `${formData.returnDateTime.getHours().toString().padStart(2, '0')}:${formData.returnDateTime.getMinutes().toString().padStart(2, '0')}`
+                : undefined,
               tripType: roundTrip,
               tripDirection: "inter_city" as const,
               fromAirport: false,
+              // Ajouter les informations de retour
+              returnDeparture: roundTrip === "round_trip" ? (formData.returnDepartureCity as string) : undefined,
+              returnArrival: roundTrip === "round_trip" ? (formData.returnArrivalCity as string) : undefined,
             },
           });
         } else {
@@ -1313,10 +1292,15 @@ export default function BookingFormIntervilles({
               dataToValidate.dateTime instanceof Date
                 ? dataToValidate.dateTime
                 : null,
-            returnDate:
-              formData.returnDateTime instanceof Date
-                ? formData.returnDateTime
-                : null,
+            departureTime: dataToValidate.dateTime instanceof Date 
+              ? `${dataToValidate.dateTime.getHours().toString().padStart(2, '0')}:${dataToValidate.dateTime.getMinutes().toString().padStart(2, '0')}`
+              : undefined,
+            returnDate: roundTrip === "round_trip" && formData.returnDateTime instanceof Date
+              ? formData.returnDateTime
+              : null,
+            returnTime: roundTrip === "round_trip" && formData.returnDateTime instanceof Date 
+              ? `${formData.returnDateTime.getHours().toString().padStart(2, '0')}:${formData.returnDateTime.getMinutes().toString().padStart(2, '0')}`
+              : undefined,
             tripType: roundTrip,
             tripDirection: "inter_city",
             fromAirport: false,
@@ -1335,6 +1319,9 @@ export default function BookingFormIntervilles({
             villeArriveeId: citiesData.find(
               (city) => city.name === (dataToValidate.arrivalCity as string)
             )?.id,
+            // Ajouter les informations de retour pour l'affichage
+            returnDeparture: roundTrip === "round_trip" ? (formData.returnDepartureCity as string) : undefined,
+            returnArrival: roundTrip === "round_trip" ? (formData.returnArrivalCity as string) : undefined,
           };
 
           localStorage.setItem("searchParams", JSON.stringify(searchParams));
@@ -1438,10 +1425,9 @@ export default function BookingFormIntervilles({
                 }
                 onChange={
                   (date) => fieldKey && handleDateSelection(fieldKey, date)
-                  // fieldKey && handleInputChange(fieldKey, date)
                 }
                 onApply={() => fieldKey && applyDateSelection(fieldKey)}
-                required
+                required={_isReturnField}
                 error={fieldKey ? validationErrors[fieldKey] || false : false}
                 minDate={
                   fieldKey === "returnDateTime"
@@ -1487,8 +1473,6 @@ export default function BookingFormIntervilles({
         );
       }
 
-      const isAirport = false; // Toujours false pour les trajets inter-villes
-
       return (
         <div className="flex-1">
           <div
@@ -1499,7 +1483,7 @@ export default function BookingFormIntervilles({
               dropdownId={`${fieldKey || "unknown"}-${fieldIndex}`}
               activeDropdown={activeDropdown}
               setActiveDropdown={setActiveDropdown}
-              isAirport={!!isAirport}
+              isAirport={false}
               value={
                 fieldKey && typeof formData[fieldKey] === "string"
                   ? (formData[fieldKey] as string)
@@ -1552,9 +1536,6 @@ export default function BookingFormIntervilles({
 
               {/* Sélecteur de pays en radio */}
               <div className="flex items-center gap-2">
-                {/* <span className="text-xs text-gray-600 hidden sm:block">
-                  Pays:
-                </span> */}
                 <div className="flex gap-1">
                   {regions.map((r) => (
                     <button
@@ -1569,7 +1550,6 @@ export default function BookingFormIntervilles({
                       title={r.name}
                     >
                       <span className="text-sm">{r.flag}</span>
-                      {/* <span className="hidden sm:inline ml-1">{r.name}</span> */}
                     </button>
                   ))}
                 </div>
