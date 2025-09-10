@@ -168,15 +168,16 @@ export default function HomePage() {
   // Fonction appelée quand l'utilisateur fait une recherche - Utiliser useCallback
   const handleSearch = useCallback(
     (data: {
-      departure: string;
-      arrival: string;
-      departureDate: Date | null;
-      returnDate?: Date | null;
-      tripType: "one_way" | "round_trip";
-      tripDirection: "aeroport" | "inter_city";
-      fromAirport: boolean;
-      vehicle?: string;
-      vehiclesList: TrajetInterVille[];
+      isValid: boolean;
+      vehiclesList: unknown[];
+      searchDetails: {
+        departure: string;
+        arrival: string;
+        departureDate: Date | null;
+        tripType: "one_way" | "round_trip";
+        tripDirection: "inter_city";
+        fromAirport: boolean;
+      };
     }) => {
       // Vérifier les données reçues
       if (!data) {
@@ -185,18 +186,18 @@ export default function HomePage() {
       }
 
       setSearchData({
-        isValid: true,
-        category: data.vehicle || "",
-        categoryName: data.vehicle || "",
-        vehiclesList: data.vehiclesList || [],
+        isValid: data.isValid,
+        category: "",
+        categoryName: "",
+        vehiclesList: data.vehiclesList as TrajetInterVille[],
         searchDetails: {
-          departure: data.departure,
-          arrival: data.arrival,
-          departureDate: data.departureDate,
-          returnDate: data.returnDate,
-          tripType: data.tripType,
-          tripDirection: data.tripDirection,
-          fromAirport: data.fromAirport,
+          departure: data.searchDetails.departure,
+          arrival: data.searchDetails.arrival,
+          departureDate: data.searchDetails.departureDate,
+          returnDate: undefined,
+          tripType: data.searchDetails.tripType,
+          tripDirection: data.searchDetails.tripDirection,
+          fromAirport: data.searchDetails.fromAirport,
         },
       });
     },
@@ -286,7 +287,7 @@ export default function HomePage() {
     <div className="min-h-screen bg-white">
       {/* Hero Section avec formulaire de recherche */}
       {/* <HeroSection onSearch={handleSearch} /> */}
-      <HeroSectionTransfertInterVilles />
+      <HeroSectionTransfertInterVilles onSearchSubmit={handleSearch} />
       {/* VehicleList avec vague décorative */}
       {searchData.isValid && (
         <div ref={vehicleListRef} className="relative">

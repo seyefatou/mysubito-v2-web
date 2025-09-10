@@ -59,7 +59,9 @@ interface VehicleListProps {
     departure: string;
     arrival: string;
     departureDate: Date | null;
+    departureTime?: string;
     returnDate?: Date | null;
+    returnTime?: string;
     tripType: "one_way" | "round_trip";
     tripDirection: "aeroport" | "inter_city";
     fromAirport: boolean;
@@ -75,6 +77,89 @@ export default function VehicleList({
   searchData,
 }: VehicleListProps) {
   const router = useRouter();
+
+  // Debug: Afficher les données reçues
+  console.log("VehiclesList - searchData COMPLET:", searchData);
+
+  // Fonction pour calculer le prix dynamique avec la règle des 3h
+  const calculateDynamicPrice = (basePrice: number, departureDate: Date | null, departureTime?: string) => {
+    if (!departureDate || !departureTime) {
+      return basePrice;
+    }
+
+    // Créer un objet Date complet avec la date et l'heure
+    const [hours, minutes] = departureTime.split(':').map(Number);
+    const fullDateTime = new Date(departureDate);
+    fullDateTime.setHours(hours, minutes, 0, 0);
+
+    // Vérifier si c'est entre 22h et 6h (règle des 3h de nuit)
+    const hour = fullDateTime.getHours();
+    const isNightTime = hour >= 22 || hour < 6;
+
+    if (isNightTime) {
+      // Appliquer un surcoût de 30% pour les heures de nuit
+      return Math.round(basePrice * 1.3);
+    }
+
+    return basePrice;
+  };
+
+  // Fonction pour vérifier si on doit facturer le double tarif (règle des 6h pour inter-villes, 3h pour aéroport)
+  const shouldChargeDoubleFare = () => {
+    console.log("shouldChargeDoubleFare - Données reçues:", {
+      searchData: searchData,
+      tripType: searchData?.tripType,
+      tripDirection: searchData?.tripDirection,
+      returnDate: searchData?.returnDate,
+      departureDate: searchData?.departureDate,
+      departureTime: searchData?.departureTime,
+      returnTime: searchData?.returnTime
+    });
+
+    if (!searchData || searchData.tripType !== "round_trip" || !searchData.returnDate || !searchData.departureDate) {
+      console.log("shouldChargeDoubleFare - Conditions de base échouées");
+      return false;
+    }
+
+    if (!searchData.departureTime || !searchData.returnTime) {
+      console.log("shouldChargeDoubleFare - Heures manquantes");
+      return false;
+    }
+
+    // Créer les objets Date complets avec date et heure
+    const [depHours, depMinutes] = searchData.departureTime.split(':').map(Number);
+    const [retHours, retMinutes] = searchData.returnTime.split(':').map(Number);
+    
+    const departureDateTime = new Date(searchData.departureDate);
+    departureDateTime.setHours(depHours, depMinutes, 0, 0);
+    
+    const returnDateTime = new Date(searchData.returnDate);
+    returnDateTime.setHours(retHours, retMinutes, 0, 0);
+    
+    // Calculer la différence en heures
+    const diffHours = Math.abs(returnDateTime.getTime() - departureDateTime.getTime()) / (1000 * 60 * 60);
+    
+    // Déterminer le seuil selon le type de trajet
+    const hourThreshold = searchData.tripDirection === "inter_city" ? 6 : 3;
+    
+    console.log("shouldChargeDoubleFare debug - CALCUL FINAL:", {
+      departureDate: searchData.departureDate.toISOString(),
+      returnDate: searchData.returnDate.toISOString(),
+      departureTime: searchData.departureTime,
+      returnTime: searchData.returnTime,
+      tripDirection: searchData.tripDirection,
+      hourThreshold,
+      departureDateTime: departureDateTime.toISOString(),
+      returnDateTime: returnDateTime.toISOString(),
+      diffHours,
+      [`diffHours > ${hourThreshold}?`]: diffHours > hourThreshold,
+      "RESULTAT FINAL": diffHours > hourThreshold
+    });
+    
+    const result = diffHours > hourThreshold;
+    console.log("shouldChargeDoubleFare RETOURNE:", result);
+    return result;
+  };
 
   // Fonction pour gérer le pluriel des catégories
   const getPluralCategory = (category: string) => {
@@ -97,17 +182,42 @@ export default function VehicleList({
   const handleReservation = (trajet: TrajetAeroport) => {
     const trajetIdToUse = searchData?.trajetId || trajet.id;
 
+    // Calculer le prix final selon la logique de la page de réservation
+    let finalOneWayPrice = calculateDynamicPrice(
+      trajet.prixAllerSimple, 
+      searchData?.departureDate || null, 
+      searchData?.departureTime
+    );
+    
+    let finalRoundTripPrice = trajet.prixAllerRetour;
+    
+    // Si aller-retour et écart > seuil (6h pour inter-villes, 3h pour aéroport), utiliser 2x le prix aller simple
+    if (searchData?.tripType === "round_trip" && shouldChargeDoubleFare()) {
+      finalRoundTripPrice = finalOneWayPrice * 2;
+    } else if (searchData?.tripType === "round_trip") {
+      // Sinon appliquer le surcoût de nuit sur le prix aller-retour normal
+      finalRoundTripPrice = calculateDynamicPrice(
+        trajet.prixAllerRetour,
+        searchData?.departureDate || null,
+        searchData?.departureTime
+      );
+    }
+
     const tripInfo = {
       id: trajetIdToUse,
       type: searchData?.tripType || "one_way",
       departure: searchData?.departure || "",
       arrival: searchData?.arrival || "",
       departureDate: searchData?.departureDate?.toISOString() || "",
+      departureTime: searchData?.departureTime || "",
       returnDate: searchData?.returnDate?.toISOString() || "",
+      returnTime: searchData?.returnTime || "",
       returnDeparture: searchData?.returnDeparture,
       returnArrival: searchData?.returnArrival,
-      basePrice: trajet.prixAllerSimple,
-      roundTripPrice: trajet.prixAllerRetour,
+      basePrice: finalOneWayPrice, // Prix aller simple avec surcoût de nuit
+      roundTripPrice: finalRoundTripPrice, // Prix aller-retour avec règle des 3h
+      originalBasePrice: trajet.prixAllerSimple, // Prix original pour référence
+      originalRoundTripPrice: trajet.prixAllerRetour, // Prix original pour référence
       fromAirport: searchData?.fromAirport || false,
       prixAdresseSupplementaire: trajet.prixAdresseSupplementaire,
       prixSiegeBebe: trajet.prixSiegeBebe,
@@ -137,7 +247,12 @@ export default function VehicleList({
       trip: JSON.stringify(tripInfo),
     });
 
-    router.push(`/transfert-aeroport/reservation?${queryParams.toString()}`);
+    // Rediriger vers la page de réservation appropriée selon le type de trajet
+    const reservationPath = searchData?.tripDirection === "inter_city" 
+      ? "/inter_villes/reservation" 
+      : "/transfert-aeroport/reservation";
+    
+    router.push(`${reservationPath}?${queryParams.toString()}`);
   };
 
   // ✅ Fonction corrigée pour afficher les bagages avec poids
@@ -209,6 +324,7 @@ export default function VehicleList({
                       : "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&h=600&fit=crop"
                   }
                   alt={`${trajet.vehicule.marque} ${trajet.vehicule.model}`}
+                  quality={100}
                   className="w-full h-full object-cover"
                   onError={(e) => {
                     const img = e.target as HTMLImageElement;
@@ -220,8 +336,8 @@ export default function VehicleList({
                         "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&h=600&fit=crop";
                     }
                   }}
-                  width={100}
-                  height={100}
+                  width={1000}
+                  height={1000}
                 />
                 <div className="absolute top-4 right-4 bg-white rounded-full px-3 py-1 flex items-center gap-1 shadow-md">
                   <Star className="w-4 h-4 text-yellow-500 fill-current" />
@@ -309,18 +425,81 @@ export default function VehicleList({
                   <div>
                     <div className="flex items-baseline gap-1">
                       <span className="text-2xl font-bold text-[#f24c74]">
-                        {formatPrice(
-                          searchData?.tripType === "round_trip"
-                            ? trajet.prixAllerRetour
-                            : trajet.prixAllerSimple
-                        )}
+                        {(() => {
+                          const isDoubleFare = shouldChargeDoubleFare();
+                          let finalPrice;
+                          
+                          console.log("CALCUL PRIX - Début:", {
+                            tripType: searchData?.tripType,
+                            isDoubleFare,
+                            prixAllerSimple: trajet.prixAllerSimple,
+                            prixAllerRetour: trajet.prixAllerRetour
+                          });
+                          
+                          if (searchData?.tripType === "round_trip") {
+                            if (isDoubleFare) {
+                              // Écart > 3h : 2x prix aller simple (avec surcoût nuit si applicable)
+                              const prixAllerAvecSurcout = calculateDynamicPrice(trajet.prixAllerSimple, searchData?.departureDate || null, searchData?.departureTime);
+                              finalPrice = prixAllerAvecSurcout * 2;
+                              console.log("DOUBLE PRIX appliqué:", {
+                                prixAllerSimple: trajet.prixAllerSimple,
+                                prixAllerAvecSurcout,
+                                finalPrice: finalPrice
+                              });
+                            } else {
+                              // Écart < 3h : prix aller-retour normal (avec surcoût nuit si applicable)
+                              finalPrice = calculateDynamicPrice(trajet.prixAllerRetour, searchData?.departureDate || null, searchData?.departureTime);
+                              console.log("PRIX ALLER-RETOUR normal:", {
+                                prixAllerRetour: trajet.prixAllerRetour,
+                                finalPrice: finalPrice
+                              });
+                            }
+                          } else {
+                            // Aller simple
+                            finalPrice = calculateDynamicPrice(trajet.prixAllerSimple, searchData?.departureDate || null, searchData?.departureTime);
+                          }
+                          
+                          console.log("PRIX FINAL AFFICHÉ:", finalPrice);
+                          
+                          return formatPrice(finalPrice);
+                        })()}
                       </span>
                     </div>
-                    <span className="text-xs text-gray-500 block">
-                      {searchData?.tripType === "round_trip"
-                        ? "Aller-retour"
-                        : "Aller simple"}
-                    </span>
+                    <div className="flex flex-col">
+                      <span className="text-xs text-gray-500">
+                        {searchData?.tripType === "round_trip"
+                          ? "Aller-retour"
+                          : "Aller simple"}
+                      </span>
+                      {/* Afficher les indicateurs de surcoût */}
+                      {searchData?.departureDate && searchData?.departureTime && (() => {
+                        const [hours] = searchData.departureTime.split(':').map(Number);
+                        const isNightTime = hours >= 22 || hours < 6;
+                        const isDoubleFare = shouldChargeDoubleFare();
+                        
+                        console.log("Indicateurs surcoût FINAL:", {
+                          isDoubleFare,
+                          isNightTime,
+                          "Devrait afficher double?": isDoubleFare,
+                          "Devrait afficher nuit?": isNightTime
+                        });
+                        
+                        return (
+                          <div className="flex flex-col">
+                            {isDoubleFare && (
+                              <span className="text-xs text-red-600 font-medium">
+                                Écart {'>'}3h (2× tarif aller)
+                              </span>
+                            )}
+                            {isNightTime && (
+                              <span className="text-xs text-orange-600 font-medium">
+                                Tarif de nuit (+30%)
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })()}
+                    </div>
                   </div>
                   <button
                     onClick={() => handleReservation(trajet)}

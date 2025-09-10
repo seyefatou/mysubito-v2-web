@@ -927,6 +927,9 @@ export default function BookingFormIntervilles({
       departure: string;
       arrival: string;
       departureDate: Date | null;
+      departureTime?: string;
+      returnDate?: Date | null;
+      returnTime?: string;
       tripType: "one_way" | "round_trip";
       tripDirection: "inter_city";
       fromAirport: boolean;
@@ -1287,6 +1290,12 @@ export default function BookingFormIntervilles({
                 dataToValidate.dateTime instanceof Date
                   ? dataToValidate.dateTime
                   : null,
+              departureTime: dataToValidate.departureTime as string,
+              returnDate:
+                dataToValidate.returnDateTime instanceof Date
+                  ? dataToValidate.returnDateTime
+                  : null,
+              returnTime: dataToValidate.returnTime as string,
               tripType: roundTrip,
               tripDirection: "inter_city" as const,
               fromAirport: false,

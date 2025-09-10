@@ -907,6 +907,7 @@ export default function BookingForm({
       departure: string;
       arrival: string;
       departureDate: Date | null;
+      departureTime?: string;
       tripType: "one_way" | "round_trip";
       tripDirection: "aeroport";
       fromAirport: boolean;
@@ -914,6 +915,7 @@ export default function BookingForm({
       returnDeparture?: string;
       returnArrival?: string;
       returnDate?: Date;
+      returnTime?: string;
     };
   }) => void;
   } = {}) {
@@ -937,10 +939,12 @@ export default function BookingForm({
     departureCity: "",
     arrivalCity: "",
     dateTime: null, // Pas de date par défaut
+    time: "", // Heure de départ
     // Champs pour le retour
     returnDepartureCity: "",
     returnArrivalCity: "",
     returnDateTime: null, // L'utilisateur choisira la date de retour
+    returnTime: "", // Heure de retour
   });
 
   // États pour les données dynamiques
@@ -1248,6 +1252,17 @@ export default function BookingForm({
       if (roundTrip === "round_trip" && formData.returnDateTime instanceof Date) {
         searchParams.append("returnDate", formData.returnDateTime.toISOString());
       }
+      
+      // Ajouter les heures pour le calcul des prix
+      if (formData.dateTime instanceof Date) {
+        const departureTime = `${formData.dateTime.getHours().toString().padStart(2, '0')}:${formData.dateTime.getMinutes().toString().padStart(2, '0')}`;
+        searchParams.append("departureTime", departureTime);
+      }
+      
+      if (roundTrip === "round_trip" && formData.returnDateTime instanceof Date) {
+        const returnTime = `${formData.returnDateTime.getHours().toString().padStart(2, '0')}:${formData.returnDateTime.getMinutes().toString().padStart(2, '0')}`;
+        searchParams.append("returnTime", returnTime);
+      }
 
       // Ajouter les paramètres communs
       if (departureCityData) {
@@ -1317,12 +1332,18 @@ export default function BookingForm({
               arrival: formData.arrivalCity as string,
               departureDate:
                 formData.dateTime instanceof Date ? formData.dateTime : null,
+              departureTime: formData.dateTime instanceof Date 
+                ? `${formData.dateTime.getHours().toString().padStart(2, '0')}:${formData.dateTime.getMinutes().toString().padStart(2, '0')}`
+                : undefined,
               tripType: roundTrip,
               tripDirection: "aeroport" as const,
               fromAirport: airportDirection === "from_airport",
               returnDeparture: roundTrip === "round_trip" ? (formData.returnDepartureCity as string) : undefined,
               returnArrival: roundTrip === "round_trip" ? (formData.returnArrivalCity as string) : undefined,
               returnDate: roundTrip === "round_trip" && formData.returnDateTime instanceof Date ? formData.returnDateTime : undefined,
+              returnTime: roundTrip === "round_trip" && formData.returnDateTime instanceof Date 
+                ? `${formData.returnDateTime.getHours().toString().padStart(2, '0')}:${formData.returnDateTime.getMinutes().toString().padStart(2, '0')}`
+                : undefined,
             },
           });
         } else {
@@ -1333,18 +1354,20 @@ export default function BookingForm({
             JSON.stringify({
               departureCity: formData.departureCity,
               arrivalCity: formData.arrivalCity,
-              tripType: roundTrip,
-              roundTrip,
-              airportDirection,
-              vehicleCategory: "sedan",
               departureDate:
                 formData.dateTime instanceof Date
                   ? formData.dateTime.toISOString()
                   : formData.dateTime,
+              departureTime: formData.time as string,
               returnDate:
                 formData.returnDateTime instanceof Date
                   ? formData.returnDateTime.toISOString()
                   : formData.returnDateTime,
+              returnTime: formData.returnTime as string,
+              tripType: roundTrip,
+              roundTrip,
+              airportDirection,
+              vehicleCategory: "sedan",
               pays:
                 selectedCountry &&
                 selectedCountry !== "denied" &&
@@ -1827,33 +1850,33 @@ export default function BookingForm({
           )}
 
           {/* Bouton de recherche - Mobile pour aller-simple */}
-  {roundTrip === "one_way" && (
-  <div className="lg:hidden flex justify-center mt-4">
-    <button
-      type="submit"
-      disabled={isSearching}
-      className="bg-gradient-to-r flex items-center gap-2 from-[#f24c74] to-[#f67773] text-white font-medium px-4 sm:px-6 py-2 sm:py-3 rounded-full hover:from-[#e03e5c] hover:to-[#e55a59] transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base w-full sm:w-auto"
-    >
-      {isSearching ? (
-        <>
-          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-          <span className="hidden sm:inline">Recherche...</span>
-          <span className="sm:hidden">...</span>
-        </>
-      ) : (
-        <>
-          <Icon
-            icon="si:search-line"
-            className="w-4 h-4 sm:w-5 sm:h-5"
-          />
-          <span className="hidden sm:inline">Rechercher</span>
-          <span className="sm:hidden">Recherche</span>
-        </>
-      )}
-    </button>
-  </div>
- )
- }
+            {roundTrip === "one_way" && (
+            <div className="lg:hidden flex justify-center mt-4">
+              <button
+                type="submit"
+                disabled={isSearching}
+                className="bg-gradient-to-r flex items-center gap-2 from-[#f24c74] to-[#f67773] text-white font-medium px-4 sm:px-6 py-2 sm:py-3 rounded-full hover:from-[#e03e5c] hover:to-[#e55a59] transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base w-full sm:w-auto"
+              >
+                {isSearching ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span className="hidden sm:inline">Recherche...</span>
+                    <span className="sm:hidden">...</span>
+                  </>
+                ) : (
+                  <>
+                    <Icon
+                      icon="si:search-line"
+                      className="w-4 h-4 sm:w-5 sm:h-5"
+                    />
+                    <span className="hidden sm:inline">Rechercher</span>
+                    <span className="sm:hidden">Recherche</span>
+                  </>
+                )}
+              </button>
+            </div>
+          )
+          }
         </form>
       </div>
 

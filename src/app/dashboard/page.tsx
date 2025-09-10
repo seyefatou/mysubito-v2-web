@@ -85,28 +85,52 @@ function ClientDashboard() {
     null
   );
 
+  const router = useRouter();
+
   useEffect(() => {
+    console.log("Dashboard useEffect - Vérification de l'authentification");
+    
+    // Vérifier le token dans localStorage
+    const token = localStorage.getItem("access_token");
+    const userStr = localStorage.getItem("user");
+    
+    console.log("Token présent:", !!token);
+    console.log("User présent:", !!userStr);
+    console.log("authService.isAuthenticated():", authService.isAuthenticated());
+    
     // Vérifier si l'utilisateur est connecté
     if (!authService.isAuthenticated()) {
+      console.log("Utilisateur non authentifié - redirection vers login");
+      router.push("/login");
       return;
     }
 
     // Récupérer les données de l'utilisateur connecté
     const currentUser = authService.getCurrentUser();
+    console.log("Utilisateur récupéré:", currentUser);
+    
     if (currentUser) {
       setUser(currentUser as unknown as User);
+      console.log("Utilisateur défini dans le state");
     } else {
+      // Si pas d'utilisateur dans le localStorage, rediriger vers login
+      console.log("Pas d'utilisateur dans localStorage - redirection vers login");
+      router.push("/login");
+      return;
     }
 
     // Écouter l'événement de déconnexion
-    const handleAuthLogout = () => {};
+    const handleAuthLogout = () => {
+      console.log("Événement de déconnexion reçu");
+      router.push("/login");
+    };
 
     window.addEventListener("auth:logout", handleAuthLogout);
 
     return () => {
       window.removeEventListener("auth:logout", handleAuthLogout);
     };
-  }, []);
+  }, [router]);
 
   // Fonction pour récupérer les réservations depuis l'API
   const fetchReservations = async () => {
@@ -116,26 +140,48 @@ function ClientDashboard() {
 
       const token = localStorage.getItem("access_token");
       if (!token) {
-        throw new Error("Token d'authentification manquant");
+        console.log("Token manquant, tentative de récupération depuis authService");
+        const authToken = authService.getAccessToken();
+        if (!authToken) {
+          throw new Error("Token d'authentification manquant");
+        }
       }
+      
+      const finalToken = token || authService.getAccessToken();
+      console.log("Token utilisé pour l'API:", finalToken ? "Présent" : "Absent");
+      
       const API_BASE_URL =
         process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/v1";
+      
+      console.log("Appel API réservations:", `${API_BASE_URL}/bookings/customer`);
+      
       const response = await fetch(`${API_BASE_URL}/bookings/customer`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${finalToken}`,
         },
       });
 
       if (!response.ok) {
+        if (response.status === 401) {
+          // Token expiré ou invalide - nettoyer et rediriger
+          localStorage.removeItem("access_token");
+          localStorage.removeItem("user");
+          console.log("Token invalide, redirection vers login");
+          window.location.href = "/login";
+          return;
+        }
         const errorData = await response.json();
         throw new Error(errorData.message || `Erreur ${response.status}`);
       }
 
       const data = await response.json();
 
+      console.log("Réponse API complète:", data);
+      
       if (data.status === 200 && data.data && data.data.list) {
+        console.log("Nombre de réservations trouvées:", data.data.list.length);
         // Transformer les données pour correspondre à l'interface Booking
         const transformedReservations = data.data.list.map(
           (booking: DashboardBooking) => ({
@@ -343,13 +389,12 @@ function ClientDashboard() {
     }
   };
 
-  const router = useRouter();
-
   const handleLogout = () => {
     authService.logout();
     router.push("/");
   };
 
+// ...
   const handleEditProfile = () => {
     setIsEditingProfile(true);
     setEditedUser(user);

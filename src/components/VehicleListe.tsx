@@ -58,7 +58,9 @@ interface VehicleListProps {
     departure: string;
     arrival: string;
     departureDate: Date | null;
+    departureTime?: string;
     returnDate?: Date | null;
+    returnTime?: string;
     tripType: "one_way" | "round_trip";
     tripDirection: "aeroport" | "inter_city";
     fromAirport: boolean;
@@ -72,6 +74,71 @@ export default function VehicleListe({
   searchData,
 }: VehicleListProps) {
   const router = useRouter();
+
+  // Fonction pour calculer le prix dynamique avec surcoût de nuit
+  const calculateDynamicPrice = (basePrice: number, departureDate: Date | null, departureTime?: string) => {
+    if (!departureDate || !departureTime) {
+      return basePrice;
+    }
+
+    // Créer un objet Date complet avec la date et l'heure
+    const [hours, minutes] = departureTime.split(':').map(Number);
+    const fullDateTime = new Date(departureDate);
+    fullDateTime.setHours(hours, minutes, 0, 0);
+
+    // Vérifier si c'est entre 22h et 6h (surcoût de nuit)
+    const hour = fullDateTime.getHours();
+    const isNightTime = hour >= 22 || hour < 6;
+
+    if (isNightTime) {
+      // Appliquer un surcoût de 30% pour les heures de nuit
+      return Math.round(basePrice * 1.3);
+    }
+
+    return basePrice;
+  };
+
+  // Fonction pour vérifier si l'écart dépasse 6h (inter-villes)
+  const shouldChargeDoubleFare = () => {
+    if (searchData?.tripType !== "round_trip" || !searchData?.departureDate || !searchData?.returnDate) {
+      console.log("shouldChargeDoubleFare - Conditions non remplies:", {
+        tripType: searchData?.tripType,
+        departureDate: searchData?.departureDate,
+        returnDate: searchData?.returnDate
+      });
+      return false;
+    }
+
+    const departureTime = searchData.departureTime || "00:00";
+    const returnTime = searchData.returnTime || "00:00";
+
+    // Créer les dates complètes
+    const [depHours, depMinutes] = departureTime.split(':').map(Number);
+    const [retHours, retMinutes] = returnTime.split(':').map(Number);
+
+    const departureDateTime = new Date(searchData.departureDate);
+    departureDateTime.setHours(depHours, depMinutes, 0, 0);
+
+    const returnDateTime = new Date(searchData.returnDate);
+    returnDateTime.setHours(retHours, retMinutes, 0, 0);
+
+    // Calculer la différence en heures
+    const diffInMs = returnDateTime.getTime() - departureDateTime.getTime();
+    const diffInHours = diffInMs / (1000 * 60 * 60);
+
+    console.log("shouldChargeDoubleFare - Calcul:", {
+      departureTime,
+      returnTime,
+      departureDateTime: departureDateTime.toISOString(),
+      returnDateTime: returnDateTime.toISOString(),
+      diffInMs,
+      diffInHours,
+      shouldCharge: diffInHours > 6
+    });
+
+    // Pour inter-villes : seuil de 6h
+    return diffInHours > 6;
+  };
 
   // Fonction pour formater les prix en FCFA
   const formatPrice = (price: number): string => {
@@ -107,18 +174,46 @@ export default function VehicleListe({
     // ⚠ MODIFICATION: Utiliser l'ID du trajet original si disponible
     const trajetIdToUse = searchData?.trajetId || trajet.id;
 
+    // Calculer les prix finaux avec les surcoûts
+    const finalOneWayPrice = calculateDynamicPrice(
+      trajet.prixAllerSimple, 
+      searchData?.departureDate || null, 
+      searchData?.departureTime
+    );
+    
+    let finalRoundTripPrice = trajet.prixAllerRetour;
+    
+    // Si aller-retour et écart > 6h (inter-villes), utiliser 2x le prix aller simple
+    if (searchData?.tripType === "round_trip" && shouldChargeDoubleFare()) {
+      finalRoundTripPrice = finalOneWayPrice * 2;
+    } else if (searchData?.tripType === "round_trip") {
+      // Sinon appliquer le surcoût de nuit sur le prix aller-retour normal
+      finalRoundTripPrice = calculateDynamicPrice(
+        trajet.prixAllerRetour,
+        searchData?.departureDate || null,
+        searchData?.departureTime
+      );
+    }
+
     // Préparer les données du véhicule
     const tripInfo = {
       id: trajetIdToUse, // ⚠ IMPORTANT: Inclure l'ID du trajet
-      type: "one_way",
+      type: searchData?.tripType || "one_way",
       departure: trajet.villeDepart.name || "",
       arrival: trajet.villeArrivee.name || "",
-      departureDate: new Date(
+      departureDate: searchData?.departureDate?.toISOString() || new Date(
         new Date().getTime() + 6 * 60 * 60 * 1000
       ).toISOString(),
-      returnDate: "",
-      basePrice: trajet.prixAllerSimple, // TOUJOURS le prix aller simple
-      roundTripPrice: trajet.prixAllerRetour, // Prix aller-retour spécifique
+      departureTime: searchData?.departureTime || "",
+      returnDate: searchData?.returnDate?.toISOString() || "",
+      returnTime: searchData?.returnTime || "",
+      // Pour l'aller-retour, inverser les villes pour le trajet de retour
+      returnDeparture: searchData?.tripType === "round_trip" ? trajet.villeArrivee.name : "",
+      returnArrival: searchData?.tripType === "round_trip" ? trajet.villeDepart.name : "",
+      basePrice: finalOneWayPrice, // Prix déjà calculé avec surcoût
+      roundTripPrice: finalRoundTripPrice, // Prix déjà calculé avec surcoût
+      originalBasePrice: trajet.prixAllerSimple, // Prix original pour référence
+      originalRoundTripPrice: trajet.prixAllerRetour, // Prix original pour référence
       fromAirport: trajet.villeDepart.isAeroport,
       // Ajouter les informations de prix supplémentaires
       prixAdresseSupplementaire: trajet.prixAdresseSupplementaire,
@@ -235,6 +330,7 @@ export default function VehicleListe({
                       : "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&h=600&fit=crop"
                   }
                   alt="{${trajet.vehicule.marque} ${trajet.vehicule.model}}"
+                  quality={100}
                   className="w-full h-full object-cover"
                   onError={(e) => {
                     const img = e.target as HTMLImageElement;
@@ -247,8 +343,8 @@ export default function VehicleListe({
                         "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&h=600&fit=crop";
                     }
                   }}
-                  width={100}
-                  height={100}
+                  width={1000}
+                  height={1000}
                 />
                 <div className="absolute top-4 right-4 bg-white rounded-full px-3 py-1 flex items-center gap-1 shadow-md">
                   <Star className="w-4 h-4 text-yellow-500 fill-current" />
@@ -343,18 +439,76 @@ export default function VehicleListe({
                   <div>
                     <div className="flex items-baseline gap-1">
                       <span className="text-2xl font-bold text-[#f24c74]">
-                        {formatPrice(
-                          searchData?.tripType === "round_trip"
-                            ? trajet.prixAllerRetour
-                            : trajet.prixAllerSimple
-                        )}
+                        {(() => {
+                          const isDoubleFare = shouldChargeDoubleFare();
+                          let finalPrice;
+                          
+                          console.log("DEBUG PRIX - Données:", {
+                            tripType: searchData?.tripType,
+                            departureDate: searchData?.departureDate,
+                            returnDate: searchData?.returnDate,
+                            departureTime: searchData?.departureTime,
+                            returnTime: searchData?.returnTime,
+                            isDoubleFare,
+                            prixAllerSimple: trajet.prixAllerSimple,
+                            prixAllerRetour: trajet.prixAllerRetour
+                          });
+                          
+                          if (searchData?.tripType === "round_trip") {
+                            if (isDoubleFare) {
+                              // Écart > 6h : 2x prix aller simple (avec surcoût nuit si applicable)
+                              const prixAllerAvecSurcout = calculateDynamicPrice(trajet.prixAllerSimple, searchData?.departureDate || null, searchData?.departureTime);
+                              finalPrice = prixAllerAvecSurcout * 2;
+                              console.log("DOUBLE PRIX APPLIQUÉ:", {
+                                prixAllerSimple: trajet.prixAllerSimple,
+                                prixAllerAvecSurcout,
+                                finalPrice
+                              });
+                            } else {
+                              // Écart ≤ 6h : prix aller-retour normal (avec surcoût nuit si applicable)
+                              finalPrice = calculateDynamicPrice(trajet.prixAllerRetour, searchData?.departureDate || null, searchData?.departureTime);
+                              console.log("PRIX ALLER-RETOUR NORMAL:", {
+                                prixAllerRetour: trajet.prixAllerRetour,
+                                finalPrice
+                              });
+                            }
+                          } else {
+                            // Aller simple
+                            finalPrice = calculateDynamicPrice(trajet.prixAllerSimple, searchData?.departureDate || null, searchData?.departureTime);
+                          }
+                          
+                          return formatPrice(finalPrice);
+                        })()}
                       </span>
                     </div>
-                    <span className="text-xs text-gray-500 block">
-                      {searchData?.tripType === "round_trip"
-                        ? "Aller-retour"
-                        : "Aller simple"}
-                    </span>
+                    <div className="flex flex-col">
+                      <span className="text-xs text-gray-500">
+                        {searchData?.tripType === "round_trip"
+                          ? "Aller-retour"
+                          : "Aller simple"}
+                      </span>
+                      {/* Afficher les indicateurs de surcoût */}
+                      {searchData?.departureDate && searchData?.departureTime && (() => {
+                        const [hours] = searchData.departureTime.split(':').map(Number);
+                        const isNightTime = hours >= 22 || hours < 6;
+                        const isDoubleFare = shouldChargeDoubleFare();
+                        
+                        return (
+                          <div className="flex flex-col">
+                            {isDoubleFare && (
+                              <span className="text-xs text-red-600 font-medium">
+                                Écart {'>'}6h (2× tarif aller)
+                              </span>
+                            )}
+                            {isNightTime && (
+                              <span className="text-xs text-orange-600 font-medium">
+                                Tarif de nuit (+30%)
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })()}
+                    </div>
                   </div>
                   <button
                     onClick={() => handleReservation(trajet)}

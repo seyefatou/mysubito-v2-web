@@ -75,12 +75,14 @@ export default function TransfertAeroport() {
           departure: string;
           arrival: string;
           departureDate: Date | null;
+          departureTime?: string;
           tripType: "one_way" | "round_trip";
           tripDirection: "aeroport";
           fromAirport: boolean;
           returnDeparture?: string;
           returnArrival?: string;
           returnDate?: Date;
+          returnTime?: string;
         }
       | undefined,
   });
@@ -123,6 +125,7 @@ export default function TransfertAeroport() {
               departureDate: params.departureDate
                 ? new Date(params.departureDate)
                 : null,
+              departureTime: params.departureTime,
               tripType:
                 (params.tripType as "one_way" | "round_trip") || "one_way",
               tripDirection: "aeroport" as const,
@@ -130,6 +133,7 @@ export default function TransfertAeroport() {
               returnDeparture: params.returnDeparture,
               returnArrival: params.returnArrival,
               returnDate: params.returnDate ? new Date(params.returnDate) : undefined,
+              returnTime: params.returnTime,
             },
           });
 
@@ -158,6 +162,7 @@ export default function TransfertAeroport() {
       departure: string;
       arrival: string;
       departureDate: Date | null;
+      departureTime?: string;
       tripType: "one_way" | "round_trip";
       tripDirection: "aeroport";
       fromAirport: boolean;
@@ -165,6 +170,7 @@ export default function TransfertAeroport() {
       returnDeparture?: string;
       returnArrival?: string;
       returnDate?: Date;
+      returnTime?: string;
     };
   }) => {
     setSearchData({
@@ -176,12 +182,14 @@ export default function TransfertAeroport() {
         departure: data.searchDetails.departure,
         arrival: data.searchDetails.arrival,
         departureDate: data.searchDetails.departureDate,
+        departureTime: data.searchDetails.departureTime,
         tripType: data.searchDetails.tripType,
         tripDirection: "aeroport" as const,
         fromAirport: data.searchDetails.fromAirport,
         returnDeparture: data.searchDetails.returnDeparture,
         returnArrival: data.searchDetails.returnArrival,
         returnDate: data.searchDetails.returnDate,
+        returnTime: data.searchDetails.returnTime,
       },
     });
   };

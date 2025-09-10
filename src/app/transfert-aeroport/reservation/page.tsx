@@ -253,16 +253,10 @@ function BookingFinalizationContent() {
     }
   };
 
-  // Vérifier si la différence entre aller et retour dépasse 3h
+  // Cette fonction n'est plus nécessaire car les prix sont maintenant calculés dans VehiclesList
+  // Les prix reçus incluent déjà tous les surcoûts (nuit, etc.)
   const shouldChargeDoubleFare = () => {
-    if (!tripInfo || tripInfo.type !== "round_trip" || !tripInfo.returnDate)
-      return false;
-
-    const departureTime = new Date(tripInfo.departureDate).getTime();
-    const returnTime = new Date(tripInfo.returnDate).getTime();
-    const diffHours = Math.abs(returnTime - departureTime) / (1000 * 60 * 60);
-
-    return diffHours > 3;
+    return false; // Toujours false car le prix final est déjà calculé
   };
 
   const handleExtraToggle = (
@@ -316,18 +310,10 @@ function BookingFinalizationContent() {
   const calculateTotal = () => {
     if (!tripInfo) return 0;
 
-    let basePrice = tripInfo.basePrice;
-
-    // Pour aller-retour, déterminer le prix selon la différence de temps
-    if (tripInfo.type === "round_trip") {
-      if (shouldChargeDoubleFare()) {
-        // Plus de 3h de différence : 2 × prix aller simple
-        basePrice = tripInfo.basePrice * 2;
-      } else {
-        // 3h ou moins : prix aller-retour
-        basePrice = tripInfo.roundTripPrice || tripInfo.basePrice;
-      }
-    }
+    // Le prix de base est maintenant déjà calculé avec tous les surcoûts dans VehiclesList
+    let basePrice = tripInfo.type === "round_trip" 
+      ? (tripInfo.roundTripPrice || tripInfo.basePrice)
+      : tripInfo.basePrice;
 
     let extrasTotal = 0;
 
@@ -849,13 +835,14 @@ const formatTime = (dateString: string) => {
                       "https://images.unsplash.com/photo-1623869675781-80aa31012a5a?w=800&h=600&fit=crop"
                     }
                     alt={`${vehicle.categorie}`}
+                    quality={100}
                     className="w-full h-48 object-cover"
                     onError={(e) => {
                       (e.target as HTMLImageElement).src =
                         "/assets/images/vehicle-placeholder.jpg";
                     }}
-                    width={100}
-                    height={100}
+                    width={1000}
+                    height={1000}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-gray-900/70 to-transparent"></div>
                   <div className="absolute top-4 right-4 bg-[#f24c74] text-white px-3 py-1 rounded-md font-semibold text-sm">

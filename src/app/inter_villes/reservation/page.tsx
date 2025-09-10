@@ -46,6 +46,8 @@ interface TripInfo {
   departureTime?: string;
   returnDate?: string;
   returnTime?: string;
+  returnDeparture?: string;
+  returnArrival?: string;
   basePrice: number;
   roundTripPrice?: number;
 }
@@ -124,15 +126,9 @@ function BookingFinalizationContent() {
   }, [searchParams]);
 
   // Vérifier si la différence entre aller et retour dépasse 6h
+  // ⚠️ DÉSACTIVÉ: Les surcoûts sont maintenant calculés dans VehicleListe
   const shouldChargeDoubleFare = () => {
-    if (!tripInfo || tripInfo.type !== "round_trip" || !tripInfo.returnDate)
-      return false;
-
-    const departureTime = new Date(tripInfo.departureDate).getTime();
-    const returnTime = new Date(tripInfo.returnDate).getTime();
-    const diffHours = Math.abs(returnTime - departureTime) / (1000 * 60 * 60);
-
-    return diffHours > 6;
+    return false; // Toujours false car les prix sont pré-calculés
   };
 
   const handleExtraToggle = (
@@ -680,10 +676,12 @@ function BookingFinalizationContent() {
                       </p>
                       <div className="flex items-center gap-2 mb-2">
                         <MapPin size={16} className="text-gray-400" />
-                        <span className="font-medium">{tripInfo.arrival}</span>
+                        <span className="font-medium">
+                          {tripInfo.returnDeparture || tripInfo.arrival}
+                        </span>
                         <ArrowRight size={16} className="text-gray-400" />
                         <span className="font-medium">
-                          {tripInfo.departure}
+                          {tripInfo.returnArrival || tripInfo.departure}
                         </span>
                       </div>
                       <div className="flex items-center gap-4 text-sm text-gray-600">
