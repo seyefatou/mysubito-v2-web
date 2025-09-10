@@ -245,13 +245,17 @@ function ClientDashboard() {
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 5;
 
-  // Filtrage
+  // Filtrage amélioré
   const filteredReservations = reservations.filter((r) => {
-    return (
-      (!filterType || r.type === filterType) &&
-      (!filterStatus || r.status === filterStatus)
-    );
+    const matchesType = !filterType || r.type === filterType || r.serviceType === filterType;
+    const matchesStatus = !filterStatus || r.status === filterStatus;
+    return matchesType && matchesStatus;
   });
+  
+  // Réinitialiser la page quand les filtres changent
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filterType, filterStatus]);
 
   // Pagination
   const totalPages = Math.ceil(filteredReservations.length / pageSize);
@@ -1198,35 +1202,51 @@ function ClientDashboard() {
                 </p>
               </div>
 
-              {/* Filtres */}
-              <div className="flex space-x-4 mb-4">
-                <select
-                  className="border rounded p-2 font-bold"
-                  value={filterType}
-                  onChange={(e) => setFilterType(e.target.value)}
-                >
-                  <option value="">Tous types</option>
-                  {[...new Set(reservations.map((r) => r.type))].map((type) => (
-                    <option key={type} value={type}>
-                      {type}
-                    </option>
-                  ))}
-                </select>
+              {/* Filtres améliorés */}
+              <div className="flex flex-col sm:flex-row gap-4 mb-6">
+                <div className="flex flex-col">
+                  <label className="text-sm font-medium mb-1">Type de service</label>
+                  <select
+                    className="border rounded-md p-2 min-w-[200px] focus:outline-none focus:ring-2 focus:ring-pink-600"
+                    value={filterType}
+                    onChange={(e) => setFilterType(e.target.value)}
+                  >
+                    <option value="">Tous les types</option>
+                    <option value="airport_shuttle">Navette Aéroport</option>
+                    <option value="intercity">Transfert Inter-ville</option>
+                  </select>
+                </div>
 
-                <select
-                  className="border rounded p-2 font-bold"
-                  value={filterStatus}
-                  onChange={(e) => setFilterStatus(e.target.value)}
-                >
-                  <option value="">Tous statuts</option>
-                  {[...new Set(reservations.map((r) => r.status))].map(
-                    (status) => (
-                      <option key={status} value={status}>
-                        {status}
-                      </option>
-                    )
-                  )}
-                </select>
+                <div className="flex flex-col">
+                  <label className="text-sm font-medium mb-1">Statut</label>
+                  <select
+                    className="border rounded-md p-2 min-w-[150px] focus:outline-none focus:ring-2 focus:ring-pink-600"
+                    value={filterStatus}
+                    onChange={(e) => setFilterStatus(e.target.value)}
+                  >
+                    <option value="">Tous les statuts</option>
+                    <option value="pending">En attente</option>
+                    <option value="confirmed">Confirmée</option>
+                    <option value="completed">Terminée</option>
+                    <option value="cancelled">Annulée</option>
+                  </select>
+                </div>
+                
+                {(filterType || filterStatus) && (
+                  <div className="flex items-end">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setFilterType("");
+                        setFilterStatus("");
+                      }}
+                      className="text-pink-600 border-pink-600 hover:bg-pink-50"
+                    >
+                      Réinitialiser
+                    </Button>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -1239,10 +1259,30 @@ function ClientDashboard() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {reservations
-                    .slice(-2)
-                    .reverse()
-                    .map((reservation) => (
+                  {loadingReservations ? (
+                    <div className="flex items-center justify-center p-8">
+                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-pink-600"></div>
+                      <span className="ml-2">Chargement...</span>
+                    </div>
+                  ) : reservationsError ? (
+                    <div className="text-center p-4">
+                      <p className="text-red-600 text-sm">{reservationsError}</p>
+                    </div>
+                  ) : reservations.length === 0 ? (
+                    <div className="text-center p-8">
+                      <p className="text-muted-foreground">Aucune réservation trouvée.</p>
+                      <Button 
+                        className="mt-4 bg-pink-600 hover:bg-pink-800"
+                        onClick={() => window.location.href = '/inter_villes/reservation'}
+                      >
+                        Faire une réservation
+                      </Button>
+                    </div>
+                  ) : (
+                    reservations
+                      .slice(-2)
+                      .reverse()
+                      .map((reservation) => (
                       <div
                         key={reservation.id}
                         className="flex items-center justify-between p-4 border rounded-lg"
@@ -1307,73 +1347,127 @@ function ClientDashboard() {
                           </Button>
                         </div>
                       </div>
-                    ))}
+                      ))
+                  )}
                 </div>
               </CardContent>
             </Card>
 
             <div className="space-y-4">
-              <h2 className="text-xl font-semibold">Toutes les réservations</h2>
-              {reservations.map((reservation) => (
-                <Card key={reservation.id}>
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-4">
-                        <div className="flex-shrink-0">{reservation.icon}</div>
-                        <div>
-                          <h3 className="font-semibold">{reservation.type}</h3>
-                          <p className="text-muted-foreground">
-                            {reservation.from} → {reservation.to}
-                          </p>
-                          <div className="flex items-center space-x-4 text-sm text-muted-foreground mt-2">
-                            <div className="flex items-center space-x-1">
-                              <Calendar className="h-3 w-3" />
-                              <span>{reservation.pickupDate}</span>
-                            </div>
-                            <div className="flex items-center space-x-1">
-                              <Clock className="h-3 w-3" />
-                              <span>{reservation.pickupTime}</span>
-                            </div>
-                          </div>
-                          {!reservation.isOneWay && reservation.returnDate && (
-                            <div className="flex items-center space-x-4 text-sm text-muted-foreground mt-1">
+              <h2 className="text-xl font-semibold">Toutes les réservations ({filteredReservations.length})</h2>
+              {loadingReservations ? (
+                <div className="flex items-center justify-center p-8">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-pink-600"></div>
+                  <span className="ml-2">Chargement des réservations...</span>
+                </div>
+              ) : reservationsError ? (
+                <div className="text-center p-8">
+                  <p className="text-red-600 mb-4">{reservationsError}</p>
+                  <Button onClick={fetchReservations} variant="outline">
+                    Réessayer
+                  </Button>
+                </div>
+              ) : filteredReservations.length === 0 ? (
+                <div className="text-center p-8">
+                  <p className="text-muted-foreground">Aucune réservation trouvée avec ces filtres.</p>
+                </div>
+              ) : (
+                paginatedReservations.map((reservation) => (
+                  <Card key={reservation.id}>
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-4">
+                          <div className="flex-shrink-0">{reservation.icon}</div>
+                          <div>
+                            <h3 className="font-semibold">{reservation.type}</h3>
+                            <p className="text-muted-foreground">
+                              {reservation.from} → {reservation.to}
+                            </p>
+                            <div className="flex items-center space-x-4 text-sm text-muted-foreground mt-2">
                               <div className="flex items-center space-x-1">
                                 <Calendar className="h-3 w-3" />
-                                <span>Retour: {reservation.returnDate}</span>
+                                <span>{reservation.pickupDate}</span>
                               </div>
                               <div className="flex items-center space-x-1">
                                 <Clock className="h-3 w-3" />
-                                <span>{reservation.returnTime}</span>
+                                <span>{reservation.pickupTime}</span>
                               </div>
                             </div>
-                          )}
+                            {!reservation.isOneWay && reservation.returnDate && (
+                              <div className="flex items-center space-x-4 text-sm text-muted-foreground mt-1">
+                                <div className="flex items-center space-x-1">
+                                  <Calendar className="h-3 w-3" />
+                                  <span>Retour: {reservation.returnDate}</span>
+                                </div>
+                                <div className="flex items-center space-x-1">
+                                  <Clock className="h-3 w-3" />
+                                  <span>{reservation.returnTime}</span>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        <div className="text-right space-y-2">
+                          <span className={getStatusColor(reservation.status)}>
+                            {getStatusLabel(reservation.status)}
+                          </span>
+                          <p className="text-lg font-bold">
+                            {reservation.totalPrice}
+                          </p>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="text-pink-600 border-pink-600 hover:bg-pink-50"
+                            onClick={() =>
+                              handleViewReservationDetails(
+                                reservation as unknown as Booking
+                              )
+                            }
+                          >
+                            Voir détails
+                            <ChevronRight className="h-3 w-3 ml-1" />
+                          </Button>
                         </div>
                       </div>
-                      <div className="text-right space-y-2">
-                        <span className={getStatusColor(reservation.status)}>
-                          {getStatusLabel(reservation.status)}
-                        </span>
-                        <p className="text-lg font-bold">
-                          {reservation.totalPrice}
-                        </p>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="text-pink-600 border-pink-600 hover:bg-pink-50"
-                          onClick={() =>
-                            handleViewReservationDetails(
-                              reservation as unknown as Booking
-                            )
-                          }
-                        >
-                          Voir détails
-                          <ChevronRight className="h-3 w-3 ml-1" />
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                    </CardContent>
+                  </Card>
+                ))
+              )}
+              
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <div className="flex justify-center space-x-2 mt-6">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={currentPage === 1}
+                    onClick={() => setCurrentPage(currentPage - 1)}
+                  >
+                    Précédent
+                  </Button>
+                  
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                    <Button
+                      key={page}
+                      variant={currentPage === page ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setCurrentPage(page)}
+                      className={currentPage === page ? "bg-pink-600 hover:bg-pink-800" : ""}
+                    >
+                      {page}
+                    </Button>
+                  ))}
+                  
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={currentPage === totalPages}
+                    onClick={() => setCurrentPage(currentPage + 1)}
+                  >
+                    Suivant
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         );
