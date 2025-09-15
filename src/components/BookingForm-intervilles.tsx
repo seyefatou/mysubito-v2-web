@@ -929,6 +929,7 @@ export default function BookingFormIntervilles({
       fromAirport: boolean;
       returnDeparture?: string;
       returnArrival?: string;
+      trajetId: number;
     };
   }) => void;
 } = {}) {
@@ -937,8 +938,6 @@ export default function BookingFormIntervilles({
 
    // États pour la gestion des popups et suggestions
   const [activeDropdown, setActiveDropdown] = useState<DropdownType>(null);
-  const [tempSelectedDate, setTempSelectedDate] = useState<Date | null>(null);
-  const [tempSelectedReturnDate, setTempSelectedReturnDate] = useState<Date | null>(null); // Nouvel état pour la date de retour temporaire
   const [formData, setFormData] = useState<{
     [key: string]: string | Date | null;
   }>({
@@ -1160,21 +1159,9 @@ export default function BookingFormIntervilles({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Créer une copie des données avec les dates temporaires si elles existent
-    const dataToValidate = { ...formData };
-    
-    // Appliquer la date aller temporaire si elle existe
-  if (tempSelectedDate) {
-    dataToValidate.dateTime = tempSelectedDate;
-  }
-    
-    // Appliquer la date de retour temporaire si elle existe
-    if (tempSelectedReturnDate) {
-      dataToValidate.returnDateTime = tempSelectedReturnDate;
+    console.log("FormData avant validation:", formData);
 
-    }
-
-    // Validation des champs requis
+    // Validation des champs requis - BASE pour tous les trajets
     const requiredFields = ["departureCity", "arrivalCity", "dateTime"];
 
     // Pour l'aller-retour, ajouter la validation de la date de retour
@@ -1182,22 +1169,9 @@ export default function BookingFormIntervilles({
       requiredFields.push("returnDateTime");
     }
 
-     // Vérifier aussi que les villes de retour sont bien définies
-      if (!dataToValidate.returnDepartureCity || !dataToValidate.returnArrivalCity) {
-        console.error("Villes de retour manquantes");
-        setValidationErrors({
-          ...validationErrors,
-          returnDepartureCity: !dataToValidate.returnDepartureCity,
-          returnArrivalCity: !dataToValidate.returnArrivalCity
-        });
-        setShowValidationPopup(true);
-        return;
-      }
-    
-
     // Vérifier si tous les champs requis sont remplis
-     const missingFields = requiredFields.filter((field) => {
-      const value = dataToValidate[field];
+    const missingFields = requiredFields.filter((field) => {
+      const value = formData[field];
       
       if (field.includes("dateTime")) {
         // Pour les champs de date, vérifier que c'est une Date valide
@@ -1206,6 +1180,21 @@ export default function BookingFormIntervilles({
       
       return !value || value === "";
     });
+
+    // Vérification spécifique pour les villes de retour (uniquement en aller-retour)
+    if (roundTrip === "round_trip") {
+      if (!formData.returnDepartureCity || !formData.returnArrivalCity) {
+        console.error("Villes de retour manquantes");
+        setValidationErrors({
+          ...validationErrors,
+          returnDepartureCity: !formData.returnDepartureCity,
+          returnArrivalCity: !formData.returnArrivalCity,
+          ...missingFields.reduce((acc, field) => ({ ...acc, [field]: true }), {})
+        });
+        setShowValidationPopup(true);
+        return;
+      }
+    }
 
     if (missingFields.length > 0) {
       console.error("Champs manquants:", missingFields);
@@ -1225,17 +1214,7 @@ export default function BookingFormIntervilles({
     // Réinitialiser les erreurs si la validation passe
     setValidationErrors({});
 
-    // Appliquer la date temporaire au formData après validation réussie
-    if (tempSelectedDate) {
-      setFormData((prev) => ({ ...prev, dateTime: tempSelectedDate }));
-      setTempSelectedDate(null);
-    }
-    if (tempSelectedReturnDate) {
-      setFormData((prev) => ({ ...prev, returnDateTime: tempSelectedReturnDate }));
-      setTempSelectedReturnDate(null);
-    }
-
-     try {
+    try {
       // Préparer les paramètres de recherche selon l'API /trajet-inter-ville
       const searchParams = new URLSearchParams();
       searchParams.append("page", "1");
@@ -1268,128 +1247,110 @@ export default function BookingFormIntervilles({
       if (response.data.status === 200) {
         const trajets = response.data.data.list;
 
+        console.log("FormData final avant envoi:", formData);
+
         // Si onSearchSubmit est fourni, l'appeler directement
         if (onSearchSubmit) {
-        onSearchSubmit({
-          isValid: true,
-          vehiclesList: trajets,
-          searchDetails: {
-            departure: dataToValidate.departureCity as string,
-            arrival: dataToValidate.arrivalCity as string,
-            departureDate:
-              dataToValidate.dateTime instanceof Date
-                ? dataToValidate.dateTime
-                : null,
-            departureTime: dataToValidate.dateTime instanceof Date 
-              ? `${dataToValidate.dateTime.getHours().toString().padStart(2, '0')}:${dataToValidate.dateTime.getMinutes().toString().padStart(2, '0')}`
+          onSearchSubmit({
+            isValid: true,
+            vehiclesList: trajets,
+            searchDetails: {
+              departure: formData.departureCity as string,
+              arrival: formData.arrivalCity as string,
+              departureDate: formData.dateTime instanceof Date ? formData.dateTime : null,
+              departureTime: formData.dateTime instanceof Date 
+                ? `${formData.dateTime.getHours().toString().padStart(2, '0')}:${formData.dateTime.getMinutes().toString().padStart(2, '0')}`
+                : undefined,
+              returnDate: roundTrip === "round_trip" && formData.returnDateTime instanceof Date 
+                ? formData.returnDateTime
+                : undefined,
+              returnTime: roundTrip === "round_trip" && formData.returnDateTime instanceof Date 
+                ? `${formData.returnDateTime.getHours().toString().padStart(2, '0')}:${formData.returnDateTime.getMinutes().toString().padStart(2, '0')}`
+                : undefined,
+              tripType: roundTrip,
+              tripDirection: "inter_city" as const,
+              fromAirport: false,
+              returnDeparture: roundTrip === "round_trip" ? formData.returnDepartureCity as string : undefined,
+              returnArrival: roundTrip === "round_trip" ? formData.returnArrivalCity as string : undefined,
+              trajetId: trajets.length > 0 ? trajets[0].id : 0,
+            },
+          });
+        } else {
+          // Stocker les résultats de recherche
+          localStorage.setItem("searchResults", JSON.stringify(trajets));
+
+          // Stocker les paramètres de recherche
+          const searchParams = {
+            departure: formData.departureCity as string,
+            arrival: formData.arrivalCity as string,
+            departureDate: formData.dateTime instanceof Date ? formData.dateTime : null,
+            departureTime: formData.dateTime instanceof Date 
+              ? `${formData.dateTime.getHours().toString().padStart(2, '0')}:${formData.dateTime.getMinutes().toString().padStart(2, '0')}`
               : undefined,
-            returnDate: roundTrip === "round_trip" && dataToValidate.returnDateTime instanceof Date 
-              ? dataToValidate.returnDateTime
-              : undefined,
-            returnTime: roundTrip === "round_trip" && dataToValidate.returnDateTime instanceof Date 
-              ? `${dataToValidate.returnDateTime.getHours().toString().padStart(2, '0')}:${dataToValidate.returnDateTime.getMinutes().toString().padStart(2, '0')}`
+            returnDate: roundTrip === "round_trip" && formData.returnDateTime instanceof Date
+              ? formData.returnDateTime
+              : null,
+            returnTime: roundTrip === "round_trip" && formData.returnDateTime instanceof Date 
+              ? `${formData.returnDateTime.getHours().toString().padStart(2, '0')}:${formData.returnDateTime.getMinutes().toString().padStart(2, '0')}`
               : undefined,
             tripType: roundTrip,
-            tripDirection: "inter_city" as const,
+            tripDirection: "inter_city",
             fromAirport: false,
-            returnDeparture: roundTrip === "round_trip" ? (dataToValidate.returnDepartureCity as string) : undefined,
-            returnArrival: roundTrip === "round_trip" ? (dataToValidate.returnArrivalCity as string) : undefined,
-          },
-        });
-      } else {
-        // Stocker les résultats de recherche
-        localStorage.setItem("searchResults", JSON.stringify(trajets));
+            vehicle: "sedan",
+            vehiclesList: trajets,
+            pays:
+              selectedCountry &&
+              selectedCountry !== "denied" &&
+              selectedCountry.startsWith("{")
+                ? JSON.parse(selectedCountry).name
+                : null,
+            villeDepartId: citiesData.find(
+              (city) => city.name === (formData.departureCity as string)
+            )?.id,
+            villeArriveeId: citiesData.find(
+              (city) => city.name === (formData.arrivalCity as string)
+            )?.id,
+            returnDeparture: roundTrip === "round_trip" ? (formData.returnDepartureCity as string) : undefined,
+            returnArrival: roundTrip === "round_trip" ? (formData.returnArrivalCity as string) : undefined,
+          };
 
-        // Stocker les paramètres de recherche
-        const searchParams = {
-          departure: dataToValidate.departureCity as string,
-          arrival: dataToValidate.arrivalCity as string,
-          departureDate:
-            dataToValidate.dateTime instanceof Date
-              ? dataToValidate.dateTime
-              : null,
-          departureTime: dataToValidate.dateTime instanceof Date 
-            ? `${dataToValidate.dateTime.getHours().toString().padStart(2, '0')}:${dataToValidate.dateTime.getMinutes().toString().padStart(2, '0')}`
-            : undefined,
-          returnDate: roundTrip === "round_trip" && dataToValidate.returnDateTime instanceof Date
-            ? dataToValidate.returnDateTime
-            : null,
-          returnTime: roundTrip === "round_trip" && dataToValidate.returnDateTime instanceof Date 
-            ? `${dataToValidate.returnDateTime.getHours().toString().padStart(2, '0')}:${dataToValidate.returnDateTime.getMinutes().toString().padStart(2, '0')}`
-            : undefined,
-          tripType: roundTrip,
-          tripDirection: "inter_city",
-          fromAirport: false,
-          vehicle: "sedan",
-          vehiclesList: trajets,
-          pays:
-            selectedCountry &&
-            selectedCountry !== "denied" &&
-            selectedCountry.startsWith("{")
-              ? JSON.parse(selectedCountry).name
-              : null,
-          villeDepartId: citiesData.find(
-            (city) => city.name === (dataToValidate.departureCity as string)
-          )?.id,
-          villeArriveeId: citiesData.find(
-            (city) => city.name === (dataToValidate.arrivalCity as string)
-          )?.id,
-          returnDeparture: roundTrip === "round_trip" ? (dataToValidate.returnDepartureCity as string) : undefined,
-          returnArrival: roundTrip === "round_trip" ? (dataToValidate.returnArrivalCity as string) : undefined,
-        };
+          console.log("Paramètres de recherche stockés:", searchParams);
 
-        localStorage.setItem("searchParams", JSON.stringify(searchParams));
-        localStorage.setItem("searchTimestamp", Date.now().toString());
+          localStorage.setItem("searchParams", JSON.stringify(searchParams));
+          localStorage.setItem("searchTimestamp", Date.now().toString());
 
-        // Rediriger vers la page inter-villes
-        router.push("/inter_villes");
+          // Rediriger vers la page inter-villes
+          router.push("/inter_villes");
+        }
       }
+    } catch (error) {
+      console.error("Erreur lors de la recherche:", error);
+    } finally {
+      setIsSearching(false);
     }
-  } catch (error) {
-    console.error("Erreur lors de la recherche:", error);
-  } finally {
-    setIsSearching(false);
-  }
-};
+  };
 
   const handleInputChange = useCallback(
     (fieldName: string, value: string | Date | null) => {
+      console.log("Changement de champ:", fieldName, value);
       setFormData((prev) => ({ ...prev, [fieldName]: value }));
 
-      // Effacer l'erreur de validation pour ce champ seulement si ce n'est pas un champ de date
-      // Les champs de date seront validés seulement lors du clic sur Rechercher
-      if (
-        !fieldName.toLowerCase().includes("datetime") &&
-        validationErrors[fieldName]
-      ) {
+      // Effacer l'erreur de validation pour ce champ
+      if (validationErrors[fieldName]) {
         setValidationErrors((prev) => ({ ...prev, [fieldName]: false }));
       }
     },
     [validationErrors]
   );
 
-  // Fonction pour la sélection de date aller
+  // Fonction pour la sélection de date
   const handleDateSelection = useCallback(
     (fieldName: string, value: Date | null) => {
-      if (fieldName === "dateTime") {
-        setTempSelectedDate(value);
-      } else if (fieldName === "returnDateTime") {
-        setTempSelectedReturnDate(value);
-      }
+      console.log("Sélection de date:", fieldName, value);
+      handleInputChange(fieldName, value);
     },
-    []
+    [handleInputChange]
   );
-
- // Fonction pour appliquer la date sélectionnée
-  const applyDateSelection = useCallback((fieldName: string) => {
-    if (fieldName === "dateTime" && tempSelectedDate) {
-      setFormData((prev) => ({ ...prev, dateTime: tempSelectedDate }));
-      setTempSelectedDate(null);
-    } else if (fieldName === "returnDateTime" && tempSelectedReturnDate) {
-      setFormData((prev) => ({ ...prev, returnDateTime: tempSelectedReturnDate }));
-      setTempSelectedReturnDate(null);
-    }
-  }, [tempSelectedDate, tempSelectedReturnDate]);
 
   const fieldLabels = [
     "Point de départ",
@@ -1443,7 +1404,6 @@ export default function BookingFormIntervilles({
                 onChange={
                   (date) => fieldKey && handleDateSelection(fieldKey, date)
                 }
-                onApply={() => fieldKey && applyDateSelection(fieldKey)}
                 required={_isReturnField}
                 error={fieldKey ? validationErrors[fieldKey] || false : false}
                 minDate={
@@ -1513,7 +1473,7 @@ export default function BookingFormIntervilles({
               showDivider={fieldIndex !== 0}
               locations={citiesData}
               isLoading={isLoadingCities}
-              disabled={false} // Ne jamais désactiver les champs, laisser l'utilisateur choisir
+              disabled={false}
             />
           </div>
         </div>
@@ -1525,7 +1485,6 @@ export default function BookingFormIntervilles({
       formData,
       handleInputChange,
       handleDateSelection,
-      applyDateSelection,
       citiesData,
       isLoadingCities,
       roundTrip,

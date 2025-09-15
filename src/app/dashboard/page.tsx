@@ -87,156 +87,173 @@ function ClientDashboard() {
 
   const router = useRouter();
 
-  useEffect(() => {
-    console.log("Dashboard useEffect - Vérification de l'authentification");
-    
-    // Vérifier le token dans localStorage
-    const token = localStorage.getItem("access_token");
-    const userStr = localStorage.getItem("user");
-    
-    console.log("Token présent:", !!token);
-    console.log("User présent:", !!userStr);
-    console.log("authService.isAuthenticated():", authService.isAuthenticated());
-    
-    // Vérifier si l'utilisateur est connecté
-    if (!authService.isAuthenticated()) {
-      console.log("Utilisateur non authentifié - redirection vers login");
-      router.push("/login");
-      return;
-    }
+useEffect(() => {
+  console.log("Dashboard useEffect - Vérification de l'authentification");
+  
+  // Vérifier le token dans localStorage
+  const token = localStorage.getItem("access_token");
+  const userStr = localStorage.getItem("user");
+  
+  console.log("Token présent:", !!token);
+  console.log("User présent:", !!userStr);
+  console.log("authService.isAuthenticated():", authService.isAuthenticated());
+  
+  // Vérifier si l'utilisateur est connecté
+  if (!authService.isAuthenticated()) {
+    console.log("Utilisateur non authentifié - redirection vers login");
+    router.push("/login");
+    return;
+  }
 
-    // Récupérer les données de l'utilisateur connecté
-    const currentUser = authService.getCurrentUser();
-    console.log("Utilisateur récupéré:", currentUser);
-    
-    if (currentUser) {
-      setUser(currentUser as unknown as User);
-      console.log("Utilisateur défini dans le state");
-    } else {
-      // Si pas d'utilisateur dans le localStorage, rediriger vers login
-      console.log("Pas d'utilisateur dans localStorage - redirection vers login");
-      router.push("/login");
-      return;
-    }
+  // Récupérer les données de l'utilisateur connecté
+  const currentUser = authService.getCurrentUser();
+  console.log("Utilisateur récupéré:", currentUser);
+  
+  if (currentUser) {
+    setUser(currentUser as unknown as User);
+    console.log("Utilisateur défini dans le state");
+  } else {
+    // Si pas d'utilisateur dans le localStorage, rediriger vers login
+    console.log("Pas d'utilisateur dans localStorage - redirection vers login");
+    router.push("/login");
+    return;
+  }
 
-    // Écouter l'événement de déconnexion
-    const handleAuthLogout = () => {
-      console.log("Événement de déconnexion reçu");
-      router.push("/login");
-    };
-
-    window.addEventListener("auth:logout", handleAuthLogout);
-
-    return () => {
-      window.removeEventListener("auth:logout", handleAuthLogout);
-    };
-  }, [router]);
-
-  // Fonction pour récupérer les réservations depuis l'API
-  const fetchReservations = async () => {
-    try {
-      setLoadingReservations(true);
-      setReservationsError(null);
-
-      const token = localStorage.getItem("access_token");
-      if (!token) {
-        console.log("Token manquant, tentative de récupération depuis authService");
-        const authToken = authService.getAccessToken();
-        if (!authToken) {
-          throw new Error("Token d'authentification manquant");
-        }
-      }
-      
-      const finalToken = token || authService.getAccessToken();
-      console.log("Token utilisé pour l'API:", finalToken ? "Présent" : "Absent");
-      
-      const API_BASE_URL =
-        process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/v1";
-      
-      console.log("Appel API réservations:", `${API_BASE_URL}/bookings/customer`);
-      
-      const response = await fetch(`${API_BASE_URL}/bookings/customer`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${finalToken}`,
-        },
-      });
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          // Token expiré ou invalide - nettoyer et rediriger
-          localStorage.removeItem("access_token");
-          localStorage.removeItem("user");
-          console.log("Token invalide, redirection vers login");
-          window.location.href = "/login";
-          return;
-        }
-        const errorData = await response.json();
-        throw new Error(errorData.message || `Erreur ${response.status}`);
-      }
-
-      const data = await response.json();
-
-      console.log("Réponse API complète:", data);
-      
-      if (data.status === 200 && data.data && data.data.list) {
-        console.log("Nombre de réservations trouvées:", data.data.list.length);
-        // Transformer les données pour correspondre à l'interface Booking
-        const transformedReservations = data.data.list.map(
-          (booking: DashboardBooking) => ({
-            id: booking.id,
-            bookingCode: booking.bookingCode,
-            serviceType: booking.serviceType,
-            type:
-              booking.serviceType === "airport_shuttle"
-                ? "Navette Aéroport"
-                : "Transfert Inter-ville",
-            clientName: booking.clientName,
-            clientEmail: booking.clientEmail,
-            clientPhone: booking.clientPhone,
-            pickupDate: booking.pickupDate,
-            pickupTime: booking.pickupTime,
-            status: booking.status,
-            totalPrice: `${booking.totalPrice || 0} FCFA`,
-            isOneWay:
-              booking.airportShuttle?.isOneWay ||
-              booking.interCityBooking?.isOneWay ||
-              true,
-            passengers: booking.passengers || 1,
-            paymentMethod: booking.paymentMethod || "cash",
-            from:
-              booking.airportShuttle?.trajetAeroport?.villeDepart?.name ||
-              booking.interCityBooking?.trajetInterVille?.villeDepart?.name,
-            to:
-              booking.airportShuttle?.trajetAeroport?.villeArrivee?.name ||
-              booking.interCityBooking?.trajetInterVille?.villeArrivee?.name,
-            airportShuttle: booking.airportShuttle,
-            interCityBooking: booking.interCityBooking,
-            // Ajouter des icônes selon le type de service
-            icon:
-              booking.serviceType === "airport_shuttle" ? (
-                <Plane className="h-5 w-5" />
-              ) : (
-                <Car className="h-5 w-5" />
-              ),
-          })
-        );
-
-        setReservations(transformedReservations);
-      } else {
-        throw new Error("Format de réponse invalide");
-      }
-    } catch (error) {
-      console.error("Erreur lors de la récupération des réservations:", error);
-      setReservationsError(
-        error instanceof Error ? error.message : "Une erreur est survenue"
-      );
-    } finally {
-      setLoadingReservations(false);
-    }
+  // Écouter l'événement de déconnexion
+  const handleAuthLogout = () => {
+    console.log("Événement de déconnexion reçu");
+    router.push("/login");
   };
 
+  window.addEventListener("auth:logout", handleAuthLogout);
+
+  return () => {
+    window.removeEventListener("auth:logout", handleAuthLogout);
+  };
+}, [router]);
+
+  // Fonction pour récupérer les réservations depuis l'API
+const fetchReservations = async () => {
+  try {
+    setLoadingReservations(true);
+    setReservationsError(null);
+
+    // Vérification d'authentification
+    if (!authService.isAuthenticated()) {
+      console.log("Utilisateur non authentifié");
+      router.push("/login");
+      return;
+    }
+
+    // Récupération du token
+    const token = authService.getAccessToken();
+    if (!token) {
+      throw new Error("Token d'authentification manquant");
+    }
+
+    const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/v1";
+    console.log("Tentative de récupération des réservations depuis:", `${API_BASE_URL}/bookings/customer`);
+
+    const response = await fetch(`${API_BASE_URL}/bookings/customer`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        // Token expiré ou invalide
+        authService.logout();
+        router.push("/login");
+        return;
+      }
+      throw new Error(`Erreur ${response.status}: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    console.log("Réponse API réservations complète:", data);
+
+    // Vérifier différentes structures de réponse possibles
+    let reservationsList = [];
+    
+    if (Array.isArray(data)) {
+      // Si la réponse est directement un tableau
+      reservationsList = data;
+    } else if (data.data && Array.isArray(data.data)) {
+      // Si la réponse a une propriété data qui est un tableau
+      reservationsList = data.data;
+    } else if (data.data && data.data.list && Array.isArray(data.data.list)) {
+      // Si la réponse a une structure data -> list
+      reservationsList = data.data.list;
+    } else if (data.data && data.data.reservations && Array.isArray(data.data.reservations)) {
+      // Si la réponse a une structure data -> reservations
+      reservationsList = data.data.reservations;
+    } else {
+      console.error("Format de réponse inconnu:", data);
+      throw new Error("Format de réponse inattendu de l'API");
+    }
+
+    console.log("Nombre de réservations trouvées:", reservationsList.length);
+    
+    // Transformer les données pour correspondre à l'interface DashboardBooking
+    const transformedReservations = reservationsList.map((booking: any) => {
+      // Déterminer le type de service
+      let serviceType = "";
+      let from = "";
+      let to = "";
+      
+      if (booking.serviceType === "airport_shuttle" && booking.airportShuttle) {
+        serviceType = "Navette Aéroport";
+        from = booking.airportShuttle.trajetAeroport?.villeDepart?.name || "Non spécifié";
+        to = booking.airportShuttle.trajetAeroport?.villeArrivee?.name || "Non spécifié";
+      } else if (booking.serviceType === "intercity" && booking.interCityBooking) {
+        serviceType = "Transfert Inter-ville";
+        from = booking.interCityBooking.trajetInterVille?.villeDepart?.name || "Non spécifié";
+        to = booking.interCityBooking.trajetInterVille?.villeArrivee?.name || "Non spécifié";
+      } else {
+        serviceType = booking.serviceType || "Service inconnu";
+        from = booking.from || "Non spécifié";
+        to = booking.to || "Non spécifié";
+      }
+
+      return {
+        id: booking.id,
+        bookingCode: booking.bookingCode,
+        serviceType: booking.serviceType,
+        type: serviceType,
+        clientName: booking.clientName || `${user?.prenom} ${user?.nom}`,
+        clientEmail: booking.clientEmail || user?.email,
+        clientPhone: booking.clientPhone || user?.telephone,
+        pickupDate: booking.pickupDate,
+        pickupTime: booking.pickupTime,
+        status: booking.status,
+        totalPrice: `${booking.totalPrice || 0} FCFA`,
+        isOneWay: booking.isOneWay || true,
+        passengers: booking.passengers || 1,
+        paymentMethod: booking.paymentMethod || "cash",
+        from: from,
+        to: to,
+        icon: booking.serviceType === "airport_shuttle" ? 
+              <Plane className="h-5 w-5" /> : 
+              <Car className="h-5 w-5" />,
+        // Conserver les données originales
+        airportShuttle: booking.airportShuttle,
+        interCityBooking: booking.interCityBooking
+      };
+    });
+
+    setReservations(transformedReservations);
+  } catch (error) {
+    console.error("Erreur lors de la récupération des réservations:", error);
+    setReservationsError(
+      error instanceof Error ? error.message : "Une erreur est survenue lors du chargement des réservations"
+    );
+  } finally {
+    setLoadingReservations(false);
+  }
+};
   // Charger les réservations au montage du composant
   useEffect(() => {
     if (user) {
@@ -471,16 +488,8 @@ function ClientDashboard() {
     setIsChangingPassword(true);
 
     try {
-      // Récupérer le token d'authentification actuel
-      const token = authService.getAccessToken();
-
-      if (!token) {
-        setPasswordError("Session expirée. Veuillez vous reconnecter.");
-        return;
-      }
-
-      // Appeler la fonction resetPassword avec le token actuel
-      const response = await authService.resetPassword(token, newPassword);
+      // Utiliser la nouvelle méthode resetPassword
+      const response = await authService.resetPassword(newPassword);
 
       if (response.status === 200) {
         setPasswordSuccess(true);
@@ -495,9 +504,11 @@ function ClientDashboard() {
           response.message || "Erreur lors du changement de mot de passe"
         );
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Erreur lors du changement de mot de passe:", error);
-      setPasswordError("Une erreur est survenue. Veuillez réessayer.");
+      setPasswordError(
+        error.message || "Une erreur est survenue. Veuillez réessayer."
+      );
     } finally {
       setIsChangingPassword(false);
     }
@@ -1305,24 +1316,20 @@ function ClientDashboard() {
               <CardContent>
                 <div className="space-y-4">
                   {loadingReservations ? (
-                    <div className="flex items-center justify-center p-8">
-                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-pink-600"></div>
-                      <span className="ml-2">Chargement...</span>
-                    </div>
-                  ) : reservationsError ? (
-                    <div className="text-center p-4">
-                      <p className="text-red-600 text-sm">{reservationsError}</p>
-                    </div>
-                  ) : reservations.length === 0 ? (
-                    <div className="text-center p-8">
-                      <p className="text-muted-foreground">Aucune réservation trouvée.</p>
-                      <Button 
-                        className="mt-4 bg-pink-600 hover:bg-pink-800"
-                        onClick={() => window.location.href = '/inter_villes/reservation'}
-                      >
-                        Faire une réservation
-                      </Button>
-                    </div>
+                     <div className="flex items-center justify-center p-8">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-pink-600"></div>
+                        <span className="ml-2">Chargement des réservations...</span>
+                      </div>
+                    ) : reservations.length === 0 ? (
+                      <div className="text-center p-8">
+                        <p className="text-muted-foreground mb-4">Aucune réservation trouvée.</p>
+                        <Button 
+                          className="bg-pink-600 hover:bg-pink-800"
+                          onClick={() => window.location.href = '/inter_villes/reservation'}
+                        >
+                          Faire une première réservation
+                        </Button>
+                      </div>
                   ) : (
                     reservations
                       .slice(-2)
@@ -1406,12 +1413,13 @@ function ClientDashboard() {
                   <span className="ml-2">Chargement des réservations...</span>
                 </div>
               ) : reservationsError ? (
-                <div className="text-center p-8">
-                  <p className="text-red-600 mb-4">{reservationsError}</p>
-                  <Button onClick={fetchReservations} variant="outline">
+                <div className="text-center p-4">
+                  <p className="text-red-600 text-sm mb-2">{reservationsError}</p>
+                  <Button onClick={fetchReservations} variant="outline" size="sm">
                     Réessayer
                   </Button>
                 </div>
+
               ) : filteredReservations.length === 0 ? (
                 <div className="text-center p-8">
                   <p className="text-muted-foreground">Aucune réservation trouvée avec ces filtres.</p>

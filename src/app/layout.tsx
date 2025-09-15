@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/hooks/useAuth";
@@ -71,12 +71,14 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  viewport: {
+ 
+};
+
+export const  viewport : Viewport =  {
     width: "device-width",
     initialScale: 1,
     maximumScale: 1,
-  },
-};
+  };
 
 export default function RootLayout({
   children,

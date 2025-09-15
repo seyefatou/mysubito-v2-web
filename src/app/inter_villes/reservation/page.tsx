@@ -1,10 +1,29 @@
 "use client";
 
 import React, { useEffect, useState, Suspense } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
-import Header from "@/components/Header";
 import { PhoneInput } from "react-international-phone";
-import "react-international-phone/style.css";
+
+// Mock Next.js hooks for this environment
+const useSearchParams = () => {
+  const [searchParams] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search);
+    }
+    return new URLSearchParams();
+  });
+  
+  return {
+    get: (key: string) => searchParams.get(key)
+  };
+};
+
+const useRouter = () => ({
+  push: (path: string) => {
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', path);
+    }
+  }
+});
 import {
   Car,
   MapPin,
@@ -21,6 +40,7 @@ import {
   ArrowRight,
   MessageSquare,
 } from "lucide-react";
+import Header from "@/components/Header";
 
 interface Vehicle {
   id: number;
@@ -44,12 +64,22 @@ interface TripInfo {
   arrival: string;
   departureDate: string;
   departureTime?: string;
-  returnDate?: string;
-  returnTime?: string;
-  returnDeparture?: string;
-  returnArrival?: string;
+  returnDate?: string; // Peut être undefined
+  returnTime?: string; // Peut être undefined
+  returnDepartureCity?: string; // Peut être undefined - CORRIGEZ LE NOM ICI
+  returnArrival?: string; // Peut être undefined
   basePrice: number;
   roundTripPrice?: number;
+  isDoubleFare?: boolean;
+  originalBasePrice?: number;
+  originalRoundTripPrice?: number;
+  fromAirport?: boolean;
+  prixAdresseSupplementaire?: number;
+  prixSiegeBebe?: number;
+  prixAnimalCompagnie?: number;
+  trajetId?: number;
+  villeDepart?: any;
+  villeArrivee?: any;
 }
 
 interface ExtrasState {
@@ -106,30 +136,95 @@ function BookingFinalizationContent() {
     specialRequests: "",
   });
 
-  useEffect(() => {
-    try {
-      const vehicleData = searchParams.get("vehicle");
-      const tripData = searchParams.get("trip");
+ useEffect(() => {
+  try {
+    const vehicleData = searchParams.get("vehicle");
+    const tripData = searchParams.get("trip");
 
-      if (vehicleData && tripData) {
-        const parsedVehicle = JSON.parse(decodeURIComponent(vehicleData));
-        const parsedTrip = JSON.parse(decodeURIComponent(tripData));
+    console.log("=== DONNÉES REÇUES DANS RESERVATION ===");
+    console.log("Vehicle raw:", vehicleData);
+    console.log("Trip raw:", tripData);
 
-        setVehicle(parsedVehicle);
-        setTripInfo(parsedTrip);
-      }
-    } catch (error) {
-      console.error("Erreur lors du parsing des données:", error);
-    } finally {
-      setLoading(false);
+    if (vehicleData && tripData) {
+      const parsedVehicle = JSON.parse(decodeURIComponent(vehicleData));
+      const parsedTrip = JSON.parse(decodeURIComponent(tripData));
+
+      console.log("Vehicle parsed:", parsedVehicle);
+      console.log("Trip parsed COMPLET:", parsedTrip);
+      console.log("Type de trajet:", parsedTrip.type);
+      console.log("Infos retour:", {
+        returnDate: parsedTrip.returnDate,
+        returnTime: parsedTrip.returnTime,
+        returnDepartureCity: parsedTrip.returnDepartureCity,
+        returnArrival: parsedTrip.returnArrival
+      });
+
+      setVehicle(parsedVehicle);
+      setTripInfo(parsedTrip);
     }
-  }, [searchParams]);
+  } catch (error) {
+    console.error("Erreur lors du parsing des données:", error);
+  } finally {
+    setLoading(false);
+  }
+}, [searchParams]);
+
+
+// Fonction pour vérifier si c'est un aller-retour avec des données valides
+const isRoundTripWithValidData = () => {
+  return tripInfo?.type === "round_trip" && 
+         tripInfo.returnDate && 
+         tripInfo.returnDate !== "" &&
+         tripInfo.returnDepartureCity && // Utilisez le bon nom de propriété
+         tripInfo.returnArrival;
+};
 
   // Vérifier si la différence entre aller et retour dépasse 6h
-  // ⚠️ DÉSACTIVÉ: Les surcoûts sont maintenant calculés dans VehicleListe
-  const shouldChargeDoubleFare = () => {
-    return false; // Toujours false car les prix sont pré-calculés
-  };
+const shouldChargeDoubleFare = () => {
+  console.log("=== shouldChargeDoubleFare dans BookingFinalization ===");
+  console.log("tripInfo:", tripInfo);
+  
+  // Ajoutez des vérifications pour returnDate
+  if (!tripInfo || tripInfo.type !== "round_trip" || !tripInfo.departureDate || !tripInfo.returnDate) {
+    console.log("Pas d'aller-retour ou dates manquantes");
+    return tripInfo?.isDoubleFare || false;
+  }
+
+  try {
+    // Créer les dates complètes avec heures et minutes
+    const departureDateTime = new Date(tripInfo.departureDate);
+    const returnDateTime = new Date(tripInfo.returnDate); // returnDate est maintenant vérifié
+    
+    console.log("Date de départ:", departureDateTime);
+    console.log("Date de retour:", returnDateTime);
+    
+    // Ajouter les heures et minutes si elles sont fournies
+    if (tripInfo.departureTime) {
+      const [depHours, depMinutes] = tripInfo.departureTime.split(':').map(Number);
+      departureDateTime.setHours(depHours, depMinutes, 0, 0);
+      console.log("Date de départ avec heure:", departureDateTime);
+    }
+    
+    if (tripInfo.returnTime) {
+      const [retHours, retMinutes] = tripInfo.returnTime.split(':').map(Number);
+      returnDateTime.setHours(retHours, retMinutes, 0, 0);
+      console.log("Date de retour avec heure:", returnDateTime);
+    }
+
+    // Calculer la différence en heures
+    const diffInMs = returnDateTime.getTime() - departureDateTime.getTime();
+    const diffInHours = diffInMs / (1000 * 60 * 60);
+
+    console.log("Écart calculé:", diffInHours, "heures");
+    console.log("Seuil 6h dépassé:", diffInHours > 6);
+    
+    // Pour inter-villes : seuil de 6h
+    return diffInHours > 6;
+  } catch (error) {
+    console.error("Erreur dans le calcul de l'écart:", error);
+    return tripInfo?.isDoubleFare || false;
+  }
+};
 
   const handleExtraToggle = (
     extra: keyof Omit<ExtrasState, "nombreSiegesBebe">,
@@ -184,15 +279,10 @@ function BookingFinalizationContent() {
 
     let basePrice = tripInfo.basePrice;
 
-    // Pour aller-retour, déterminer le prix selon la différence de temps
+    // Pour aller-retour, utiliser le prix pré-calculé qui prend en compte la règle des 6h
     if (tripInfo.type === "round_trip") {
-      if (shouldChargeDoubleFare()) {
-        // Plus de 6h de différence : 2 × prix aller simple
-        basePrice = tripInfo.basePrice * 2;
-      } else {
-        // 6h ou moins : prix aller-retour
-        basePrice = tripInfo.roundTripPrice || tripInfo.basePrice;
-      }
+      // Le prix de base est déjà calculé dans VehicleListe selon la règle des 6h
+      basePrice = tripInfo.basePrice;
     }
 
     let extrasTotal = 0;
@@ -304,7 +394,7 @@ function BookingFinalizationContent() {
                 <div key={index} className="flex gap-2">
                   <input
                     type="text"
-                    placeholder={`Adresse de l&apos;escale ${index + 1}`} // <-- correction ici
+                    placeholder={`Adresse de l'escale ${index + 1}`}
                     value={escale}
                     onChange={(e) =>
                       updateEscale(index, e.target.value, isAller)
@@ -443,47 +533,79 @@ function BookingFinalizationContent() {
   };
 
   const handleConfirmBooking = () => {
-    // Appel API pour créer une réservation inter-villes
-    const submit = async () => {
-      try {
-        setIsSubmitting(true);
+  const submit = async () => {
+    try {
+      setIsSubmitting(true);
 
-        if (!tripInfo) throw new Error("Informations du trajet manquantes");
+      if (!tripInfo) throw new Error("Informations du trajet manquantes");
 
-        const payload = {
-          clientName:
-            `${passengerDetails.firstName} ${passengerDetails.lastName}`.trim(),
-          clientEmail: passengerDetails.email,
-          clientPhone: phone,
-          clientAddress: passengerDetails.address,
+      console.log("=== SOUMISSION RÉSERVATION ===");
+      console.log("tripInfo:", tripInfo);
 
-          pickupDate: (tripInfo.departureDate || "").split("T")[0],
-          pickupTime: formatTime(tripInfo.departureDate || ""),
-          pickupLocation: `${tripInfo.departure}`,
-          passengers: 1,
-          paymentMethod: "cash",
+      // Préparer les données de base
+      const payload: any = {
+        clientName: `${passengerDetails.firstName} ${passengerDetails.lastName}`.trim(),
+        clientEmail: passengerDetails.email,
+        clientPhone: phone,
+        clientAddress: passengerDetails.address,
 
-          serviceType: tripInfo.type,
-          adresseSupplement:
-            extrasAller.adresseSupplementaire &&
-            escalesAller.filter((e) => e.trim() !== "").length > 0,
-          siegeBebes: extrasAller.siegeBebe ? extrasAller.nombreSiegesBebe : 0,
-          animalDeCompagnie: extrasAller.animalCompagnie,
-          smallBags: vehicle?.petitBagage ?? 0,
-          largeBags: vehicle?.grandBagage ?? 0,
-          specialRequests: passengerDetails.specialRequests || "",
+        pickupDate: (tripInfo.departureDate || "").split("T")[0],
+        pickupTime: tripInfo.departureTime || formatTime(tripInfo.departureDate || ""),
+        pickupLocation: `${tripInfo.departure}`,
+        passengers: 1,
+        paymentMethod: "cash",
 
-          trajetInterVilleId: tripInfo.id as number,
-        };
+        serviceType: tripInfo.type,
+        adresseSupplement: extrasAller.adresseSupplementaire && escalesAller.filter(e => e.trim() !== "").length > 0,
+        siegeBebes: extrasAller.siegeBebe ? extrasAller.nombreSiegesBebe : 0,
+        animalDeCompagnie: extrasAller.animalCompagnie,
+        smallBags: vehicle?.petitBagage ?? 0,
+        largeBags: vehicle?.grandBagage ?? 0,
+        specialRequests: passengerDetails.specialRequests || "",
 
-        const response = await fetch(
-          `https://api.mysubito.net/v1/bookings/inter-city`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-          }
-        );
+        trajetInterVilleId: tripInfo.id as number,
+      };
+
+      // CORRECTION: Ajouter les informations de retour si c'est un aller-retour
+      if (tripInfo.type === "round_trip") {
+        payload.returnDate = tripInfo.returnDate ? tripInfo.returnDate.split("T")[0] : "";
+        payload.returnTime = tripInfo.returnTime || (tripInfo.returnDate ? formatTime(tripInfo.returnDate) : "");
+        payload.returnPickupLocation = tripInfo.returnDepartureCity || tripInfo.arrival;
+        payload.returnDestination = tripInfo.returnArrival || tripInfo.departure;
+        
+        // Options retour
+        payload.returnAdresseSupplement = extrasRetour.adresseSupplementaire && escalesRetour.filter(e => e.trim() !== "").length > 0;
+        payload.returnSiegeBebes = extrasRetour.siegeBebe ? extrasRetour.nombreSiegesBebe : 0;
+        payload.returnAnimalDeCompagnie = extrasRetour.animalCompagnie;
+        
+        // Escales retour
+        if (extrasRetour.adresseSupplementaire) {
+          payload.returnEscales = escalesRetour.filter(e => e.trim() !== "");
+        }
+
+        console.log("Données retour ajoutées:", {
+          returnDate: payload.returnDate,
+          returnTime: payload.returnTime,
+          returnPickupLocation: payload.returnPickupLocation,
+          returnDestination: payload.returnDestination,
+        });
+      }
+
+      // Escales aller
+      if (extrasAller.adresseSupplementaire) {
+        payload.escales = escalesAller.filter(e => e.trim() !== "");
+      }
+
+      console.log("Payload final:", payload);
+
+      const response = await fetch(
+        `https://api.mysubito.net/v1/bookings/inter-city`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }
+      );
 
         const result = await response.json();
 
@@ -536,30 +658,14 @@ function BookingFinalizationContent() {
       </>
     );
   }
+if (!vehicle || !tripInfo) {
+  return (
+    <div className="flex items-center justify-center min-h-screen">
+      <p>Chargement des informations...</p>
+    </div>
+  );
+}
 
-  if (!vehicle || !tripInfo) {
-    return (
-      <>
-        <Header />
-        <div className="min-h-screen flex items-center justify-center pt-[64px]">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-gray-800 mb-4">
-              Informations manquantes
-            </h1>
-            <p className="text-gray-600 mb-6">
-              Les données de réservation sont introuvables.
-            </p>
-            <button
-              onClick={() => router.push("/")}
-              className="bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white px-6 py-3 rounded-full hover:opacity-90 transition-opacity"
-            >
-              Retour à l&apos;accueil
-            </button>
-          </div>
-        </div>
-      </>
-    );
-  }
 
   return (
     <>
@@ -587,7 +693,7 @@ function BookingFinalizationContent() {
                       vehicle.image?.[0] ||
                       "https://images.unsplash.com/photo-1623869675781-80aa31012a5a?w=800&h=600&fit=crop"
                     }
-                    alt={`${vehicle.categorie}`} // <-- interpolation correcte
+                    alt={`${vehicle.categorie}`}
                     className="w-full h-48 object-cover"
                     onError={(e) => {
                       (e.target as HTMLImageElement).src =
@@ -611,10 +717,6 @@ function BookingFinalizationContent() {
                         <span>Climatisation</span>
                       </div>
                     )}
-                    {/* <div className="flex items-center gap-2">
-                      <Car size={16} />
-                      <span>{vehicle.transmission}</span>
-                    </div> */}
                     <div className="flex items-center gap-2">
                       <Users size={16} />
                       <span>{vehicle.nombrePlace} places</span>
@@ -663,58 +765,49 @@ function BookingFinalizationContent() {
                       </div>
                       <div className="flex items-center gap-1">
                         <Clock size={14} />
-                        <span>{formatTime(tripInfo.departureDate)}</span>
+                        <span>{tripInfo.departureTime || formatTime(tripInfo.departureDate)}</span>
                       </div>
                     </div>
                   </div>
-
-                  {/* Retour (si aller-retour) */}
-                  {tripInfo.type === "round_trip" && tripInfo.returnDate && (
-                    <div className="border-l-4 border-[#f67773] pl-4">
-                      <p className="text-sm text-gray-600 mb-1">
-                        Trajet retour
-                      </p>
-                      <div className="flex items-center gap-2 mb-2">
-                        <MapPin size={16} className="text-gray-400" />
-                        <span className="font-medium">
-                          {tripInfo.returnDeparture || tripInfo.arrival}
-                        </span>
-                        <ArrowRight size={16} className="text-gray-400" />
-                        <span className="font-medium">
-                          {tripInfo.returnArrival || tripInfo.departure}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-4 text-sm text-gray-600">
-                        <div className="flex items-center gap-1">
-                          <Calendar size={14} />
-                          <span>{formatDate(tripInfo.returnDate)}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Clock size={14} />
-                          <span>{formatTime(tripInfo.returnDate)}</span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
+{/* Retour (si aller-retour) */}
+{isRoundTripWithValidData() && (
+  <div className="border-l-4 border-[#f67773] pl-4 mt-4">
+    <p className="text-sm text-gray-600 mb-1">Trajet retour</p>
+    <div className="flex items-center gap-2 mb-2">
+      <MapPin size={16} className="text-gray-400" />
+      <span className="font-medium">{tripInfo.returnDepartureCity}</span>
+      <ArrowRight size={16} className="text-gray-400" />
+      <span className="font-medium">{tripInfo.returnArrival}</span>
+    </div>
+    <div className="flex items-center gap-4 text-sm text-gray-600">
+      <div className="flex items-center gap-1">
+        <Calendar size={14} />
+        <span>{formatDate(tripInfo.returnDate!)}</span> {/* Utilisez ! pour indiquer que c'est non-null */}
+      </div>
+      <div className="flex items-center gap-1">
+        <Clock size={14} />
+        <span>{tripInfo.returnTime || formatTime(tripInfo.returnDate!)}</span>
+      </div>
+    </div>
+  </div>
+)}
                   <div className="pt-4 border-t">
                     <div className="flex justify-between items-center">
-                      <span className="text-gray-600">
-                        Prix de base (
+                      <span>
                         {tripInfo.type === "round_trip"
-                          ? "Aller-retour"
+                          ? tripInfo.isDoubleFare
+                            ? "Aller-retour (2 × tarif aller)"
+                            : "Aller-retour"
                           : "Aller simple"}
-                        )
                       </span>
-                      <span className="font-semibold text-lg">
+                      <span>
                         {formatPrice(
                           tripInfo.type === "one_way"
                             ? (tripInfo.basePrice ?? 0)
                             : shouldChargeDoubleFare()
                               ? (tripInfo.basePrice ?? 0) * 2
-                              : (tripInfo.roundTripPrice ?? 0)
-                        )}{" "}
-                        XOF
+                              : (tripInfo.roundTripPrice ?? tripInfo.basePrice ?? 0)
+                        )} XOF
                       </span>
                     </div>
                     {shouldChargeDoubleFare() && (
@@ -873,20 +966,13 @@ function BookingFinalizationContent() {
                     <div className="flex justify-between text-gray-600">
                       <span>
                         {tripInfo.type === "round_trip"
-                          ? shouldChargeDoubleFare()
+                          ? tripInfo.isDoubleFare
                             ? "Aller-retour (2 × tarif aller)"
                             : "Aller-retour"
                           : "Aller simple"}
                       </span>
                       <span>
-                        {formatPrice(
-                          tripInfo.type === "one_way"
-                            ? tripInfo.basePrice
-                            : shouldChargeDoubleFare()
-                              ? tripInfo.basePrice * 2
-                              : tripInfo.roundTripPrice || tripInfo.basePrice
-                        )}{" "}
-                        XOF
+                        {formatPrice(tripInfo.basePrice)} XOF
                       </span>
                     </div>
 
@@ -1095,21 +1181,20 @@ function BookingFinalizationContent() {
                     </p>
                     <p className="text-sm text-gray-600">
                       {formatDate(tripInfo?.departureDate || "")} à{" "}
-                      {formatTime(tripInfo?.departureDate || "")}
+                      {tripInfo?.departureTime || formatTime(tripInfo?.departureDate || "")}
                     </p>
                   </div>
-                  {tripInfo?.type === "round_trip" && (
-                    <div className="mt-3">
-                      <p className="text-sm text-gray-600">Retour</p>
-                      <p className="text-gray-700">
-                        {tripInfo?.arrival} → {tripInfo?.departure}
-                      </p>
-                      <p className="text-sm text-gray-600">
-                        {formatDate(tripInfo?.returnDate || "")} à{" "}
-                        {formatTime(tripInfo?.returnDate || "")}
-                      </p>
-                    </div>
-                  )}
+{isRoundTripWithValidData() && (
+  <div className="mt-3">
+    <p className="text-sm text-gray-600">Retour</p>
+    <p className="text-gray-700">
+      {tripInfo.returnDepartureCity} → {tripInfo.returnArrival}
+    </p>
+    <p className="text-sm text-gray-600">
+      {formatDate(tripInfo.returnDate!)} à {tripInfo.returnTime || formatTime(tripInfo.returnDate!)}
+    </p>
+  </div>
+)}
                 </div>
               </div>
 

@@ -1,7 +1,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { Users, Briefcase, Star } from "lucide-react";
-import Image from "next/image";
+import VehiculeSection from "./Vehicules";
 
 // Interfaces pour les types de données
 interface Vehicule {
@@ -53,7 +53,7 @@ interface TrajetInterVille {
 
 interface VehicleListProps {
   categoryName?: string;
-  vehiclesList?: TrajetInterVille[]; // LISTE DES VÉHICULES DEPUIS LA RECHERCHE
+  vehiclesList?: TrajetInterVille[];
   searchData?: {
     departure: string;
     arrival: string;
@@ -64,7 +64,7 @@ interface VehicleListProps {
     tripType: "one_way" | "round_trip";
     tripDirection: "aeroport" | "inter_city";
     fromAirport: boolean;
-    trajetId?: number; // ⚠ AJOUT: ID du trajet depuis TrajetDetail
+    trajetId?: number;
   };
 }
 
@@ -98,34 +98,52 @@ export default function VehicleListe({
     return basePrice;
   };
 
-  // Fonction pour vérifier si l'écart dépasse 6h (inter-villes)
-const shouldChargeDoubleFare = () => {
-  if (searchData?.tripType !== "round_trip" || !searchData?.departureDate || !searchData?.returnDate) {
-    return false;
-  }
+  // Fonction corrigée pour vérifier si l'écart dépasse 6h (inter-villes)
+  const shouldChargeDoubleFare = () => {
+    console.log("=== DÉBUT shouldChargeDoubleFare ===");
+    console.log("searchData:", searchData);
+    
+    if (searchData?.tripType !== "round_trip" || !searchData?.departureDate || !searchData?.returnDate) {
+      console.log("Pas d'aller-retour ou dates manquantes");
+      return false;
+    }
 
-  // Créer les dates complètes avec heures et minutes
-  const departureDateTime = new Date(searchData.departureDate);
-  const returnDateTime = new Date(searchData.returnDate);
-  
-  // Ajouter les heures et minutes si elles sont fournies
-  if (searchData.departureTime) {
-    const [depHours, depMinutes] = searchData.departureTime.split(':').map(Number);
-    departureDateTime.setHours(depHours, depMinutes, 0, 0);
-  }
-  
-  if (searchData.returnTime) {
-    const [retHours, retMinutes] = searchData.returnTime.split(':').map(Number);
-    returnDateTime.setHours(retHours, retMinutes, 0, 0);
-  }
+    try {
+      // Créer les dates complètes avec heures et minutes
+      const departureDateTime = new Date(searchData.departureDate);
+      const returnDateTime = new Date(searchData.returnDate);
+      
+      console.log("Date de départ brute:", departureDateTime);
+      console.log("Date de retour brute:", returnDateTime);
+      
+      // Ajouter les heures et minutes si elles sont fournies
+      if (searchData.departureTime) {
+        const [depHours, depMinutes] = searchData.departureTime.split(':').map(Number);
+        departureDateTime.setHours(depHours, depMinutes, 0, 0);
+        console.log("Date de départ avec heure:", departureDateTime);
+      }
+      
+      if (searchData.returnTime) {
+        const [retHours, retMinutes] = searchData.returnTime.split(':').map(Number);
+        returnDateTime.setHours(retHours, retMinutes, 0, 0);
+        console.log("Date de retour avec heure:", returnDateTime);
+      }
 
-  // Calculer la différence en heures
-  const diffInMs = returnDateTime.getTime() - departureDateTime.getTime();
-  const diffInHours = diffInMs / (1000 * 60 * 60);
+      // Calculer la différence en heures
+      const diffInMs = returnDateTime.getTime() - departureDateTime.getTime();
+      const diffInHours = diffInMs / (1000 * 60 * 60);
 
-  // Pour inter-villes : seuil de 6h
-  return diffInHours > 6;
-};
+      console.log("Écart calculé:", diffInHours, "heures");
+      console.log("Seuil 6h dépassé:", diffInHours > 6);
+      console.log("=== FIN shouldChargeDoubleFare ===");
+      
+      // Pour inter-villes : seuil de 6h
+      return diffInHours > 6;
+    } catch (error) {
+      console.error("Erreur dans le calcul de l'écart:", error);
+      return false;
+    }
+  };
 
   // Fonction pour formater les prix en FCFA
   const formatPrice = (price: number): string => {
@@ -149,16 +167,19 @@ const shouldChargeDoubleFare = () => {
       Van: "Vans",
     };
 
-    return pluralMap[category] || `${category}s`; // ✅ interpolation corrigée
+    return pluralMap[category] || `${category}s`;
   };
 
   const title = categoryName
-    ? `Nos ${getPluralCategory(categoryName)} disponibles` // ✅ backticks ici aussi
+    ? `Nos ${getPluralCategory(categoryName)} disponibles`
     : "Nos Véhicules disponibles";
 
-  // Fonction pour gérer la réservation
-  
+  // Dans la fonction handleReservation, modifiez la préparation des données :
 const handleReservation = (trajet: TrajetInterVille) => {
+  console.log("=== DÉBUT handleReservation ===");
+  console.log("Trajet reçu:", trajet);
+  console.log("SearchData reçu:", searchData);
+  
   const trajetIdToUse = searchData?.trajetId || trajet.id;
 
   // Calculer les prix finaux avec les surcoûts
@@ -174,6 +195,7 @@ const handleReservation = (trajet: TrajetInterVille) => {
   if (isDoubleFare) {
     // Écart > 6h : 2x prix aller simple
     finalRoundTripPrice = finalOneWayPrice * 2;
+    console.log("Tarif double appliqué:", finalRoundTripPrice);
   } else {
     // Écart ≤ 6h : prix aller-retour normal
     finalRoundTripPrice = calculateDynamicPrice(
@@ -181,9 +203,12 @@ const handleReservation = (trajet: TrajetInterVille) => {
       searchData?.departureDate || null,
       searchData?.departureTime
     );
+    console.log("Tarif aller-retour normal appliqué:", finalRoundTripPrice);
   }
 
-  // Préparer les données du véhicule
+  const priceToUse = searchData?.tripType === "round_trip" ? finalRoundTripPrice : finalOneWayPrice;
+
+  // Préparer les données du voyage - CORRECTION ICI
   const tripInfo = {
     id: trajetIdToUse,
     type: searchData?.tripType || "one_way",
@@ -193,15 +218,24 @@ const handleReservation = (trajet: TrajetInterVille) => {
       new Date().getTime() + 6 * 60 * 60 * 1000
     ).toISOString(),
     departureTime: searchData?.departureTime || "",
+    
+    // AJOUT DES INFORMATIONS DE RETOUR
     returnDate: searchData?.returnDate?.toISOString() || "",
     returnTime: searchData?.returnTime || "",
-    returnDeparture: searchData?.tripType === "round_trip" ? trajet.villeArrivee.name : "",
-    returnArrival: searchData?.tripType === "round_trip" ? trajet.villeDepart.name : "",
+    returnDepartureCity: searchData?.tripType === "round_trip" ? 
+    trajet.villeArrivee.name : "",
+  returnArrival: searchData?.tripType === "round_trip" ? 
+    trajet.villeDepart.name : "",
+    
+    // CORRECTION : Assigner les bons prix
     basePrice: finalOneWayPrice,
     roundTripPrice: finalRoundTripPrice,
+    
+    // NOUVEAU : Prix final calculé selon le type de trajet
+    finalPrice: priceToUse,
     originalBasePrice: trajet.prixAllerSimple,
     originalRoundTripPrice: trajet.prixAllerRetour,
-    isDoubleFare: isDoubleFare, // Ajouter cette information
+    isDoubleFare: isDoubleFare,
     fromAirport: trajet.villeDepart.isAeroport,
     prixAdresseSupplementaire: trajet.prixAdresseSupplementaire,
     prixSiegeBebe: trajet.prixSiegeBebe,
@@ -211,34 +245,38 @@ const handleReservation = (trajet: TrajetInterVille) => {
     villeArrivee: trajet.villeArrivee,
   };
 
-    console.log("tripInfo", tripInfo);
+  console.log("tripInfo final avec retour:", tripInfo);
 
-    // Préparer les données du véhicule
-    const vehicleData = {
-      id: trajet.vehicule.id,
-      marque: trajet.vehicule.marque,
-      model: trajet.vehicule.model,
-      transmission: trajet.vehicule.transmission,
-      nombrePlace: trajet.vehicule.nombrePlace,
-      petitBagage: trajet.vehicule.petitBagage,
-      grandBagage: trajet.vehicule.grandBagage,
-      statut: trajet.vehicule.statut,
-      ordre: trajet.vehicule.ordre,
-      image: trajet.vehicule.image,
-      categorie: trajet.vehicule.categorie,
-      climatisation: trajet.vehicule.climatisation,
-    };
-    console.log("vehicleData", vehicleData);
-
-    // Encoder les données pour l'URL
-    const queryParams = new URLSearchParams({
-      vehicle: JSON.stringify(vehicleData),
-      trip: JSON.stringify(tripInfo),
-    });
-    console.log("queryParams", queryParams);
-    // Naviguer vers la page de finalisation
-    router.push(`/inter_villes/reservation?${queryParams.toString()}`);
+  // Préparer les données du véhicule
+  const vehicleData = {
+    id: trajet.vehicule.id,
+    marque: trajet.vehicule.marque,
+    model: trajet.vehicule.model,
+    transmission: trajet.vehicule.transmission,
+    nombrePlace: trajet.vehicule.nombrePlace,
+    petitBagage: trajet.vehicule.petitBagage,
+    grandBagage: trajet.vehicule.grandBagage,
+    statut: trajet.vehicule.statut,
+    ordre: trajet.vehicule.ordre,
+    image: trajet.vehicule.image,
+    categorie: trajet.vehicule.categorie,
+    climatisation: trajet.vehicule.climatisation,
   };
+  
+  console.log("vehicleData final:", vehicleData);
+
+  // Encoder les données pour l'URL
+  const queryParams = new URLSearchParams({
+    vehicle: encodeURIComponent(JSON.stringify(vehicleData)),
+    trip: encodeURIComponent(JSON.stringify(tripInfo)),
+  });
+  
+  console.log("Paramètres URL:", queryParams.toString());
+  console.log("=== FIN handleReservation ===");
+  
+  // Naviguer vers la page de finalisation
+  router.push(`/inter_villes/reservation?${queryParams.toString()}`);
+};
 
   // Fonction pour obtenir le label des bagages
   const getBaggageLabel = (petitBagage: number, grandBagage: number) => {
@@ -290,11 +328,16 @@ const handleReservation = (trajet: TrajetInterVille) => {
             votre confort et votre sécurité
           </p>
           {searchData && (
-            <p className="text-sm text-gray-500 mt-2">
-              {searchData.departure} → {searchData.arrival} •{" "}
-              {vehiclesList.length} véhicule{vehiclesList.length > 1 ? "s" : ""}{" "}
-              disponible{vehiclesList.length > 1 ? "s" : ""}
-            </p>
+            <div className="text-sm text-gray-500 mt-2">
+              <p>{searchData.departure} → {searchData.arrival}</p>
+              <p>{vehiclesList.length} véhicule{vehiclesList.length > 1 ? "s" : ""} disponible{vehiclesList.length > 1 ? "s" : ""}</p>
+              {searchData.tripType === "round_trip" && (
+                <p className="text-xs mt-1">
+                  Départ: {searchData.departureDate?.toLocaleDateString()} à {searchData.departureTime} |
+                  Retour: {searchData.returnDate?.toLocaleDateString()} à {searchData.returnTime}
+                </p>
+              )}
+            </div>
           )}
         </div>
 
@@ -303,11 +346,11 @@ const handleReservation = (trajet: TrajetInterVille) => {
           {vehiclesList.map((trajet) => (
             <div
               key={trajet.id}
-              className="bg-red-200 rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300"
+              className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300"
             >
               {/* Image du véhicule */}
               <div className="relative h-48 bg-gray-200">
-                <Image
+                <img
                   src={
                     trajet.vehicule.image &&
                     trajet.vehicule.image.length > 0 &&
@@ -315,22 +358,8 @@ const handleReservation = (trajet: TrajetInterVille) => {
                       ? trajet.vehicule.image[0]
                       : "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&h=600&fit=crop"
                   }
-                  alt="{${trajet.vehicule.marque} ${trajet.vehicule.model}}"
-                  quality={100}
+                  alt={`${trajet.vehicule.marque} ${trajet.vehicule.model}`}
                   className="w-full h-full object-cover"
-                  onError={(e) => {
-                    const img = e.target as HTMLImageElement;
-                    // Éviter une boucle infinie
-                    if (
-                      img.src !==
-                      "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&h=600&fit=crop"
-                    ) {
-                      img.src =
-                        "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&h=600&fit=crop";
-                    }
-                  }}
-                  width={1000}
-                  height={1000}
                 />
                 <div className="absolute top-4 right-4 bg-white rounded-full px-3 py-1 flex items-center gap-1 shadow-md">
                   <Star className="w-4 h-4 text-yellow-500 fill-current" />
@@ -431,6 +460,7 @@ const handleReservation = (trajet: TrajetInterVille) => {
                           
                           if (searchData?.tripType === "round_trip") {
                             if (isDoubleFare) {
+                              console.log("Application du tarif double (écart >6h)");
                               // Écart > 6h : 2x prix aller simple (avec surcoût nuit si applicable)
                               const prixAllerAvecSurcout = calculateDynamicPrice(
                                 trajet.prixAllerSimple, 
@@ -490,7 +520,8 @@ const handleReservation = (trajet: TrajetInterVille) => {
                   </div>
                   <button
                     onClick={() => handleReservation(trajet)}
-                    className="bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white px-6 py-2.5 rounded-full text-sm font-medium hover:opacity-90 transition-all transform hover:scale-105 active:scale-95 shadow-md"
+                    className="bg-gradient-to-r from-[#f24c74] to-[#f67773] text-white px-6 py-2.5 rounded-full text-sm font-medium hover:opacity-90 
+                    transition-all transform hover:scale-105 active:scale-95 shadow-md"
                   >
                     Réserver
                   </button>

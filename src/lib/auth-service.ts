@@ -33,7 +33,14 @@ apiClient.interceptors.response.use(
       // Token expiré ou invalide
       localStorage.removeItem("access_token");
       localStorage.removeItem("user");
-      window.location.href = "/login";
+      
+      // Déclencher l'événement de déconnexion
+      window.dispatchEvent(new CustomEvent("auth:logout"));
+      
+      // Rediriger seulement si nous ne sommes pas déjà sur la page de login
+      if (!window.location.pathname.includes('/login')) {
+        window.location.href = "/login";
+      }
     }
     return Promise.reject(error);
   }
@@ -90,6 +97,10 @@ export interface ApiError {
   statusCode: number;
 }
 
+interface ResetPasswordRequest {
+  newPassword: string;
+}
+
 interface ResetPasswordResponse {
   status: number;
   message: string;
@@ -112,19 +123,19 @@ export const authService = {
       if (response.data.data.access_token) {
         localStorage.setItem("access_token", response.data.data.access_token);
         localStorage.setItem("user", JSON.stringify(response.data.data.user));
+        
+        // Déclencher un événement de connexion réussie
+        window.dispatchEvent(new CustomEvent("auth:login", {
+          detail: response.data.data.user
+        }));
       }
 
       return response.data;
     } catch (error: unknown) {
       console.error("Erreur API login:", error);
 
-      if (error && typeof error === "object" && "response" in error) {
-        const axiosError = error as {
-          response?: { data?: unknown; status?: number };
-        };
-        if (axiosError.response?.data) {
-          throw axiosError.response.data;
-        }
+      if (axios.isAxiosError(error) && error.response) {
+        throw error.response.data;
       }
 
       throw {
@@ -147,19 +158,19 @@ export const authService = {
       if (response.data.data.access_token) {
         localStorage.setItem("access_token", response.data.data.access_token);
         localStorage.setItem("user", JSON.stringify(response.data.data.user));
+        
+        // Déclencher un événement de connexion réussie
+        window.dispatchEvent(new CustomEvent("auth:login", {
+          detail: response.data.data.user
+        }));
       }
 
       return response.data;
     } catch (error: unknown) {
       console.error("Erreur API register:", error);
 
-      if (error && typeof error === "object" && "response" in error) {
-        const axiosError = error as {
-          response?: { data?: unknown; status?: number };
-        };
-        if (axiosError.response?.data) {
-          throw axiosError.response.data;
-        }
+      if (axios.isAxiosError(error) && error.response) {
+        throw error.response.data;
       }
 
       throw {
@@ -183,18 +194,32 @@ export const authService = {
       return true;
     } catch (error) {
       console.error("Erreur lors de la déconnexion:", error);
+      return false;
     }
   },
 
   // Vérifier si l'utilisateur est connecté
   isAuthenticated(): boolean {
-    return !!localStorage.getItem("access_token");
+    const token = localStorage.getItem("access_token");
+    if (!token) return false;
+    
+    // Vérifier si le token est expiré (optionnel)
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      return payload.exp > Date.now() / 1000;
+    } catch {
+      return false;
+    }
   },
 
   // Obtenir les données utilisateur
   getCurrentUser(): User | null {
-    const userStr = localStorage.getItem("user");
-    return userStr ? JSON.parse(userStr) : null;
+    try {
+      const userStr = localStorage.getItem("user");
+      return userStr ? JSON.parse(userStr) : null;
+    } catch {
+      return null;
+    }
   },
 
   // Obtenir le token d'accès
@@ -202,37 +227,32 @@ export const authService = {
     return localStorage.getItem("access_token");
   },
 
-  async resetPassword(
-    token: string,
-    newPassword: string
-  ): Promise<ResetPasswordResponse> {
+  // Réinitialisation du mot de passe
+  async resetPassword(newPassword: string): Promise<ResetPasswordResponse> {
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/auth/customer/reset-password`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            newPassword,
-          }),
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error(`Erreur API: ${response.status}`);
+      const token = this.getAccessToken();
+      if (!token) {
+        throw new Error("Token d'authentification manquant");
       }
 
-      const data: ResetPasswordResponse = await response.json();
-      return data;
-    } catch (error) {
-      console.error(
-        "Erreur lors de la réinitialisation du mot de passe:",
-        error
+      const response = await apiClient.post<ResetPasswordResponse>(
+        "/auth/customer/reset-password",
+        { newPassword } as ResetPasswordRequest
       );
-      throw error;
+
+      return response.data;
+    } catch (error: unknown) {
+      console.error("Erreur lors de la réinitialisation du mot de passe:", error);
+
+      if (axios.isAxiosError(error) && error.response) {
+        throw error.response.data;
+      }
+
+      throw {
+        message: "Erreur de réinitialisation",
+        error: "Impossible de réinitialiser le mot de passe",
+        statusCode: 500,
+      } as ApiError;
     }
   },
 };
