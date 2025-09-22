@@ -252,7 +252,7 @@ export default function VisaAssistanceForm() {
                       key={step.id}
                       type="button"
                       className={`relative flex flex-col items-center justify-start m-0 cursor-pointer shadow-2xl border-2 rounded-lg h-24 pt-6 outline-none transition-all ease-linear 
-                      before:absolute before:top-3 before:left-1/2 before:z-30 before:box-border before:block before:w-4 before:h-4 before:rounded-full before:-translate-x-1/2 before:border-2 before:border-solid before:transition-all before:ease-linear before:content-[''] ${getStepClass(index)}`}
+                     ${getStepClass(index)}`}
                       title={step.title}
                     >
                       <IconComponent className="w-6 h-6 mb-1" />
