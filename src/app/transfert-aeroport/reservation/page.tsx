@@ -682,10 +682,12 @@ function BookingFinalizationContent() {
       // Appel API via proxyconst API_BASE_URL =
       const API_BASE_URL =
         process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/v1";
+      const token = authService.getAccessToken();
       const response = await fetch(`${API_BASE_URL}/bookings/airport-shuttle`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...(token && { Authorization: `Bearer ${token}` }),
         },
         body: JSON.stringify(bookingData),
       });

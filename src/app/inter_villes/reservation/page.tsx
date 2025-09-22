@@ -21,6 +21,7 @@ import {
   ArrowRight,
   MessageSquare,
 } from "lucide-react";
+import { authService } from "@/lib/auth-service";
 
 interface Vehicle {
   id: number;
@@ -480,14 +481,17 @@ function BookingFinalizationContent() {
           trajetInterVilleId: tripInfo.id as number,
         };
 
-        const response = await fetch(
-          `https://api.mysubito.net/v1/bookings/inter-city`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-          }
-        );
+        const API_BASE_URL =
+          process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/v1";
+        const token = authService.getAccessToken();
+        const response = await fetch(`${API_BASE_URL}/bookings/inter-city`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token && { Authorization: `Bearer ${token}` }),
+          },
+          body: JSON.stringify(payload),
+        });
 
         const result = await response.json();
 
