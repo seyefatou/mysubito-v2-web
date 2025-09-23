@@ -75,6 +75,8 @@ interface InterCityBooking {
   trajetInterVille: TrajetInterVille;
 }
 
+
+
 export interface PaginationInfo {
   currentPage: number;
   totalPages: number;

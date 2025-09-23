@@ -9,30 +9,34 @@ import {
   User,
   Map,
   CheckCircle,
+  Loader,
 } from "lucide-react";
 import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
 import Header from "@/components/Header";
 import HeroSectionAssistanceVisa from "@/components/heroSection-assistance-visa";
+import { calculateVisaAssistancePrice, formatPrice } from "@/lib/visaAssistanceService";
 
 export default function VisaAssistanceForm() {
   const [currentStep, setCurrentStep] = useState(1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+  
   const [formData, setFormData] = useState({
     services: {
       billet: false,
       hotel: false,
       assurance: false,
     },
-
     prenom: "",
     nom: "",
     numeroPasseport: "",
     dateNaissance: "",
     nationalite: "",
-    countryCode: "+221",
-    countryFlag: "🇸🇳",
     telephoneWhatsApp: "",
     email: "",
+    clientAddress: "",
     paysDestination: "",
     villeDestination: "",
     dateDepart: "",
@@ -40,15 +44,14 @@ export default function VisaAssistanceForm() {
     motifVoyage: "",
     motifAutre: "",
     categorieHotel: "",
-    nombrePersonnes: "",
+    nombrePersonnes: "1",
     typeChambre: "",
     precisionsHotel: "",
+    paymentMethod: "bank_transfer",
   });
 
-  // États pour gérer les erreurs de validation
-  const [errors, setErrors] = useState<Record<string, string>>({});
-
   const [phone, setPhone] = useState("+221 ");
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const steps = [
     { id: "services", title: "Services", icon: FileText },
@@ -56,6 +59,13 @@ export default function VisaAssistanceForm() {
     { id: "voyage", title: "Voyage", icon: Map },
     { id: "resume", title: "Résumé", icon: CheckCircle },
   ];
+
+  // Calcul du prix total
+  const totalPrice = calculateVisaAssistancePrice({
+    flightTicket: formData.services.billet,
+    hotelReservation: formData.services.hotel,
+    travelInsurance: formData.services.assurance,
+  });
 
   const handleServiceChange = (service: keyof typeof formData.services) => {
     setFormData((prev) => ({
@@ -82,7 +92,7 @@ export default function VisaAssistanceForm() {
     }
   };
 
-  // Fonctions pour vérifier si tous les champs obligatoires sont remplis
+  // Fonctions de validation
   const isStep1Complete = () => {
     return Object.values(formData.services).includes(true);
   };
@@ -97,7 +107,8 @@ export default function VisaAssistanceForm() {
       phone.trim() !== "" &&
       phone !== "+221 " &&
       formData.email.trim() !== "" &&
-      /\S+@\S+\.\S+/.test(formData.email)
+      /\S+@\S+\.\S+/.test(formData.email) &&
+      formData.clientAddress.trim() !== ""
     );
   };
 
@@ -109,11 +120,9 @@ export default function VisaAssistanceForm() {
       formData.dateRetour !== "" &&
       formData.motifVoyage !== "";
 
-    // Vérifier le champ motifAutre si "autre" est sélectionné
     const motifAutreComplete =
       formData.motifVoyage !== "autre" || formData.motifAutre.trim() !== "";
 
-    // Vérifier les champs hôtel si le service hôtel est sélectionné
     const hotelFieldsComplete =
       !formData.services.hotel || formData.nombrePersonnes !== "";
 
@@ -121,7 +130,6 @@ export default function VisaAssistanceForm() {
   };
 
   const validateStep1 = () => {
-    // Vérifier qu'au moins un service est sélectionné
     if (!Object.values(formData.services).includes(true)) {
       setErrors({ services: "Veuillez sélectionner au moins un service" });
       return false;
@@ -145,6 +153,8 @@ export default function VisaAssistanceForm() {
     if (!formData.email.trim()) newErrors.email = "Ce champ est obligatoire";
     else if (!/\S+@\S+\.\S+/.test(formData.email))
       newErrors.email = "Email invalide";
+    if (!formData.clientAddress.trim())
+      newErrors.clientAddress = "Ce champ est obligatoire";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -166,10 +176,8 @@ export default function VisaAssistanceForm() {
       newErrors.motifAutre = "Veuillez préciser le motif";
     }
 
-    // Validation des détails d'hôtel si le service hôtel est sélectionné
-    if (formData.services.hotel) {
-      if (!formData.nombrePersonnes)
-        newErrors.nombrePersonnes = "Ce champ est obligatoire";
+    if (formData.services.hotel && !formData.nombrePersonnes) {
+      newErrors.nombrePersonnes = "Ce champ est obligatoire";
     }
 
     setErrors(newErrors);
@@ -202,12 +210,127 @@ export default function VisaAssistanceForm() {
     }
   };
 
-  const submitForm = () => {
-    console.log("Formulaire soumis:", formData);
-    alert(
-      "Merci pour votre demande ! Notre équipe vous contactera sous 2h ouvrées via WhatsApp."
-    );
-  };
+  // Fonction pour soumettre le formulaire à l'API
+const submitForm = async () => {
+  try {
+    setIsSubmitting(true);
+    setSubmitError(null);
+
+    // Utilisez la même URL que pour l'aéroport
+    const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/v1";
+    const API_URL = `${API_BASE_URL}/bookings/visa-assistance`;
+    
+    console.log("URL de l'API:", API_URL);
+
+    // Validation finale avant envoi
+    if (!isStep3Complete()) {
+      setSubmitError("Veuillez compléter toutes les informations obligatoires");
+      setIsSubmitting(false);
+      return;
+    }
+
+    // Préparer les données pour l'API
+    const apiPayload = {
+      clientName: `${formData.prenom} ${formData.nom}`.trim(),
+      clientEmail: formData.email || undefined,
+      clientPhone: phone,
+      clientAddress: formData.clientAddress,
+      flightTicket: formData.services.billet,
+      hotelReservation: formData.services.hotel,
+      travelInsurance: formData.services.assurance,
+      numeroPasseport: formData.numeroPasseport,
+      dateNaissance: formData.dateNaissance,
+      nationalite: formData.nationalite,
+      paysDestination: formData.paysDestination,
+      villeDestination: formData.villeDestination,
+      dateDepart: formData.dateDepart,
+      dateRetour: formData.dateRetour || undefined,
+      motifVoyage: formData.motifVoyage,
+      motifAutre: formData.motifAutre || undefined,
+      categorieHotel: formData.categorieHotel || undefined,
+      nombrePersonnes: parseInt(formData.nombrePersonnes) || 1,
+      typeChambre: formData.typeChambre || undefined,
+      precisionsHotel: formData.precisionsHotel || undefined,
+      paymentMethod: formData.paymentMethod || "bank_transfer",
+    };
+
+    console.log("Payload envoyé à l'API:", apiPayload);
+
+    // Appeler l'API avec la même structure que l'aéroport
+    const response = await fetch(`${API_BASE_URL}/bookings/visa-assistance`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        // Si vous avez besoin d'authentification, ajoutez le token ici
+        // ...(token && { Authorization: `Bearer ${token}` }),
+      },
+      body: JSON.stringify(apiPayload),
+    });
+
+    console.log("Status de la réponse:", response.status);
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Détails de l'erreur:", errorText);
+      throw new Error(`Erreur HTTP: ${response.status} - ${errorText}`);
+    }
+
+    const responseData = await response.json();
+    console.log("Réponse de l'API:", responseData);
+
+    if (response.status === 201 || response.status === 200) {
+      setSubmitSuccess(true);
+      // Réinitialiser le formulaire après succès
+      setFormData({
+        services: { billet: false, hotel: false, assurance: false },
+        prenom: "",
+        nom: "",
+        numeroPasseport: "",
+        dateNaissance: "",
+        nationalite: "",
+        telephoneWhatsApp: "",
+        email: "",
+        clientAddress: "",
+        paysDestination: "",
+        villeDestination: "",
+        dateDepart: "",
+        dateRetour: "",
+        motifVoyage: "",
+        motifAutre: "",
+        categorieHotel: "",
+        nombrePersonnes: "1",
+        typeChambre: "",
+        precisionsHotel: "",
+        paymentMethod: "bank_transfer",
+      });
+      setPhone("+221 ");
+    } else {
+      throw new Error(responseData.message || "Erreur lors de la soumission");
+    }
+  } catch (error) {
+    console.error("Erreur détaillée:", error);
+    
+    let errorMessage = "Une erreur est survenue lors de la soumission de votre demande. Veuillez réessayer.";
+    
+    if (error instanceof Error) {
+      if (error.message.includes("404")) {
+        errorMessage = "Endpoint non trouvé. Vérifiez que la route '/bookings/visa-assistance' existe sur votre API.";
+      } else if (error.message.includes("Failed to fetch") || error.message.includes("Network Error")) {
+        errorMessage = "Impossible de se connecter au serveur. Vérifiez que votre backend est démarré sur le port 3000.";
+      } else if (error.message.includes("400")) {
+        errorMessage = "Données invalides. Veuillez vérifier les informations saisies.";
+      } else if (error.message.includes("500")) {
+        errorMessage = "Erreur serveur. Veuillez réessayer dans quelques instants.";
+      } else {
+        errorMessage = error.message;
+      }
+    }
+    
+    setSubmitError(errorMessage);
+  } finally {
+    setIsSubmitting(false);
+  }
+};
 
   const getStepClass = (index: number) => {
     if (currentStep > index + 1) {
@@ -230,16 +353,65 @@ export default function VisaAssistanceForm() {
     });
   };
 
+  if (submitSuccess) {
+    return (
+      <div className="w-full max-w-full text-center bg-gradient-to-br from-gray-50 to-white min-h-screen">
+        <Header />
+        <HeroSectionAssistanceVisa />
+        
+        <div className="relative px-3 -mt-32 md:-mt-40 z-20">
+          <div className="flex flex-wrap -mx-3">
+            <div className="w-full max-w-full px-3 m-auto lg:w-8/12">
+              <div className="p-8 bg-white border-0 rounded-3xl shadow-xl">
+                <div className="text-center">
+                  <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
+                  <h2 className="text-2xl font-bold text-gray-800 mb-4">
+                    Demande envoyée avec succès !
+                  </h2>
+                  <p className="text-gray-600 mb-6">
+                    Votre demande d'assistance visa a été soumise avec succès. 
+                    Notre équipe vous contactera sous 2 heures ouvrées via WhatsApp.
+                  </p>
+                  <p className="text-lg font-semibold text-gray-700 mb-2">
+                    Prix total : {formatPrice(totalPrice)}
+                  </p>
+                  <button
+                    onClick={() => {
+                      setSubmitSuccess(false);
+                      setCurrentStep(1);
+                    }}
+                    className="inline-block px-6 py-3 bg-pink-500 text-white rounded-lg hover:bg-pink-600 transition-colors"
+                  >
+                    Faire une nouvelle demande
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full max-w-full text-center bg-gradient-to-br from-gray-50 to-white min-h-screen">
       <Header />
       <HeroSectionAssistanceVisa />
 
-      {/* Conteneur du formulaire qui chevauche le Hero */}
       <div className="relative px-3 -mt-32 md:-mt-40 z-20">
         <h5 className="font-normal text-gray-500 mb-8">
           Obtenez rapidement vos attestations de réservation et assurance voyage
         </h5>
+
+        {/* Affichage du prix total */}
+        <div className="mb-4 text-center">
+          <div className="inline-block bg-white px-6 py-3 rounded-lg shadow-md">
+            <span className="text-gray-600 font-medium">Prix total estimé : </span>
+            <span className="text-xl font-bold text-pink-500">
+              {formatPrice(totalPrice)}
+            </span>
+          </div>
+        </div>
 
         <div className="mb-12">
           <div className="flex flex-wrap -mx-3">
@@ -471,7 +643,7 @@ export default function VisaAssistanceForm() {
                       )}
                     </div>
 
-                    {/* Téléphone avec indicatifs - Version corrigée */}
+                    {/* Téléphone avec indicatifs */}
                     <div>
                       <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">
                         Téléphone WhatsApp*
@@ -504,7 +676,7 @@ export default function VisaAssistanceForm() {
                       )}
                     </div>
 
-                    <div className="md:col-span-2">
+                    <div>
                       <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">
                         Adresse email*
                       </label>
@@ -523,6 +695,29 @@ export default function VisaAssistanceForm() {
                       {errors.email && (
                         <p className="mt-1 text-xs text-red-500">
                           {errors.email}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="mb-2 ml-1 font-semibold text-sm text-gray-700">
+                        Adresse complète*
+                      </label>
+                      <input
+                        type="text"
+                        value={formData.clientAddress}
+                        onChange={(e) =>
+                          handleInputChange("clientAddress", e.target.value)
+                        }
+                        placeholder="Votre adresse complète"
+                        className={`w-full px-4 py-3 text-sm border-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all ${
+                          errors.clientAddress ? "border-red-500" : "border-gray-200"
+                        }`}
+                        required
+                      />
+                      {errors.clientAddress && (
+                        <p className="mt-1 text-xs text-red-500">
+                          {errors.clientAddress}
                         </p>
                       )}
                     </div>
@@ -893,6 +1088,12 @@ export default function VisaAssistanceForm() {
                     </div>
                   </div>
 
+                  {submitError && (
+                    <div className="mt-4 p-3 bg-red-50 text-red-600 rounded-lg text-sm">
+                      {submitError}
+                    </div>
+                  )}
+
                   <div className="mt-6 text-left space-y-4">
                     <div className="p-4 bg-gray-50 rounded-lg">
                       <h6 className="font-bold mb-3 text-gray-700">
@@ -911,6 +1112,9 @@ export default function VisaAssistanceForm() {
                           <li>Assurance voyage</li>
                         )}
                       </ul>
+                      <div className="mt-2 pt-2 border-t border-gray-200">
+                        <strong>Prix total: {formatPrice(totalPrice)}</strong>
+                      </div>
                     </div>
 
                     <div className="p-4 bg-gray-50 rounded-lg">
@@ -929,7 +1133,7 @@ export default function VisaAssistanceForm() {
                         </p>
                         <p>
                           <strong>Date de naissance:</strong>{" "}
-                          {formData.dateNaissance}
+                          {formatDate(formData.dateNaissance)}
                         </p>
                         <p>
                           <strong>Nationalité:</strong> {formData.nationalite}
@@ -939,6 +1143,9 @@ export default function VisaAssistanceForm() {
                         </p>
                         <p>
                           <strong>Email:</strong> {formData.email}
+                        </p>
+                        <p>
+                          <strong>Adresse:</strong> {formData.clientAddress}
                         </p>
                       </div>
                     </div>
@@ -954,8 +1161,8 @@ export default function VisaAssistanceForm() {
                           {formData.villeDestination}
                         </p>
                         <p>
-                          <strong>Dates:</strong> Du {formData.dateDepart} au{" "}
-                          {formData.dateRetour}
+                          <strong>Dates:</strong> Du {formatDate(formData.dateDepart)} au{" "}
+                          {formatDate(formData.dateRetour)}
                         </p>
                         <p>
                           <strong>Motif:</strong> {formData.motifVoyage}
@@ -988,16 +1195,25 @@ export default function VisaAssistanceForm() {
                     <button
                       type="button"
                       onClick={prevStep}
-                      className="inline-block px-6 py-3 mb-0 font-bold text-right uppercase align-middle transition-all border-0 rounded-full cursor-pointer hover:scale-105 bg-gray-200 text-gray-800 hover:bg-gray-300"
+                      disabled={isSubmitting}
+                      className="inline-block px-6 py-3 mb-0 font-bold text-right uppercase align-middle transition-all border-0 rounded-full cursor-pointer hover:scale-105 bg-gray-200 text-gray-800 hover:bg-gray-300 disabled:opacity-50"
                     >
                       Précédent
                     </button>
                     <button
                       type="button"
                       onClick={submitForm}
-                      className="inline-block px-8 py-3 mb-0 ml-auto font-bold text-right text-white uppercase align-middle transition-all border-0 rounded-full cursor-pointer hover:scale-105 bg-gradient-to-r from-pink-500 to-orange-400 hover:bg-pink-700"
+                      disabled={isSubmitting}
+                      className="inline-block px-8 py-3 mb-0 ml-auto font-bold text-right text-white uppercase align-middle transition-all border-0 rounded-full cursor-pointer hover:scale-105 bg-gradient-to-r from-pink-500 to-orange-400 hover:bg-pink-700 disabled:opacity-50 flex items-center justify-center"
                     >
-                      Soumettre la demande
+                      {isSubmitting ? (
+                        <>
+                          <Loader className="w-4 h-4 animate-spin mr-2" />
+                          Envoi en cours...
+                        </>
+                      ) : (
+                        "Soumettre la demande"
+                      )}
                     </button>
                   </div>
                 </div>
