@@ -15,7 +15,11 @@ import { PhoneInput } from "react-international-phone";
 import "react-international-phone/style.css";
 import Header from "@/components/Header";
 import HeroSectionAssistanceVisa from "@/components/heroSection-assistance-visa";
-import { calculateVisaAssistancePrice, formatPrice } from "@/lib/visaAssistanceService";
+import {
+  calculateVisaAssistancePrice,
+  formatPrice,
+  createVisaAssistanceRequest
+} from "@/lib/visaAssistanceService";
 
 export default function VisaAssistanceForm() {
   const [currentStep, setCurrentStep] = useState(1);
@@ -216,12 +220,6 @@ const submitForm = async () => {
     setIsSubmitting(true);
     setSubmitError(null);
 
-    // Utilisez la même URL que pour l'aéroport
-    const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/v1";
-    const API_URL = `${API_BASE_URL}/bookings/visa-assistance`;
-    
-    console.log("URL de l'API:", API_URL);
-
     // Validation finale avant envoi
     if (!isStep3Complete()) {
       setSubmitError("Veuillez compléter toutes les informations obligatoires");
@@ -256,29 +254,11 @@ const submitForm = async () => {
 
     console.log("Payload envoyé à l'API:", apiPayload);
 
-    // Appeler l'API avec la même structure que l'aéroport
-    const response = await fetch(`${API_BASE_URL}/bookings/visa-assistance`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        // Si vous avez besoin d'authentification, ajoutez le token ici
-        // ...(token && { Authorization: `Bearer ${token}` }),
-      },
-      body: JSON.stringify(apiPayload),
-    });
+    // Utiliser le service pour créer la demande
+    const result = await createVisaAssistanceRequest(apiPayload);
+    console.log("Réponse de l'API:", result);
 
-    console.log("Status de la réponse:", response.status);
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("Détails de l'erreur:", errorText);
-      throw new Error(`Erreur HTTP: ${response.status} - ${errorText}`);
-    }
-
-    const responseData = await response.json();
-    console.log("Réponse de l'API:", responseData);
-
-    if (response.status === 201 || response.status === 200) {
+    if (result.status === 201 || result.status === 200) {
       setSubmitSuccess(true);
       // Réinitialiser le formulaire après succès
       setFormData({
@@ -305,7 +285,7 @@ const submitForm = async () => {
       });
       setPhone("+221 ");
     } else {
-      throw new Error(responseData.message || "Erreur lors de la soumission");
+      throw new Error(result.message || "Erreur lors de la soumission");
     }
   } catch (error) {
     console.error("Erreur détaillée:", error);
@@ -314,9 +294,9 @@ const submitForm = async () => {
     
     if (error instanceof Error) {
       if (error.message.includes("404")) {
-        errorMessage = "Endpoint non trouvé. Vérifiez que la route '/bookings/visa-assistance' existe sur votre API.";
+        errorMessage = "Endpoint non trouvé. Vérifiez que votre backend est bien démarré.";
       } else if (error.message.includes("Failed to fetch") || error.message.includes("Network Error")) {
-        errorMessage = "Impossible de se connecter au serveur. Vérifiez que votre backend est démarré sur le port 3000.";
+        errorMessage = "Impossible de se connecter au serveur. Vérifiez que votre backend est démarré.";
       } else if (error.message.includes("400")) {
         errorMessage = "Données invalides. Veuillez vérifier les informations saisies.";
       } else if (error.message.includes("500")) {
